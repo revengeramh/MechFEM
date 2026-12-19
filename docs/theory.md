@@ -696,25 +696,30 @@ $$
 
 This equation is solved numerically using a linear system solver.
 
+
 ### 11.3 Amplitude and Phase
 
 The displacement amplitude is the magnitude of the complex response:
 
 $$
-|X|=\sqrt{(\operatorname{Re}(X))^2+(\operatorname{Im}(X))^2}
+A=\sqrt{X_R^2+X_I^2}
 $$
 
-The phase angle is:
+The phase angle is calculated using:
 
 $$
-\phi=\operatorname{atan2}(\operatorname{Im}(X),\operatorname{Re}(X))
+\phi=\tan^{-1}\left(\frac{X_I}{X_R}\right)
 $$
 
 Where:
 
-- Re(X): Real part of the complex response.
-- Im(X): Imaginary part of the complex response.
+- A: Displacement amplitude.
+- X_R: Real part of the complex displacement response.
+- X_I: Imaginary part of the complex displacement response.
 - phi: Response phase angle in radians.
+
+For correct quadrant identification, the phase should be evaluated using the two-argument arctangent function, atan2(X_I, X_R).
+
 
 ### 11.4 Single-Degree-of-Freedom System
 
