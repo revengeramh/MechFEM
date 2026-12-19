@@ -42,15 +42,6 @@ from .damping import (
     calculate_rayleigh_coefficients_from_modes,
 )
 
-from .visualization import (
-    plot_beam_deformation,
-    plot_truss_axial_forces,
-    plot_truss_stresses,
-    plot_frame_deformation,
-    plot_truss_mode_shape,
-    plot_frame_mode_shape,
-)
-
 __all__ = [
     "solve_beam",
     "assemble_beam_matrices",
@@ -73,10 +64,26 @@ __all__ = [
     "rayleigh_damping",
     "calculate_rayleigh_coefficients",
     "calculate_rayleigh_coefficients_from_modes",
-    "plot_beam_deformation",
-    "plot_truss_axial_forces",
-    "plot_truss_stresses",
-    "plot_frame_deformation",
-    "plot_truss_mode_shape",
-    "plot_frame_mode_shape",
 ]
+
+try:
+    from .visualization import (
+        plot_beam_deformation,
+        plot_truss_axial_forces,
+        plot_truss_stresses,
+        plot_frame_deformation,
+        plot_truss_mode_shape,
+        plot_frame_mode_shape,
+    )
+except ModuleNotFoundError as exc:
+    if exc.name != "matplotlib":
+        raise
+else:
+    __all__.extend([
+        "plot_beam_deformation",
+        "plot_truss_axial_forces",
+        "plot_truss_stresses",
+        "plot_frame_deformation",
+        "plot_truss_mode_shape",
+        "plot_frame_mode_shape",
+    ])
