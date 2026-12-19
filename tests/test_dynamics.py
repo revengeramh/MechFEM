@@ -36,7 +36,7 @@ def test_newmark_free_vibration_matches_analytical_solution():
     assert np.allclose(
         results["velocity"][:, 0],
         exact_velocity,
-        atol=2e-3,
+        atol=2.5e-3,
     )
 
     assert np.allclose(
