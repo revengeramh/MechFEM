@@ -11,9 +11,14 @@ The current validation activities include:
 
 - Euler-Bernoulli beam analysis.
 - Two-dimensional truss analysis.
+- Two-dimensional frame analysis.
 - Structural post-processing.
 - Mesh convergence analysis.
-- Modal analysis.
+- Undamped modal analysis.
+- Transient dynamic analysis using the Newmark-beta method.
+- Harmonic force generation.
+- Frequency-domain response analysis.
+- Rayleigh damping formulation.
 - Numerical matrix verification.
 
 ## 2. Beam Element Validation
@@ -142,7 +147,7 @@ The validation checks include:
 
 ## 7. Modal Analysis Validation
 
-Modal analysis is verified using a generalized eigenvalue problem:
+Modal analysis is verified using the generalized eigenvalue problem:
 
 \[
 \mathbf{K}\boldsymbol{\phi}
@@ -202,9 +207,171 @@ f=
 
 The numerical natural frequency calculated by MechFEM is compared against this analytical result.
 
-This benchmark verifies the implementation of the consistent mass matrix and the generalized eigenvalue solver for the specified single-element configuration.
+This benchmark verifies the consistent mass matrix and generalized eigenvalue solver for the specified single-element configuration.
 
-## 8. Automated Testing
+## 8. Transient Dynamic Analysis Validation
+
+Transient dynamic analysis is implemented using the Newmark-beta time integration method.
+
+The governing equation of motion is:
+
+\[
+\mathbf{M}\ddot{\mathbf{u}}
++
+\mathbf{C}\dot{\mathbf{u}}
++
+\mathbf{K}\mathbf{u}
+=
+\mathbf{F}(t)
+\]
+
+Where:
+
+- \(\mathbf{M}\): Global mass matrix.
+- \(\mathbf{C}\): Damping matrix.
+- \(\mathbf{K}\): Global stiffness matrix.
+- \(\mathbf{u}\): Displacement vector.
+- \(\dot{\mathbf{u}}\): Velocity vector.
+- \(\ddot{\mathbf{u}}\): Acceleration vector.
+- \(\mathbf{F}(t)\): Time-dependent force vector.
+
+The Newmark-beta method calculates displacement, velocity, and acceleration at successive time steps.
+
+The automated verification includes:
+
+- Free-vibration response compared with an analytical single-degree-of-freedom solution.
+- Constant-force response compared with an analytical solution.
+- Enforcement of fixed degrees of freedom.
+- Finite displacement, velocity, and acceleration results.
+- Validation of strictly increasing time values.
+- Input and matrix consistency checks.
+
+For an undamped single-degree-of-freedom system with zero initial velocity and initial displacement \(u_0\), the analytical free-vibration displacement is:
+
+\[
+u(t)=u_0\cos(\omega_n t)
+\]
+
+Where:
+
+\[
+\omega_n=\sqrt{\frac{k}{m}}
+\]
+
+The numerical displacement history is compared against this analytical response.
+
+## 9. Harmonic Force Validation
+
+The harmonic force generation function is verified against:
+
+\[
+F(t)=F_0\sin(2\pi f t+\varphi)
+\]
+
+Where:
+
+- \(F_0\): Force amplitude.
+- \(f\): Excitation frequency in Hz.
+- \(\varphi\): Initial phase in radians.
+
+The automated tests evaluate:
+
+- Correct force history dimensions.
+- Agreement with the analytical harmonic expression.
+- Correct force amplitude.
+- Correct degree-of-freedom assignment.
+- Rejection of invalid frequencies and degree-of-freedom indices.
+
+## 10. Frequency Response Validation
+
+The frequency-domain response of a linear system is governed by:
+
+\[
+\left(
+\mathbf{K}
+-\omega^2\mathbf{M}
++i\omega\mathbf{C}
+\right)\mathbf{X}
+=
+\mathbf{F}
+\]
+
+Where:
+
+- \(\omega=2\pi f\): Excitation angular frequency.
+- \(i\): Imaginary unit.
+- \(\mathbf{X}\): Complex displacement response.
+- \(\mathbf{F}\): Complex force amplitude vector.
+
+The implementation returns:
+
+- Excitation frequencies.
+- Complex displacement responses.
+- Displacement amplitudes.
+- Displacement phases.
+
+The automated tests include:
+
+- Comparison with the analytical single-degree-of-freedom frequency response.
+- Verification of amplitude and phase calculations.
+- Static-response agreement at zero excitation frequency.
+- Enforcement of fixed degrees of freedom.
+- Rejection of negative frequencies.
+- Detection of singular frequency-response systems.
+- Validation of force vector dimensions.
+
+For a single-degree-of-freedom system, the analytical complex response is:
+
+\[
+X(\omega)=
+\frac{F_0}
+{k-\omega^2m+i\omega c}
+\]
+
+The numerical response is compared with this expression.
+
+## 11. Rayleigh Damping Validation
+
+Rayleigh damping is represented by:
+
+\[
+\mathbf{C}=
+\alpha\mathbf{M}
++
+\beta\mathbf{K}
+\]
+
+Where:
+
+- \(\alpha\): Mass-proportional damping coefficient.
+- \(\beta\): Stiffness-proportional damping coefficient.
+
+For a specified damping ratio \(\zeta\) at two distinct natural circular frequencies \(\omega_1\) and \(\omega_2\), the coefficients are calculated as:
+
+\[
+\alpha=
+\frac{2\zeta\omega_1\omega_2}
+{\omega_1+\omega_2}
+\]
+
+\[
+\beta=
+\frac{2\zeta}
+{\omega_1+\omega_2}
+\]
+
+The damping implementation is evaluated through:
+
+- Matrix dimension consistency.
+- Matrix symmetry.
+- Finite coefficient validation.
+- Non-negative coefficient validation.
+- Calculation of coefficients from two natural frequencies.
+- Calculation of coefficients using selected modal frequencies.
+
+The damping matrix is subsequently used by the transient dynamic analysis functionality.
+
+## 12. Automated Testing
 
 The project uses pytest for automated unit and numerical verification.
 
@@ -219,12 +386,16 @@ The automated tests cover:
 - Structural post-processing.
 - Mesh convergence behavior.
 - Modal analysis.
+- Transient dynamic analysis.
+- Harmonic force generation.
+- Frequency response analysis.
+- Rayleigh damping functionality.
 - Visualization functionality.
 - Example script execution.
 
 Passing automated tests confirms that the tested cases satisfy their specified assertions. It does not establish accuracy for every possible structural configuration.
 
-## 9. Current Validation Scope
+## 13. Current Validation Scope
 
 The current validation framework covers selected benchmark cases for:
 
@@ -236,11 +407,17 @@ The current validation framework covers selected benchmark cases for:
 - Beam mesh convergence.
 - Undamped modal analysis.
 - Consistent truss mass matrix assembly.
+- Linear transient dynamic analysis using Newmark-beta.
+- Harmonic force generation.
+- Linear frequency-domain response analysis.
+- Rayleigh damping formulation.
 - Numerical visualization.
 
-Additional benchmark problems and independent comparisons with established FEM software are planned for future development.
+Transient frame analysis is supported through the frame dynamics functionality. Its accuracy should be assessed using additional independent structural benchmarks.
 
-## 10. Future Validation Activities
+The current validation results apply only to the configurations and assertions included in the automated test suite.
+
+## 14. Future Validation Activities
 
 Future validation work may include:
 
@@ -248,8 +425,9 @@ Future validation work may include:
 - Plane stress and plane strain benchmark problems.
 - Nonlinear material behavior.
 - Geometric nonlinear analysis.
-- Dynamic response verification.
-- Additional modal benchmark structures.
+- Additional transient dynamic benchmarks.
+- Independent frame dynamics benchmarks.
+- Additional frequency response benchmarks.
 - Comparison with established commercial and open-source FEM software.
 
 ---
