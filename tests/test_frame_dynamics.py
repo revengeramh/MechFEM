@@ -162,3 +162,37 @@ def test_frame_transient_analysis_rejects_both_damping_methods():
             rayleigh_omega_2=30.0,
             rayleigh_damping_ratio=0.05,
         )
+def test_frame_transient_analysis_with_rayleigh_mode_selection():
+    nodes = [
+        [0.0, 0.0],
+        [1.0, 0.0],
+    ]
+
+    elements = [[0, 1]]
+
+    time = np.linspace(0.0, 0.1, 101)
+    force_history = np.zeros((len(time), 6))
+    force_history[:, 4] = 100.0
+
+    results = analyze_frame_transient(
+        nodes=nodes,
+        elements=elements,
+        E=200e9,
+        A=0.01,
+        I=8e-6,
+        density=7850.0,
+        force_history=force_history,
+        time=time,
+        fixed_dofs=[0, 1, 2],
+        rayleigh_mode_1=1,
+        rayleigh_mode_2=2,
+        rayleigh_damping_ratio=0.05,
+    )
+
+    assert results["displacement"].shape == (101, 6)
+    assert results["velocity"].shape == (101, 6)
+    assert results["acceleration"].shape == (101, 6)
+
+    assert np.all(np.isfinite(results["displacement"]))
+    assert np.all(np.isfinite(results["velocity"]))
+    assert np.all(np.isfinite(results["acceleration"]))
