@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from mechfem.frame import solve_frame
