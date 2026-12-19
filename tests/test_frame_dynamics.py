@@ -1,0 +1,76 @@
+
+import numpy as np
+
+from mechfem import analyze_frame_transient
+
+
+def test_frame_transient_analysis_returns_valid_results():
+    nodes = [
+        [0.0, 0.0],
+        [1.0, 0.0],
+    ]
+
+    elements = [[0, 1]]
+
+    E = 200e9
+    A = 0.01
+    I = 8e-6
+    density = 7850.0
+
+    fixed_dofs = [0, 1, 2]
+
+    time = np.linspace(0.0, 0.1, 101)
+
+    force_history = np.zeros((len(time), 6))
+    force_history[:, 4] = 100.0
+
+    results = analyze_frame_transient(
+        nodes=nodes,
+        elements=elements,
+        E=E,
+        A=A,
+        I=I,
+        density=density,
+        force_history=force_history,
+        time=time,
+        fixed_dofs=fixed_dofs,
+    )
+
+    assert np.array_equal(results["time"], time)
+
+    assert results["displacement"].shape == (101, 6)
+    assert results["velocity"].shape == (101, 6)
+    assert results["acceleration"].shape == (101, 6)
+
+    assert np.all(np.isfinite(results["displacement"]))
+    assert np.all(np.isfinite(results["velocity"]))
+    assert np.all(np.isfinite(results["acceleration"]))
+
+    assert np.all(results["displacement"][:, :3] == 0.0)
+    assert np.all(results["velocity"][:, :3] == 0.0)
+    assert np.all(results["acceleration"][:, :3] == 0.0)
+
+    assert np.any(results["displacement"][-1, 3:] != 0.0)
+
+
+def test_frame_transient_analysis_rejects_invalid_force_shape():
+    nodes = [[0.0, 0.0], [1.0, 0.0]]
+    elements = [[0, 1]]
+
+    time = np.linspace(0.0, 0.1, 11)
+    force_history = np.zeros((11, 3))
+
+    import pytest
+
+    with pytest.raises(ValueError, match="force_history"):
+        analyze_frame_transient(
+            nodes=nodes,
+            elements=elements,
+            E=200e9,
+            A=0.01,
+            I=8e-6,
+            density=7850.0,
+            force_history=force_history,
+            time=time,
+            fixed_dofs=[0, 1, 2],
+        )
