@@ -19,21 +19,21 @@ def main():
     ])
 
     # Material and cross-section
-    E = 200e9       # Young's modulus (Pa)
-    A = 0.01        # Area (m^2)
+    E = 200e9
+    A = 0.01
 
-    # External loads: [Fx0, Fy0, Fx1, Fy1, ...]
+    # External loads
     loads = np.zeros(2 * len(nodes))
     loads[2 * 2 + 1] = -10000.0
 
     # Fixed degrees of freedom
     fixed_dofs = [
-        0, 1,       # Node 0
-        3           # Vertical DOF of node 1
+        0, 1,
+        3
     ]
 
-    # Solve structural displacements
-    displacements = solve_truss(
+    # Solve structural displacements and support reactions
+    displacements, reactions = solve_truss(
         nodes,
         elements,
         E,
@@ -55,15 +55,22 @@ def main():
     print("=" * 55)
 
     print("\nNODAL DISPLACEMENTS")
+
     for i in range(len(nodes)):
-        ux = displacements[2*i]
-        uy = displacements[2*i + 1]
+        ux = displacements[2 * i]
+        uy = displacements[2 * i + 1]
 
         print(
             f"Node {i}: "
             f"Ux = {ux:.6e} m, "
             f"Uy = {uy:.6e} m"
         )
+
+    print("\nSUPPORT REACTIONS")
+    print("-" * 55)
+
+    for dof in fixed_dofs:
+        print(f"DOF {dof}: {reactions[dof]:.4f} N")
 
     print("\nELEMENT RESULTS")
     print("-" * 55)
