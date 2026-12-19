@@ -14,6 +14,7 @@ from .truss import (
 from .frame import (
     solve_frame,
     frame_element_stiffness,
+    assemble_frame_matrices,
 )
 
 from .structural_analysis import analyze_truss
@@ -22,6 +23,7 @@ from .modal import (
     modal_analysis,
     analyze_truss_modal,
     analyze_beam_modal,
+    analyze_frame_modal,
 )
 
 from .visualization import (
@@ -41,10 +43,12 @@ __all__ = [
     "assemble_truss_matrices",
     "solve_frame",
     "frame_element_stiffness",
+    "assemble_frame_matrices",
     "analyze_truss",
     "modal_analysis",
     "analyze_truss_modal",
     "analyze_beam_modal",
+    "analyze_frame_modal",
     "plot_beam_deformation",
     "plot_truss_axial_forces",
     "plot_truss_stresses",
