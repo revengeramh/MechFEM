@@ -1,8 +1,119 @@
+
 import numpy as np
 import pytest
 
-from mechfem.damping import rayleigh_damping
-from mechfem.damping import calculate_rayleigh_coefficients
+from mechfem.damping import (
+    rayleigh_damping,
+    calculate_rayleigh_coefficients,
+    calculate_rayleigh_coefficients_from_modes,
+)
+
+
+def test_rayleigh_damping_matrix_matches_analytical_solution():
+    K = np.array([
+        [100.0, -20.0],
+        [-20.0, 80.0],
+    ])
+
+    M = np.array([
+        [2.0, 0.0],
+        [0.0, 3.0],
+    ])
+
+    alpha = 0.5
+    beta = 0.002
+
+    C = rayleigh_damping(K, M, alpha, beta)
+
+    expected = alpha * M + beta * K
+
+    assert np.allclose(C, expected)
+    assert np.allclose(C, C.T)
+
+
+def test_rayleigh_damping_zero_coefficients():
+    K = np.eye(2) * 100.0
+    M = np.eye(2)
+
+    C = rayleigh_damping(K, M, 0.0, 0.0)
+
+    assert np.allclose(C, np.zeros((2, 2)))
+
+
+def test_rayleigh_damping_rejects_non_square_stiffness():
+    K = np.array([[1.0, 2.0]])
+    M = np.eye(2)
+
+    with pytest.raises(ValueError, match="square"):
+        rayleigh_damping(K, M, 0.1, 0.01)
+
+
+def test_rayleigh_damping_rejects_mismatched_mass_matrix():
+    K = np.eye(2)
+    M = np.eye(3)
+
+    with pytest.raises(ValueError, match="same shape"):
+        rayleigh_damping(K, M, 0.1, 0.01)
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        np.array([
+            [1.0, np.nan],
+            [0.0, 1.0],
+        ]),
+        np.array([
+            [1.0, np.inf],
+            [0.0, 1.0],
+        ]),
+    ],
+)
+def test_rayleigh_damping_rejects_nonfinite_matrices(matrix):
+    with pytest.raises(ValueError, match="finite"):
+        rayleigh_damping(matrix, np.eye(2), 0.1, 0.01)
+
+
+def test_rayleigh_damping_rejects_non_symmetric_stiffness():
+    K = np.array([
+        [100.0, 10.0],
+        [0.0, 100.0],
+    ])
+
+    with pytest.raises(ValueError, match="symmetric"):
+        rayleigh_damping(K, np.eye(2), 0.1, 0.01)
+
+
+def test_rayleigh_damping_rejects_non_symmetric_mass():
+    M = np.array([
+        [1.0, 0.5],
+        [0.0, 1.0],
+    ])
+
+    with pytest.raises(ValueError, match="symmetric"):
+        rayleigh_damping(np.eye(2), M, 0.1, 0.01)
+
+
+@pytest.mark.parametrize(
+    "alpha,beta",
+    [
+        (-0.1, 0.01),
+        (0.1, -0.01),
+        (np.nan, 0.01),
+        (0.1, np.inf),
+        (True, 0.01),
+        (0.1, False),
+    ],
+)
+def test_rayleigh_damping_rejects_invalid_coefficients(alpha, beta):
+    with pytest.raises(ValueError):
+        rayleigh_damping(
+            np.eye(2),
+            np.eye(2),
+            alpha,
+            beta,
+        )
+
 
 def test_rayleigh_coefficients_match_analytical_values():
     omega_1 = 10.0
@@ -84,8 +195,6 @@ def test_rayleigh_coefficients_reject_invalid_inputs(
             omega_2,
             damping_ratio,
         )
-
-from mechfem.damping import calculate_rayleigh_coefficients_from_modes
 
 
 def test_rayleigh_coefficients_from_modal_results():
