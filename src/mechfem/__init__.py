@@ -30,6 +30,10 @@ from .dynamics import (
     newmark_analysis,
 )
 
+from .frame_dynamics import (
+    analyze_frame_transient,
+)
+
 from .visualization import (
     plot_beam_deformation,
     plot_truss_axial_forces,
@@ -55,6 +59,7 @@ __all__ = [
     "analyze_beam_modal",
     "analyze_frame_modal",
     "newmark_analysis",
+    "analyze_frame_transient",
     "plot_beam_deformation",
     "plot_truss_axial_forces",
     "plot_truss_stresses",
