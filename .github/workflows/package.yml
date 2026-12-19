@@ -32,6 +32,20 @@ jobs:
       - name: Check distribution metadata
         run: python -m twine check dist/*
 
+      - name: Test wheel installation in clean environment
+        run: |
+          python -m venv .venv-wheel
+          .venv-wheel/bin/python -m pip install --upgrade pip
+          .venv-wheel/bin/python -m pip install dist/*.whl
+          .venv-wheel/bin/python -c "import mechfem; from mechfem import solve_beam, solve_truss, solve_frame; print('Wheel installation successful')"
+
+      - name: Test source distribution installation in clean environment
+        run: |
+          python -m venv .venv-sdist
+          .venv-sdist/bin/python -m pip install --upgrade pip
+          .venv-sdist/bin/python -m pip install dist/*.tar.gz
+          .venv-sdist/bin/python -c "import mechfem; from mechfem import solve_beam, solve_truss, solve_frame; print('Source distribution installation successful')"
+
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v6
         with:
