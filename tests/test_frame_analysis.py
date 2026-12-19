@@ -1,3 +1,4 @@
+
 import numpy as np
 
 from mechfem.frame import solve_frame
@@ -16,37 +17,18 @@ def test_frame_cantilever_tip_load_matches_analytical_solution():
     ]
 
     elements = [[0, 1]]
-
-    loads = {
-        4: -P
-    }
-
+    loads = {4: -P}
     fixed_dofs = [0, 1, 2]
 
     displacements, reactions = solve_frame(
-        nodes,
-        elements,
-        E,
-        A,
-        I,
-        loads,
-        fixed_dofs,
+        nodes, elements, E, A, I, loads, fixed_dofs
     )
 
     expected_deflection = -P * L**3 / (3 * E * I)
     expected_rotation = -P * L**2 / (2 * E * I)
 
-    assert np.isclose(
-        displacements[4],
-        expected_deflection,
-        rtol=1e-9,
-    )
-
-    assert np.isclose(
-        displacements[5],
-        expected_rotation,
-        rtol=1e-9,
-    )
+    assert np.isclose(displacements[4], expected_deflection, rtol=1e-9)
+    assert np.isclose(displacements[5], expected_rotation, rtol=1e-9)
 
     assert np.isclose(reactions[1], P, rtol=1e-9)
     assert np.isclose(reactions[2], P * L, rtol=1e-9)
@@ -65,31 +47,16 @@ def test_frame_axial_displacement_matches_analytical_solution():
     ]
 
     elements = [[0, 1]]
-
-    loads = {
-        3: P
-    }
-
+    loads = {3: P}
     fixed_dofs = [0, 1, 2]
 
     displacements, reactions = solve_frame(
-        nodes,
-        elements,
-        E,
-        A,
-        I,
-        loads,
-        fixed_dofs,
+        nodes, elements, E, A, I, loads, fixed_dofs
     )
 
     expected_displacement = P * L / (E * A)
 
-    assert np.isclose(
-        displacements[3],
-        expected_displacement,
-        rtol=1e-9,
-    )
-
+    assert np.isclose(displacements[3], expected_displacement, rtol=1e-9)
     assert np.isclose(reactions[0], -P, rtol=1e-9)
 
 
@@ -114,26 +81,21 @@ def test_frame_global_equilibrium():
     fixed_dofs = [0, 1, 2]
 
     displacements, reactions = solve_frame(
-        nodes,
-        elements,
-        E,
-        A,
-        I,
-        loads,
-        fixed_dofs,
+        nodes, elements, E, A, I, loads, fixed_dofs
     )
 
-    total_forces = reactions + np.array([
+    applied_loads = np.array([
         0.0, 0.0, 0.0,
         5000.0, -1000.0, 200.0,
     ])
 
-    assert np.allclose(
-        total_forces[[0, 1]],
-        [0.0, 0.0],
-        atol=1e-8,
-    )
+    total_forces = reactions + applied_loads
 
+    # Global force equilibrium.
+    assert np.isclose(np.sum(total_forces[0::3]), 0.0, atol=1e-8)
+    assert np.isclose(np.sum(total_forces[1::3]), 0.0, atol=1e-8)
+
+    # Global moment equilibrium about the first node.
     total_moment = (
         reactions[2]
         + 200.0
