@@ -5,6 +5,7 @@ import pytest
 from mechfem import (
     newmark_analysis,
     harmonic_force_history,
+    frequency_response_analysis,
 )
 
 
@@ -148,9 +149,7 @@ def test_harmonic_force_history_matches_analytical_solution():
     )
 
     assert forces.shape == (len(time), 4)
-
     assert np.allclose(forces[:, dof], expected)
-
     assert np.all(forces[:, :dof] == 0.0)
     assert np.all(forces[:, dof + 1:] == 0.0)
 
@@ -198,4 +197,126 @@ def test_harmonic_force_history_rejects_invalid_frequency():
             amplitude=100.0,
             frequency=0.0,
             dof=1,
+        )
+
+
+def test_frequency_response_matches_analytical_solution():
+    stiffness = 100.0
+    mass = 1.0
+    damping = 2.0
+    force = 1.0
+
+    frequencies = np.array([0.0, 1.0, 2.0])
+
+    results = frequency_response_analysis(
+        stiffness_matrix=np.array([[stiffness]]),
+        mass_matrix=np.array([[mass]]),
+        damping_matrix=np.array([[damping]]),
+        force_vector=np.array([force]),
+        frequencies=frequencies,
+        fixed_dofs=[],
+    )
+
+    omega = 2.0 * np.pi * frequencies
+
+    expected = force / (
+        stiffness
+        - omega**2 * mass
+        + 1j * omega * damping
+    )
+
+    assert np.allclose(
+        results["displacement"][:, 0],
+        expected,
+    )
+
+    assert np.allclose(
+        results["amplitude"][:, 0],
+        np.abs(expected),
+    )
+
+    assert np.allclose(
+        results["phase"][:, 0],
+        np.angle(expected),
+    )
+
+    assert np.array_equal(results["frequency"], frequencies)
+
+
+def test_frequency_response_zero_frequency_matches_static_solution():
+    results = frequency_response_analysis(
+        stiffness_matrix=np.array([[200.0]]),
+        mass_matrix=np.array([[2.0]]),
+        force_vector=np.array([10.0]),
+        frequencies=np.array([0.0]),
+        fixed_dofs=[],
+    )
+
+    assert np.isclose(
+        results["displacement"][0, 0].real,
+        0.05,
+    )
+
+    assert np.isclose(
+        results["displacement"][0, 0].imag,
+        0.0,
+    )
+
+
+def test_frequency_response_fixed_dofs_remain_zero():
+    results = frequency_response_analysis(
+        stiffness_matrix=np.diag([100.0, 200.0]),
+        mass_matrix=np.eye(2),
+        force_vector=np.array([10.0, 20.0]),
+        frequencies=np.array([1.0, 2.0]),
+        fixed_dofs=[0],
+    )
+
+    assert np.all(results["displacement"][:, 0] == 0.0)
+    assert np.all(results["amplitude"][:, 0] == 0.0)
+
+
+def test_frequency_response_rejects_negative_frequency():
+    with pytest.raises(ValueError, match="non-negative"):
+        frequency_response_analysis(
+            stiffness_matrix=np.array([[100.0]]),
+            mass_matrix=np.array([[1.0]]),
+            force_vector=np.array([1.0]),
+            frequencies=np.array([-1.0]),
+            fixed_dofs=[],
+        )
+
+
+def test_frequency_response_rejects_invalid_force_shape():
+    with pytest.raises(ValueError, match="force_vector"):
+        frequency_response_analysis(
+            stiffness_matrix=np.eye(2),
+            mass_matrix=np.eye(2),
+            force_vector=np.array([1.0]),
+            frequencies=np.array([1.0]),
+            fixed_dofs=[],
+        )
+
+
+def test_frequency_response_rejects_all_dofs_fixed():
+    with pytest.raises(ValueError, match="No free degrees"):
+        frequency_response_analysis(
+            stiffness_matrix=np.eye(2),
+            mass_matrix=np.eye(2),
+            force_vector=np.ones(2),
+            frequencies=np.array([1.0]),
+            fixed_dofs=[0, 1],
+        )
+
+
+def test_frequency_response_rejects_singular_resonance():
+    natural_frequency = np.sqrt(100.0) / (2.0 * np.pi)
+
+    with pytest.raises(ValueError, match="Unable to solve"):
+        frequency_response_analysis(
+            stiffness_matrix=np.array([[100.0]]),
+            mass_matrix=np.array([[1.0]]),
+            force_vector=np.array([1.0]),
+            frequencies=np.array([natural_frequency]),
+            fixed_dofs=[],
         )
