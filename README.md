@@ -1,6 +1,6 @@
 
 # MechFEM
-
+![MechFEM - Finite Element Analysis in Python](mechfem-banner.png)
 **An Open-Source Python Framework for Computational Mechanics and Finite Element Analysis**
 
 MechFEM is a modular Python framework for computational mechanics and structural finite element analysis (FEA).
