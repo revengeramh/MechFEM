@@ -204,7 +204,14 @@ from mechfem import (
 )
 ```
 
+
 ### Visualization
+
+Install the optional visualization dependency before importing these functions:
+
+```bash
+python -m pip install "mechfem[visualization]"
+```
 
 ```python
 from mechfem import (
@@ -216,6 +223,7 @@ from mechfem import (
     plot_frame_mode_shape,
 )
 ```
+
 
 ## Beam Modal Analysis Example
 
