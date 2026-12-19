@@ -36,6 +36,7 @@ from .frame_dynamics import (
 
 from .damping import (
     rayleigh_damping,
+    calculate_rayleigh_coefficients,
 )
 
 from .visualization import (
@@ -65,10 +66,10 @@ __all__ = [
     "newmark_analysis",
     "analyze_frame_transient",
     "rayleigh_damping",
+    "calculate_rayleigh_coefficients",
     "plot_beam_deformation",
     "plot_truss_axial_forces",
     "plot_truss_stresses",
-    "plot_frame_deformation",
-    "plot_truss_mode_shape",
     "plot_frame_mode_shape",
+    "plot_truss_mode_shape",
 ]
