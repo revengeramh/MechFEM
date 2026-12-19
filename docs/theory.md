@@ -623,64 +623,98 @@ The output is a force history suitable for transient dynamic analysis.
 
 ---
 
+
 ## 11. Frequency Response Analysis
 
 ### 11.1 Introduction
 
 Frequency response analysis determines the steady-state response of a linear dynamic system under harmonic excitation.
 
-For harmonic motion, the displacement and force can be represented using complex quantities:
+For harmonic motion, displacement and force are represented using complex amplitudes.
+
+The displacement is:
 
 $$
-\mathbf{u}(t)=\operatorname{Re}[\mathbf{X}e^{i\omega t}]
+u(t)=X e^{i\omega t}
 $$
 
+The applied force is:
+
 $$
-\mathbf{F}(t)=\operatorname{Re}[\mathbf{F}e^{i\omega t}]
+F(t)=F_0 e^{i\omega t}
 $$
 
 Where:
 
-- $\mathbf{X}$: Complex displacement amplitude.
-- $\mathbf{F}$: Complex force amplitude.
-- $\omega$: Excitation angular frequency.
-- $i$: Imaginary unit.
+- X: Complex displacement amplitude.
+- F0: Complex force amplitude.
+- omega: Excitation angular frequency.
+- i: Imaginary unit.
+- t: Time.
 
 ### 11.2 Dynamic Stiffness Matrix
 
-Substituting the harmonic representation into the equation of motion gives:
+The linear equation of motion is:
 
 $$
-(\mathbf{K}-\omega^2\mathbf{M}+i\omega\mathbf{C})\mathbf{X}=\mathbf{F}
+M\ddot{u}+C\dot{u}+Ku=F(t)
 $$
 
-The matrix multiplying the displacement amplitude is called the dynamic stiffness matrix:
+For harmonic motion, the velocity and acceleration are:
 
 $$
-\mathbf{K}_d(\omega)=\mathbf{K}-\omega^2\mathbf{M}+i\omega\mathbf{C}
+\dot{u}=i\omega X e^{i\omega t}
 $$
 
-The complex displacement response is obtained by solving:
-
 $$
-\mathbf{X}=\mathbf{K}_d(\omega)^{-1}\mathbf{F}
+\ddot{u}=-\omega^2 X e^{i\omega t}
 $$
 
-This equation represents the mathematical solution. In numerical implementations, a linear solver is used instead of explicitly calculating the inverse.
+Substituting these expressions into the equation of motion gives:
+
+$$
+(K-\omega^2 M+i\omega C)X=F_0
+$$
+
+The dynamic stiffness is defined as:
+
+$$
+K_d=K-\omega^2 M+i\omega C
+$$
+
+Therefore, the complex displacement response is obtained from:
+
+$$
+X=\frac{F_0}{K_d}
+$$
+
+For a multi-degree-of-freedom system, the corresponding matrix equation is:
+
+$$
+(K-\omega^2 M+i\omega C)X=F
+$$
+
+This equation is solved numerically using a linear system solver.
 
 ### 11.3 Amplitude and Phase
 
 The displacement amplitude is the magnitude of the complex response:
 
 $$
-|\mathbf{X}|=\sqrt{\operatorname{Re}(\mathbf{X})^2+\operatorname{Im}(\mathbf{X})^2}
+|X|=\sqrt{(\operatorname{Re}(X))^2+(\operatorname{Im}(X))^2}
 $$
 
 The phase angle is:
 
 $$
-\angle\mathbf{X}=\operatorname{atan2}(\operatorname{Im}(\mathbf{X}),\operatorname{Re}(\mathbf{X}))
+\phi=\operatorname{atan2}(\operatorname{Im}(X),\operatorname{Re}(X))
 $$
+
+Where:
+
+- Re(X): Real part of the complex response.
+- Im(X): Imaginary part of the complex response.
+- phi: Response phase angle in radians.
 
 ### 11.4 Single-Degree-of-Freedom System
 
@@ -690,7 +724,7 @@ $$
 (k-\omega^2m+i\omega c)X=F_0
 $$
 
-Therefore:
+The displacement response is:
 
 $$
 X(\omega)=\frac{F_0}{k-\omega^2m+i\omega c}
@@ -698,10 +732,11 @@ $$
 
 Where:
 
-- $k$: Structural stiffness.
-- $m$: Mass.
-- $c$: Viscous damping coefficient.
-- $F_0$: Harmonic force amplitude.
+- k: Structural stiffness.
+- m: Mass.
+- c: Viscous damping coefficient.
+- F0: Harmonic force amplitude.
+- omega: Excitation angular frequency.
 
 ### 11.5 MechFEM Implementation
 
@@ -724,7 +759,6 @@ The implementation supports:
 
 The function operates on supplied global matrices. It does not independently assemble a frame or truss model.
 
----
 
 ## 12. Rayleigh Damping
 
