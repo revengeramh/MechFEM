@@ -29,6 +29,7 @@ from .modal import (
 from .dynamics import (
     newmark_analysis,
     harmonic_force_history,
+    frequency_response_analysis,
 )
 
 from .frame_dynamics import (
@@ -67,6 +68,7 @@ __all__ = [
     "analyze_frame_modal",
     "newmark_analysis",
     "harmonic_force_history",
+    "frequency_response_analysis",
     "analyze_frame_transient",
     "rayleigh_damping",
     "calculate_rayleigh_coefficients",
