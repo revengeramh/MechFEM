@@ -249,3 +249,96 @@ def solve_frame(nodes, elements, E, A, I, loads, fixed_dofs):
     reactions = K @ displacements - F
 
     return displacements, reactions
+
+
+def assemble_frame_matrices(nodes, elements, E, A, I, density):
+    """
+    Assemble global stiffness and consistent mass matrices
+    for a 2D frame structure.
+
+    DOF order per node:
+    [u, v, theta]
+
+    Returns
+    -------
+    K : ndarray
+        Global stiffness matrix.
+    M : ndarray
+        Global consistent mass matrix.
+    """
+
+    _validate_positive_finite(E, "E")
+    _validate_positive_finite(A, "A")
+    _validate_positive_finite(I, "I")
+    _validate_positive_finite(density, "density")
+
+    nodes = _validate_nodes(nodes)
+    elements = _validate_elements(elements, len(nodes))
+
+    n_dofs = 3 * len(nodes)
+
+    K = np.zeros((n_dofs, n_dofs), dtype=float)
+    M = np.zeros((n_dofs, n_dofs), dtype=float)
+
+    for n1, n2 in elements:
+        x1, y1 = nodes[n1]
+        x2, y2 = nodes[n2]
+
+        dx = x2 - x1
+        dy = y2 - y1
+        L = np.hypot(dx, dy)
+
+        if not np.isfinite(L) or L <= 0:
+            raise ValueError("Element length must be positive and finite.")
+
+        c = dx / L
+        s = dy / L
+
+        ke_global = frame_element_stiffness(
+            E, A, I, x1, y1, x2, y2
+        )
+
+        # Transformation matrix
+        T = np.array([
+            [c, s, 0, 0, 0, 0],
+            [-s, c, 0, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0],
+            [0, 0, 0, c, s, 0],
+            [0, 0, 0, -s, c, 0],
+            [0, 0, 0, 0, 0, 1],
+        ], dtype=float)
+
+        # Consistent axial mass matrix
+        m_axial = (density * A * L / 6.0) * np.array([
+            [2, 0, 0, 1, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 2, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0],
+        ], dtype=float)
+
+        # Consistent bending mass matrix
+        m_bending_local = (density * A * L / 420.0) * np.array([
+            [156, 22*L, 54, -13*L],
+            [22*L, 4*L**2, 13*L, -3*L**2],
+            [54, 13*L, 156, -22*L],
+            [-13*L, -3*L**2, -22*L, 4*L**2],
+        ], dtype=float)
+
+        m_local = m_axial.copy()
+
+        bending_dofs = [1, 2, 4, 5]
+        m_local[np.ix_(bending_dofs, bending_dofs)] += m_bending_local
+
+        me_global = T.T @ m_local @ T
+
+        dofs = [
+            3*n1, 3*n1 + 1, 3*n1 + 2,
+            3*n2, 3*n2 + 1, 3*n2 + 2,
+        ]
+
+        K[np.ix_(dofs, dofs)] += ke_global
+        M[np.ix_(dofs, dofs)] += me_global
+
+    return K, M
