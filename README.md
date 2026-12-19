@@ -3,34 +3,39 @@
 
 **An Open-Source Python Framework for Computational Mechanics and Finite Element Analysis**
 
-MechFEM is an open-source Python framework designed for computational mechanics, structural analysis, and Finite Element Method (FEM) applications.
+MechFEM is a modular Python framework for computational mechanics and structural finite element analysis (FEA).
 
-The project focuses on transparent numerical implementations, modular architecture, reproducible simulations, and engineering verification.
+The project provides numerical implementations for beam, truss, and frame structures, together with static analysis, modal analysis, transient dynamics, frequency response, damping utilities, visualization, and engineering verification.
 
-## Current Features
+The main goals are transparency, reproducibility, modularity, and analytical validation.
+
+## Features
 
 ### 1. Beam Analysis
 - Euler-Bernoulli beam element formulation.
 - Global stiffness matrix assembly.
 - Consistent mass matrix assembly.
-- Boundary condition application.
+- Boundary condition handling.
 - Nodal displacement calculation.
 - Support reaction calculation.
-- Analytical verification of beam responses.
+- Analytical response verification.
 
 ### 2. Truss Analysis
 - Two-dimensional truss element formulation.
+- Element stiffness matrix calculation.
 - Global stiffness matrix assembly.
 - Nodal displacement calculation.
 - Support reaction calculation.
-- Axial force and normal stress calculation.
+- Axial force calculation.
+- Normal stress calculation.
 
 ### 3. Frame Analysis
 - Two-dimensional frame element formulation.
 - Six-degree-of-freedom element stiffness matrix.
-- Global stiffness matrix assembly.
-- Linear static structural analysis.
-- Nodal displacement and reaction calculation.
+- Global stiffness and mass matrix assembly.
+- Linear static analysis.
+- Nodal displacement calculation.
+- Support reaction calculation.
 - Frame deformation visualization.
 
 ### 4. Structural Analysis
@@ -39,9 +44,9 @@ The project focuses on transparent numerical implementations, modular architectu
 - Strain and stress calculation.
 - Axial force calculation.
 - Element strain energy calculation.
-- Support for element-specific material properties.
+- Element-specific material properties.
 
-### 5. Mesh Convergence Analysis
+### 5. Mesh Convergence
 - Beam mesh refinement studies.
 - Displacement comparison between mesh sizes.
 - Absolute error calculation.
@@ -54,46 +59,43 @@ The project focuses on transparent numerical implementations, modular architectu
 - Natural frequency calculation.
 - Angular frequency calculation.
 - Mode shape extraction.
-- Boundary condition support.
-- Consistent mass matrix assembly for 2D truss structures.
-- Euler-Bernoulli beam consistent mass matrix.
 - Beam modal analysis.
 - Truss modal analysis.
+- Frame modal analysis.
 - Optional extraction of a specified number of modes.
 
-### 7. Visualization
+### 7. Dynamic Analysis
+- Linear transient dynamic analysis.
+- Newmark-beta time integration.
+- Harmonic force history generation.
+- Frequency-domain response analysis.
+- Complex displacement response.
+- Response amplitude and phase calculation.
+- Frame transient dynamic analysis.
+- Support for user-defined damping matrices.
+
+### 8. Damping
+- Rayleigh damping matrix calculation.
+- Mass-proportional and stiffness-proportional damping.
+- Rayleigh coefficient calculation from target natural frequencies.
+- Rayleigh coefficient calculation from modal analysis results.
+- Rayleigh damping integration with frame transient analysis.
+
+### 9. Visualization
 - Beam deformation plots.
-- Truss structural visualization.
-- Axial force distribution.
-- Axial stress distribution.
+- Truss axial force visualization.
+- Truss stress visualization.
 - Frame deformation plots.
-- Truss modal shape visualization.
+- Truss mode shape visualization.
+- Frame mode shape visualization.
 - Original and deformed mode shape comparison.
-- Matplotlib-based visualization.
 
-### 8. Automated Testing
-- Unit testing with pytest.
+### 10. Verification and Testing
+- Automated testing with pytest.
 - Analytical benchmark verification.
-- Beam matrix tests.
-- Beam modal analysis tests.
-- Structural analysis tests.
-- Modal analysis tests.
-- Visualization tests.
-- Mesh convergence tests.
-- Continuous integration using GitHub Actions.
-
-## Documentation
-
-- [Theoretical Foundation and FEM Formulations](docs/theory.md)
-- [Validation Documentation](VALIDATION.md)
-
-## Technology Stack
-
-- Python
-- NumPy
-- Matplotlib
-- pytest
-- GitHub Actions
+- Numerical consistency checks.
+- Regression testing.
+- Continuous integration with GitHub Actions.
 
 ## Installation
 
@@ -104,18 +106,27 @@ git clone https://github.com/revengeramh/MechFEM.git
 cd MechFEM
 ```
 
-Install the project:
+Install the package with testing and visualization dependencies:
 
 ```bash
-pip install -e ".[test,visualization]"
+python -m pip install -e ".[test,visualization]"
 ```
 
-## Usage
+For the core package only:
+
+```bash
+python -m pip install .
+```
+
+## Quick Start
 
 ### Beam Analysis
 
 ```python
-from mechfem import solve_beam, assemble_beam_matrices
+from mechfem import (
+    solve_beam,
+    assemble_beam_matrices,
+)
 ```
 
 ### Truss Analysis
@@ -123,26 +134,18 @@ from mechfem import solve_beam, assemble_beam_matrices
 ```python
 from mechfem import (
     solve_truss,
-    calculate_truss_results
+    calculate_truss_results,
+    assemble_truss_matrices,
 )
 ```
 
 ### Frame Analysis
 
 ```python
-from mechfem import solve_frame
-```
-
-### Structural Analysis
-
-```python
-from mechfem import analyze_truss
-```
-
-### Mesh Convergence
-
-```python
-from mechfem.convergence import beam_mesh_convergence
+from mechfem import (
+    solve_frame,
+    assemble_frame_matrices,
+)
 ```
 
 ### Modal Analysis
@@ -150,13 +153,54 @@ from mechfem.convergence import beam_mesh_convergence
 ```python
 from mechfem import (
     modal_analysis,
-    analyze_truss_modal,
     analyze_beam_modal,
-    assemble_truss_matrices
+    analyze_truss_modal,
+    analyze_frame_modal,
 )
 ```
 
-### Beam Modal Analysis Example
+### Transient Dynamic Analysis
+
+```python
+from mechfem import (
+    newmark_analysis,
+    harmonic_force_history,
+    analyze_frame_transient,
+)
+```
+
+### Frequency Response Analysis
+
+```python
+from mechfem import frequency_response_analysis
+```
+
+### Rayleigh Damping
+
+```python
+from mechfem import (
+    rayleigh_damping,
+    calculate_rayleigh_coefficients,
+    calculate_rayleigh_coefficients_from_modes,
+)
+```
+
+### Visualization
+
+```python
+from mechfem import (
+    plot_beam_deformation,
+    plot_truss_axial_forces,
+    plot_truss_stresses,
+    plot_frame_deformation,
+    plot_truss_mode_shape,
+    plot_frame_mode_shape,
+)
+```
+
+## Beam Modal Analysis Example
+
+The following example performs modal analysis of a simply supported or otherwise constrained beam model, depending on the selected boundary conditions.
 
 ```python
 import numpy as np
@@ -177,48 +221,43 @@ results = analyze_beam_modal(
     A=0.01,
     density=7850.0,
     fixed_dofs=[0, 1],
-    num_modes=5
+    num_modes=5,
 )
 
 print(results["natural_frequencies"])
 ```
 
-A complete working example is available at:
+A complete example is available in:
 
 `examples/beam_modal_example.py`
 
-### Truss Modal Visualization
+## Documentation
 
-```python
-from mechfem import (
-    analyze_truss_modal,
-    plot_truss_mode_shape
-)
+- [Theoretical Foundation and FEM Formulations](docs/theory.md)
+- [Validation Documentation](VALIDATION.md)
 
-results = analyze_truss_modal(
-    nodes,
-    elements,
-    E,
-    A,
-    density,
-    fixed_dofs
-)
+## Technology Stack
 
-first_mode = results["mode_shapes"][:, 0]
+- Python
+- NumPy
+- Matplotlib
+- pytest
+- setuptools
+- GitHub Actions
 
-plot_truss_mode_shape(
-    nodes,
-    elements,
-    first_mode,
-    scale=100.0
-)
+## Running Tests
+
+Install the testing dependencies:
+
+```bash
+python -m pip install -e ".[test,visualization]"
 ```
 
-A complete working example is available at:
+Run the complete test suite:
 
-`examples/truss_modal_visualization_example.py`
-
-Example scripts are available in the `examples/` directory.
+```bash
+pytest -v
+```
 
 ## Project Structure
 
@@ -230,50 +269,23 @@ MechFEM/
 │       ├── beam.py
 │       ├── truss.py
 │       ├── frame.py
-│       ├── visualization.py
 │       ├── structural_analysis.py
 │       ├── convergence.py
-│       └── modal.py
+│       ├── modal.py
+│       ├── dynamics.py
+│       ├── frame_dynamics.py
+│       ├── damping.py
+│       └── visualization.py
 ├── tests/
-│   ├── test_beam.py
-│   ├── test_beam_matrices.py
-│   ├── test_beam_modal.py
-│   ├── test_beam_modal_example.py
-│   ├── test_truss.py
-│   ├── test_frame.py
-│   ├── test_visualization.py
-│   ├── test_frame_visualization.py
-│   ├── test_structural_analysis.py
-│   ├── test_convergence.py
-│   ├── test_convergence_analysis.py
-│   ├── test_modal.py
-│   ├── test_truss_modal.py
-│   ├── test_truss_modal_analysis.py
-│   ├── test_truss_modal_example.py
-│   └── test_truss_modal_visualization_example.py
 ├── examples/
-│   ├── beam_modal_example.py
-│   ├── truss_modal_example.py
-│   └── truss_modal_visualization_example.py
 ├── docs/
-│   └── theory.md
 ├── .github/
 │   └── workflows/
-│       └── tests.yml
 ├── pyproject.toml
 ├── VALIDATION.md
+├── LICENSE
 └── README.md
 ```
-
-## Running Tests
-
-Run all tests:
-
-```bash
-pytest -v
-```
-
-GitHub Actions automatically runs the test suite when changes are pushed to the repository.
 
 ## Verification and Validation
 
@@ -285,44 +297,33 @@ Validation activities include:
 - Structural equilibrium checks.
 - Mesh refinement studies.
 - Modal frequency verification.
+- Transient dynamic response verification.
+- Frequency response verification.
 - Numerical consistency checks.
 - Automated regression testing.
 
-Passing automated tests does not guarantee accuracy for every possible engineering configuration. Independent verification is required for engineering applications.
-
-## Research and Development
-
-MechFEM is being developed as a research-oriented computational mechanics framework.
-
-Future development directions include:
-
-- Advanced beam and plate elements.
-- Computational solid mechanics.
-- Material constitutive modeling.
-- Dynamic finite element analysis.
-- Nonlinear structural analysis.
-- Mesh generation and post-processing.
-- Advanced numerical solvers.
-- Engineering optimization.
+Passing automated tests does not guarantee accuracy for every possible engineering configuration. Users should independently verify their models, boundary conditions, material properties, and numerical results before using the software in engineering applications.
 
 ## Development Status
 
-**Status: Active Development**
+**Current version:** 0.1.0
 
-The project currently includes beam, truss, and frame analysis modules, structural post-processing, mesh convergence analysis, beam and truss modal analysis, visualization tools, and automated tests.
+**Release stage:** Initial release preparation.
 
-Additional capabilities are planned as the framework evolves.
+The project includes beam, truss, and frame analysis, structural post-processing, mesh convergence, modal analysis, linear transient dynamics, frequency response, damping utilities, visualization, and automated tests.
 
-## Contribution
+Future development may include nonlinear structural analysis, solid mechanics, plate elements, and advanced numerical methods.
+
+## Contributing
 
 Contributions, suggestions, bug reports, and research collaborations are welcome.
 
 ## License
 
-This project is distributed under the MIT License.
+This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
----
+## Links
 
-**Maintainer:** [revengeramh](https://github.com/revengeramh)
-
-**Repository:** https://github.com/revengeramh/MechFEM
+- **Repository:** https://github.com/revengeramh/MechFEM
+- **Issues:** https://github.com/revengeramh/MechFEM/issues
+- **Maintainer:** [revengeramh](https://github.com/revengeramh)
