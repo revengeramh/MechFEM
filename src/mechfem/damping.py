@@ -12,22 +12,6 @@ def rayleigh_damping(
     Construct the Rayleigh damping matrix.
 
     C = alpha * M + beta * K
-
-    Parameters
-    ----------
-    stiffness_matrix : ndarray
-        Global stiffness matrix.
-    mass_matrix : ndarray
-        Global mass matrix.
-    alpha : float
-        Mass-proportional damping coefficient.
-    beta : float
-        Stiffness-proportional damping coefficient.
-
-    Returns
-    -------
-    ndarray
-        Global damping matrix.
     """
 
     K = np.asarray(stiffness_matrix, dtype=float)
@@ -70,3 +54,63 @@ def rayleigh_damping(
         raise ValueError("Damping matrix contains non-finite values.")
 
     return C
+
+
+def calculate_rayleigh_coefficients(
+    omega_1,
+    omega_2,
+    damping_ratio,
+):
+    """
+    Calculate Rayleigh damping coefficients from two
+    natural circular frequencies and a target damping ratio.
+
+    Parameters
+    ----------
+    omega_1 : float
+        First natural circular frequency in rad/s.
+    omega_2 : float
+        Second natural circular frequency in rad/s.
+    damping_ratio : float
+        Target dimensionless damping ratio.
+
+    Returns
+    -------
+    tuple
+        (alpha, beta), where alpha is mass-proportional
+        and beta is stiffness-proportional.
+    """
+
+    values = (omega_1, omega_2, damping_ratio)
+
+    for value, name in zip(
+        values,
+        ("omega_1", "omega_2", "damping_ratio"),
+    ):
+        if (
+            not isinstance(value, (int, float, np.number))
+            or isinstance(value, (bool, np.bool_))
+            or not np.isfinite(value)
+        ):
+            raise ValueError(f"{name} must be finite.")
+
+    if omega_1 <= 0 or omega_2 <= 0:
+        raise ValueError("Natural frequencies must be positive.")
+
+    if omega_1 == omega_2:
+        raise ValueError("Natural frequencies must be distinct.")
+
+    if damping_ratio < 0:
+        raise ValueError("Damping ratio must be non-negative.")
+
+    alpha = (
+        2.0 * damping_ratio * omega_1 * omega_2
+        / (omega_1 + omega_2)
+    )
+
+    beta = (
+        2.0 * damping_ratio
+        / (omega_1 + omega_2)
+    )
+
+    return alpha, beta
