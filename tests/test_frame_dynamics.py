@@ -2,7 +2,10 @@
 import numpy as np
 import pytest
 
-from mechfem import analyze_frame_transient
+from mechfem import (
+    analyze_frame_transient,
+    harmonic_force_history,
+)
 
 
 def create_frame_test_data():
@@ -172,3 +175,31 @@ def test_frame_transient_analysis_rejects_mixed_rayleigh_selection():
             rayleigh_mode_2=2,
             rayleigh_damping_ratio=0.05,
         )
+
+
+def test_frame_transient_analysis_with_harmonic_loading():
+    data = create_frame_test_data()
+
+    data["force_history"] = harmonic_force_history(
+        time=data["time"],
+        n_dofs=6,
+        amplitude=100.0,
+        frequency=5.0,
+        dof=4,
+    )
+
+    results = analyze_frame_transient(**data)
+
+    assert results["displacement"].shape == (101, 6)
+    assert results["velocity"].shape == (101, 6)
+    assert results["acceleration"].shape == (101, 6)
+
+    assert np.all(np.isfinite(results["displacement"]))
+    assert np.all(np.isfinite(results["velocity"]))
+    assert np.all(np.isfinite(results["acceleration"]))
+
+    assert np.all(results["displacement"][:, :3] == 0.0)
+
+    assert np.any(
+        np.abs(results["displacement"][:, 4]) > 0.0
+    )
