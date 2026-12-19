@@ -126,7 +126,7 @@ The absolute error is:
 
 $$
 e_{\mathrm{abs}}=
-|u_h-u_{\mathrm{ref}}|
+|u_h-u_{\mathrm{ref}|
 $$
 
 The relative error is:
