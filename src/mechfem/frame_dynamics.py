@@ -92,7 +92,7 @@ def analyze_frame_transient(
             for value in frequency_parameters
         ):
             raise ValueError(
-                "All Rayleigh frequency parameters must be provided."
+                "All Rayleigh damping parameters must be provided."
             )
 
         if damping_matrix is not None:
