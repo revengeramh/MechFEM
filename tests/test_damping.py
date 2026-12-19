@@ -1,6 +1,8 @@
+import numpy as np
+import pytest
 
+from mechfem.damping import rayleigh_damping
 from mechfem.damping import calculate_rayleigh_coefficients
-
 
 def test_rayleigh_coefficients_match_analytical_values():
     omega_1 = 10.0
