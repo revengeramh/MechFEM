@@ -12,7 +12,7 @@ def test_beam_mesh_convergence_returns_expected_keys():
         I=8e-6,
         load=-1000.0,
         element_counts=[2, 4, 8, 16],
-        analytical_value=-1.0
+        analytical_value=-1.0,
     )
 
     expected_keys = {
@@ -32,12 +32,12 @@ def test_mesh_counts_are_sorted():
         E=200e9,
         I=8e-6,
         load=-1000.0,
-        element_counts=[8, 2, 4]
+        element_counts=[8, 2, 4],
     )
 
     assert np.array_equal(
         result["element_counts"],
-        [2, 4, 8]
+        [2, 4, 8],
     )
 
 
@@ -47,33 +47,26 @@ def test_displacements_are_finite():
         E=200e9,
         I=8e-6,
         load=-1000.0,
-        element_counts=[2, 4, 8]
+        element_counts=[2, 4, 8],
     )
 
     assert np.all(np.isfinite(result["displacements"]))
 
 
-def test_error_decreases_with_mesh_refinement():
-    length = 4.0
-    E = 200e9
-    I = 8e-6
-    load = -1000.0
-
-    analytical = load * length**3 / (48 * E * I)
-
+def test_error_does_not_increase_with_mesh_refinement():
     result = beam_mesh_convergence(
-        length=length,
-        E=E,
-        I=I,
-        load=load,
+        length=4.0,
+        E=200e9,
+        I=8e-6,
+        load=-1000.0,
         element_counts=[2, 4, 8, 16],
-        analytical_value=analytical
+        analytical_value=-1.0,
     )
 
     errors = result["absolute_errors"]
 
-    assert errors[-1] <= errors[0]
     assert np.all(np.isfinite(errors))
+    assert np.all(np.diff(errors) <= 0.0)
 
 
 def test_relative_errors_are_nonnegative():
@@ -83,10 +76,10 @@ def test_relative_errors_are_nonnegative():
         I=8e-6,
         load=-1000.0,
         element_counts=[2, 4, 8],
-        analytical_value=-1.0
+        analytical_value=-1.0,
     )
 
-    assert np.all(result["relative_errors"] >= 0)
+    assert np.all(result["relative_errors"] >= 0.0)
 
 
 def test_convergence_rates_shape():
@@ -96,13 +89,43 @@ def test_convergence_rates_shape():
         I=8e-6,
         load=-1000.0,
         element_counts=[2, 4, 8, 16],
-        analytical_value=-1.0
+        analytical_value=-1.0,
     )
 
     rates = result["convergence_rates"]
 
     assert len(rates) == 4
     assert np.isnan(rates[0])
+
+
+def test_convergence_rates_match_error_reduction():
+    result = beam_mesh_convergence(
+        length=4.0,
+        E=200e9,
+        I=8e-6,
+        load=-1000.0,
+        element_counts=[2, 4, 8, 16],
+        analytical_value=-1.0,
+    )
+
+    counts = result["element_counts"]
+    errors = result["absolute_errors"]
+    rates = result["convergence_rates"]
+
+    expected_rates = np.full(len(errors), np.nan)
+
+    for i in range(1, len(errors)):
+        if errors[i] > 0.0 and errors[i - 1] > 0.0:
+            expected_rates[i] = (
+                np.log(errors[i - 1] / errors[i])
+                / np.log(counts[i] / counts[i - 1])
+            )
+
+    np.testing.assert_allclose(
+        rates,
+        expected_rates,
+        equal_nan=True,
+    )
 
 
 @pytest.mark.parametrize("length", [0, -1, np.nan, np.inf])
@@ -113,7 +136,7 @@ def test_invalid_length(length):
             E=200e9,
             I=8e-6,
             load=-1000.0,
-            element_counts=[2, 4]
+            element_counts=[2, 4],
         )
 
 
@@ -125,7 +148,7 @@ def test_invalid_young_modulus(E):
             E=E,
             I=8e-6,
             load=-1000.0,
-            element_counts=[2, 4]
+            element_counts=[2, 4],
         )
 
 
@@ -137,7 +160,7 @@ def test_invalid_moment_of_inertia(I):
             E=200e9,
             I=I,
             load=-1000.0,
-            element_counts=[2, 4]
+            element_counts=[2, 4],
         )
 
 
@@ -148,7 +171,7 @@ def test_invalid_element_counts():
             E=200e9,
             I=8e-6,
             load=-1000.0,
-            element_counts=[2]
+            element_counts=[2],
         )
 
 
@@ -159,7 +182,7 @@ def test_element_counts_must_be_unique():
             E=200e9,
             I=8e-6,
             load=-1000.0,
-            element_counts=[2, 2, 4]
+            element_counts=[2, 2, 4],
         )
 
 
@@ -172,7 +195,7 @@ def test_analytical_errors_are_returned():
         I=8e-6,
         load=-1000.0,
         element_counts=[2, 4, 8],
-        analytical_value=analytical
+        analytical_value=analytical,
     )
 
     expected = np.abs(
@@ -181,5 +204,5 @@ def test_analytical_errors_are_returned():
 
     assert np.allclose(
         result["absolute_errors"],
-        expected
+        expected,
     )
