@@ -29,15 +29,15 @@ A cantilever beam subjected to a transverse tip load is compared against the ana
 
 The analytical tip displacement is:
 
-\[
+$$
 \delta = \frac{FL^3}{3EI}
-\]
+$$
 
 The analytical tip rotation is:
 
-\[
+$$
 \theta = \frac{FL^2}{2EI}
-\]
+$$
 
 The numerical results are compared with these analytical expressions.
 
@@ -55,43 +55,43 @@ A triangular truss model is used to verify:
 
 The element length is calculated as:
 
-\[
+$$
 L=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}
-\]
+$$
 
 The axial deformation of an element is:
 
-\[
+$$
 \delta =
 c(u_2-u_1)+s(v_2-v_1)
-\]
+$$
 
 The axial strain is:
 
-\[
+$$
 \varepsilon=\frac{\delta}{L}
-\]
+$$
 
 The corresponding linear elastic stress is:
 
-\[
+$$
 \sigma=E\varepsilon
-\]
+$$
 
 ## 4. Analytical Displacement Validation
 
 For a one-dimensional axial bar subjected to an axial force, the analytical displacement is:
 
-\[
+$$
 \delta=\frac{FL}{AE}
-\]
+$$
 
 Where:
 
-- \(F\): Applied axial force.
-- \(L\): Bar length.
-- \(A\): Cross-sectional area.
-- \(E\): Young's modulus.
+- $F$: Applied axial force.
+- $L$: Bar length.
+- $A$: Cross-sectional area.
+- $E$: Young's modulus.
 
 The numerical displacement is compared against the analytical solution.
 
@@ -110,9 +110,9 @@ The validation includes:
 
 For a linearly elastic axial member, the strain energy is:
 
-\[
+$$
 U=\frac{1}{2}N\delta
-\]
+$$
 
 The numerical results are checked against the corresponding analytical relationships.
 
@@ -124,18 +124,18 @@ The numerical displacement results are compared against an analytical reference 
 
 The absolute error is:
 
-\[
+$$
 e_{\mathrm{abs}}=
 |u_h-u_{\mathrm{ref}}|
-\]
+$$
 
 The relative error is:
 
-\[
+$$
 e_{\mathrm{rel}}=
 \frac{|u_h-u_{\mathrm{ref}}|}
 {|u_{\mathrm{ref}}|}
-\]
+$$
 
 The validation checks include:
 
@@ -149,11 +149,11 @@ The validation checks include:
 
 Modal analysis is verified using the generalized eigenvalue problem:
 
-\[
+$$
 \mathbf{K}\boldsymbol{\phi}
 =
 \omega^2\mathbf{M}\boldsymbol{\phi}
-\]
+$$
 
 The numerical implementation is evaluated through:
 
@@ -175,35 +175,35 @@ The remaining free degree of freedom represents axial vibration.
 
 For a truss element with consistent mass formulation, the reduced stiffness and mass matrices are:
 
-\[
+$$
 K_{ff}=\frac{EA}{L}
-\]
+$$
 
-\[
+$$
 M_{ff}=\frac{\rho AL}{3}
-\]
+$$
 
 The angular natural frequency is therefore:
 
-\[
+$$
 \omega=
 \sqrt{\frac{K_{ff}}{M_{ff}}}
-\]
+$$
 
 Simplifying:
 
-\[
+$$
 \omega=
 \frac{1}{L}\sqrt{\frac{3E}{\rho}}
-\]
+$$
 
 The analytical natural frequency in Hertz is:
 
-\[
+$$
 f=
 \frac{1}{2\pi L}
 \sqrt{\frac{3E}{\rho}}
-\]
+$$
 
 The numerical natural frequency calculated by MechFEM is compared against this analytical result.
 
@@ -215,7 +215,7 @@ Transient dynamic analysis is implemented using the Newmark-beta time integratio
 
 The governing equation of motion is:
 
-\[
+$$
 \mathbf{M}\ddot{\mathbf{u}}
 +
 \mathbf{C}\dot{\mathbf{u}}
@@ -223,17 +223,17 @@ The governing equation of motion is:
 \mathbf{K}\mathbf{u}
 =
 \mathbf{F}(t)
-\]
+$$
 
 Where:
 
-- \(\mathbf{M}\): Global mass matrix.
-- \(\mathbf{C}\): Damping matrix.
-- \(\mathbf{K}\): Global stiffness matrix.
-- \(\mathbf{u}\): Displacement vector.
-- \(\dot{\mathbf{u}}\): Velocity vector.
-- \(\ddot{\mathbf{u}}\): Acceleration vector.
-- \(\mathbf{F}(t)\): Time-dependent force vector.
+- $\mathbf{M}$: Global mass matrix.
+- $\mathbf{C}$: Damping matrix.
+- $\mathbf{K}$: Global stiffness matrix.
+- $\mathbf{u}$: Displacement vector.
+- $\dot{\mathbf{u}}$: Velocity vector.
+- $\ddot{\mathbf{u}}$: Acceleration vector.
+- $\mathbf{F}(t)$: Time-dependent force vector.
 
 The Newmark-beta method calculates displacement, velocity, and acceleration at successive time steps.
 
@@ -246,17 +246,17 @@ The automated verification includes:
 - Validation of strictly increasing time values.
 - Input and matrix consistency checks.
 
-For an undamped single-degree-of-freedom system with zero initial velocity and initial displacement \(u_0\), the analytical free-vibration displacement is:
+For an undamped single-degree-of-freedom system with zero initial velocity and initial displacement $u_0$, the analytical free-vibration displacement is:
 
-\[
+$$
 u(t)=u_0\cos(\omega_n t)
-\]
+$$
 
 Where:
 
-\[
+$$
 \omega_n=\sqrt{\frac{k}{m}}
-\]
+$$
 
 The numerical displacement history is compared against this analytical response.
 
@@ -264,15 +264,15 @@ The numerical displacement history is compared against this analytical response.
 
 The harmonic force generation function is verified against:
 
-\[
+$$
 F(t)=F_0\sin(2\pi f t+\varphi)
-\]
+$$
 
 Where:
 
-- \(F_0\): Force amplitude.
-- \(f\): Excitation frequency in Hz.
-- \(\varphi\): Initial phase in radians.
+- $F_0$: Force amplitude.
+- $f$: Excitation frequency in Hz.
+- $\varphi$: Initial phase in radians.
 
 The automated tests evaluate:
 
@@ -286,7 +286,7 @@ The automated tests evaluate:
 
 The frequency-domain response of a linear system is governed by:
 
-\[
+$$
 \left(
 \mathbf{K}
 -\omega^2\mathbf{M}
@@ -294,14 +294,14 @@ The frequency-domain response of a linear system is governed by:
 \right)\mathbf{X}
 =
 \mathbf{F}
-\]
+$$
 
 Where:
 
-- \(\omega=2\pi f\): Excitation angular frequency.
-- \(i\): Imaginary unit.
-- \(\mathbf{X}\): Complex displacement response.
-- \(\mathbf{F}\): Complex force amplitude vector.
+- $\omega=2\pi f$: Excitation angular frequency.
+- $i$: Imaginary unit.
+- $\mathbf{X}$: Complex displacement response.
+- $\mathbf{F}$: Complex force amplitude vector.
 
 The implementation returns:
 
@@ -322,11 +322,11 @@ The automated tests include:
 
 For a single-degree-of-freedom system, the analytical complex response is:
 
-\[
+$$
 X(\omega)=
 \frac{F_0}
 {k-\omega^2m+i\omega c}
-\]
+$$
 
 The numerical response is compared with this expression.
 
@@ -334,31 +334,31 @@ The numerical response is compared with this expression.
 
 Rayleigh damping is represented by:
 
-\[
+$$
 \mathbf{C}=
 \alpha\mathbf{M}
 +
 \beta\mathbf{K}
-\]
+$$
 
 Where:
 
-- \(\alpha\): Mass-proportional damping coefficient.
-- \(\beta\): Stiffness-proportional damping coefficient.
+- $\alpha$: Mass-proportional damping coefficient.
+- $\beta$: Stiffness-proportional damping coefficient.
 
-For a specified damping ratio \(\zeta\) at two distinct natural circular frequencies \(\omega_1\) and \(\omega_2\), the coefficients are calculated as:
+For a specified damping ratio $\zeta$ at two distinct natural circular frequencies $\omega_1$ and $\omega_2$, the coefficients are calculated as:
 
-\[
+$$
 \alpha=
 \frac{2\zeta\omega_1\omega_2}
 {\omega_1+\omega_2}
-\]
+$$
 
-\[
+$$
 \beta=
 \frac{2\zeta}
 {\omega_1+\omega_2}
-\]
+$$
 
 The damping implementation is evaluated through:
 
