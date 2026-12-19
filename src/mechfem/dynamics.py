@@ -1,0 +1,274 @@
+
+import numpy as np
+
+
+def newmark_analysis(
+    stiffness_matrix,
+    mass_matrix,
+    force_history,
+    time,
+    fixed_dofs,
+    damping_matrix=None,
+    initial_displacement=None,
+    initial_velocity=None,
+    beta=0.25,
+    gamma=0.5,
+):
+    """
+    Perform linear transient dynamic analysis using Newmark-beta.
+
+    Parameters
+    ----------
+    stiffness_matrix : ndarray
+        Global stiffness matrix.
+    mass_matrix : ndarray
+        Global mass matrix.
+    force_history : ndarray
+        Applied force at each time step, shape (n_steps, n_dofs).
+    time : ndarray
+        Strictly increasing time values.
+    fixed_dofs : array-like
+        Constrained degrees of freedom.
+    damping_matrix : ndarray, optional
+        Global damping matrix. Defaults to zero.
+    initial_displacement : ndarray, optional
+        Initial displacement vector.
+    initial_velocity : ndarray, optional
+        Initial velocity vector.
+    beta : float
+        Newmark-beta parameter.
+    gamma : float
+        Newmark-gamma parameter.
+
+    Returns
+    -------
+    dict
+        Time history of displacement, velocity and acceleration.
+    """
+
+    K = np.asarray(stiffness_matrix, dtype=float)
+    M = np.asarray(mass_matrix, dtype=float)
+    F = np.asarray(force_history, dtype=float)
+    t = np.asarray(time, dtype=float)
+
+    if K.ndim != 2 or K.shape[0] != K.shape[1]:
+        raise ValueError("Stiffness matrix must be square.")
+
+    n_dofs = K.shape[0]
+
+    if M.shape != K.shape:
+        raise ValueError("Mass matrix must have the same shape as K.")
+
+    if not np.all(np.isfinite(K)) or not np.all(np.isfinite(M)):
+        raise ValueError("Matrices must contain only finite values.")
+
+    if not np.allclose(K, K.T):
+        raise ValueError("Stiffness matrix must be symmetric.")
+
+    if not np.allclose(M, M.T):
+        raise ValueError("Mass matrix must be symmetric.")
+
+    if damping_matrix is None:
+        C = np.zeros_like(K)
+    else:
+        C = np.asarray(damping_matrix, dtype=float)
+
+    if C.shape != K.shape:
+        raise ValueError("Damping matrix must have the same shape as K.")
+
+    if not np.all(np.isfinite(C)):
+        raise ValueError("Damping matrix must contain finite values.")
+
+    if not np.allclose(C, C.T):
+        raise ValueError("Damping matrix must be symmetric.")
+
+    if F.ndim != 2 or F.shape[1] != n_dofs:
+        raise ValueError(
+            "force_history must have shape (n_steps, n_dofs)."
+        )
+
+    if len(F) != len(t) or len(t) < 2:
+        raise ValueError(
+            "Force history and time must have equal lengths "
+            "of at least two."
+        )
+
+    if not np.all(np.isfinite(F)):
+        raise ValueError("Force history must contain finite values.")
+
+    if not np.all(np.isfinite(t)):
+        raise ValueError("Time values must be finite.")
+
+    dt_values = np.diff(t)
+
+    if np.any(dt_values <= 0):
+        raise ValueError("Time values must be strictly increasing.")
+
+    if (
+        not isinstance(beta, (int, float, np.number))
+        or isinstance(beta, (bool, np.bool_))
+        or not np.isfinite(beta)
+        or beta <= 0
+    ):
+        raise ValueError("beta must be positive and finite.")
+
+    if (
+        not isinstance(gamma, (int, float, np.number))
+        or isinstance(gamma, (bool, np.bool_))
+        or not np.isfinite(gamma)
+        or gamma <= 0
+    ):
+        raise ValueError("gamma must be positive and finite.")
+
+    try:
+        fixed_raw = np.asarray(fixed_dofs, dtype=float)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Invalid fixed degrees of freedom.") from exc
+
+    if fixed_raw.ndim != 1 or not np.all(np.isfinite(fixed_raw)):
+        raise ValueError("fixed_dofs must be a finite one-dimensional array.")
+
+    if np.any(fixed_raw != np.floor(fixed_raw)):
+        raise ValueError("Fixed degrees of freedom must be integers.")
+
+    fixed_dofs = fixed_raw.astype(int)
+
+    if np.any(fixed_dofs < 0) or np.any(fixed_dofs >= n_dofs):
+        raise ValueError("Invalid fixed degree of freedom.")
+
+    if len(np.unique(fixed_dofs)) != len(fixed_dofs):
+        raise ValueError("Duplicate fixed degrees of freedom.")
+
+    free_dofs = np.setdiff1d(
+        np.arange(n_dofs),
+        fixed_dofs,
+    )
+
+    if len(free_dofs) == 0:
+        raise ValueError("No free degrees of freedom.")
+
+    def initial_vector(values, name):
+        if values is None:
+            return np.zeros(n_dofs, dtype=float)
+
+        try:
+            vector = np.asarray(values, dtype=float)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"{name} must be a valid vector.") from exc
+
+        if vector.shape != (n_dofs,):
+            raise ValueError(f"{name} must have shape (n_dofs,).")
+
+        if not np.all(np.isfinite(vector)):
+            raise ValueError(f"{name} must contain finite values.")
+
+        return vector.copy()
+
+    u0 = initial_vector(
+        initial_displacement,
+        "initial_displacement",
+    )
+
+    v0 = initial_vector(
+        initial_velocity,
+        "initial_velocity",
+    )
+
+    u0[fixed_dofs] = 0.0
+    v0[fixed_dofs] = 0.0
+
+    Kff = K[np.ix_(free_dofs, free_dofs)]
+    Mff = M[np.ix_(free_dofs, free_dofs)]
+    Cff = C[np.ix_(free_dofs, free_dofs)]
+
+    try:
+        np.linalg.cholesky(Mff)
+    except np.linalg.LinAlgError as exc:
+        raise ValueError(
+            "The reduced mass matrix must be positive definite."
+        ) from exc
+
+    n_steps = len(t)
+
+    displacement = np.zeros((n_steps, n_dofs))
+    velocity = np.zeros((n_steps, n_dofs))
+    acceleration = np.zeros((n_steps, n_dofs))
+
+    displacement[0] = u0
+    velocity[0] = v0
+
+    F0 = F[0, free_dofs]
+    rhs0 = (
+        F0
+        - Cff @ v0[free_dofs]
+        - Kff @ u0[free_dofs]
+    )
+
+    try:
+        acceleration[0, free_dofs] = np.linalg.solve(Mff, rhs0)
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("Unable to calculate initial acceleration.") from exc
+
+    for i in range(1, n_steps):
+        dt = t[i] - t[i - 1]
+
+        a0 = 1.0 / (beta * dt**2)
+        a1 = gamma / (beta * dt)
+        a2 = 1.0 / (beta * dt)
+        a3 = 1.0 / (2.0 * beta) - 1.0
+        a4 = gamma / beta - 1.0
+        a5 = dt * (gamma / (2.0 * beta) - 1.0)
+
+        effective_K = Kff + a0 * Mff + a1 * Cff
+
+        u_prev = displacement[i - 1, free_dofs]
+        v_prev = velocity[i - 1, free_dofs]
+        acc_prev = acceleration[i - 1, free_dofs]
+
+        effective_force = (
+            F[i, free_dofs]
+            + Mff @ (a0 * u_prev + a2 * v_prev + a3 * acc_prev)
+            + Cff @ (a1 * u_prev + a4 * v_prev + a5 * acc_prev)
+        )
+
+        try:
+            u_next = np.linalg.solve(
+                effective_K,
+                effective_force,
+            )
+        except np.linalg.LinAlgError as exc:
+            raise ValueError(
+                "Unable to solve the effective dynamic system."
+            ) from exc
+
+        acc_next = (
+            a0 * (u_next - u_prev)
+            - a2 * v_prev
+            - a3 * acc_prev
+        )
+
+        v_next = (
+            v_prev
+            + dt * (
+                (1.0 - gamma) * acc_prev
+                + gamma * acc_next
+            )
+        )
+
+        displacement[i, free_dofs] = u_next
+        velocity[i, free_dofs] = v_next
+        acceleration[i, free_dofs] = acc_next
+
+    if (
+        not np.all(np.isfinite(displacement))
+        or not np.all(np.isfinite(velocity))
+        or not np.all(np.isfinite(acceleration))
+    ):
+        raise ValueError("Dynamic analysis produced non-finite results.")
+
+    return {
+        "time": t.copy(),
+        "displacement": displacement,
+        "velocity": velocity,
+        "acceleration": acceleration,
+    }
