@@ -40,11 +40,7 @@ Where:
 For linear dynamic analysis, the equation of motion is:
 
 $$
-\mathbf{M}\ddot{\mathbf{u}}+
-\mathbf{C}\dot{\mathbf{u}}+
-\mathbf{K}\mathbf{u}
-=
-\mathbf{F}(t)
+\mathbf{M}\ddot{\mathbf{u}}+\mathbf{C}\dot{\mathbf{u}}+\mathbf{K}\mathbf{u}=\mathbf{F}(t)
 $$
 
 Where:
@@ -73,10 +69,7 @@ The Euler-Bernoulli beam theory is based on the following assumptions:
 Each two-node beam element has four degrees of freedom:
 
 $$
-\mathbf{u}_e=
-\begin{bmatrix}
-v_1 & \theta_1 & v_2 & \theta_2
-\end{bmatrix}^{T}
+\mathbf{u}_e=[v_1,\theta_1,v_2,\theta_2]^T
 $$
 
 Where:
@@ -89,13 +82,12 @@ Where:
 For a beam element with length $L$, Young's modulus $E$, and second moment of area $I$, the local stiffness matrix is:
 
 $$
-\mathbf{k}_e=
-\frac{EI}{L^3}
+\mathbf{k}_e=\frac{EI}{L^3}
 \begin{bmatrix}
-12 & 6L & -12 & 6L\\
-6L & 4L^2 & -6L & 2L^2\\
--12 & -6L & 12 & -6L\\
-6L & 2L^2 & -6L & 4L^2
+12&6L&-12&6L\\
+6L&4L^2&-6L&2L^2\\
+-12&-6L&12&-6L\\
+6L&2L^2&-6L&4L^2
 \end{bmatrix}
 $$
 
@@ -143,7 +135,7 @@ Each node has two translational degrees of freedom.
 For two nodes with coordinates:
 
 $$
-(x_1,y_1),\qquad (x_2,y_2)
+(x_1,y_1),\quad (x_2,y_2)
 $$
 
 The element length is:
@@ -155,11 +147,7 @@ $$
 The direction cosines are:
 
 $$
-c=\frac{x_2-x_1}{L}
-$$
-
-$$
-s=\frac{y_2-y_1}{L}
+c=\frac{x_2-x_1}{L},\quad s=\frac{y_2-y_1}{L}
 $$
 
 ### 4.3 Element Stiffness Matrix
@@ -167,13 +155,12 @@ $$
 The global-coordinate stiffness matrix of a two-dimensional truss element is:
 
 $$
-\mathbf{k}_e=
-\frac{EA}{L}
+\mathbf{k}_e=\frac{EA}{L}
 \begin{bmatrix}
-c^2 & cs & -c^2 & -cs\\
-cs & s^2 & -cs & -s^2\\
--c^2 & -cs & c^2 & cs\\
--cs & -s^2 & cs & s^2
+c^2&cs&-c^2&-cs\\
+cs&s^2&-cs&-s^2\\
+-c^2&-cs&c^2&cs\\
+-cs&-s^2&cs&s^2
 \end{bmatrix}
 $$
 
@@ -233,10 +220,7 @@ The current linear frame formulation assumes:
 Each frame node has three degrees of freedom:
 
 $$
-\mathbf{u}_i=
-\begin{bmatrix}
-u_i & v_i & \theta_i
-\end{bmatrix}^{T}
+\mathbf{u}_i=[u_i,v_i,\theta_i]^T
 $$
 
 Where:
@@ -254,12 +238,12 @@ For a frame element of length $L$, Young's modulus $E$, cross-sectional area $A$
 $$
 \mathbf{k}_e=
 \begin{bmatrix}
-\frac{EA}{L} & 0 & 0 & -\frac{EA}{L} & 0 & 0\\
-0 & \frac{12EI}{L^3} & \frac{6EI}{L^2} & 0 & -\frac{12EI}{L^3} & \frac{6EI}{L^2}\\
-0 & \frac{6EI}{L^2} & \frac{4EI}{L} & 0 & -\frac{6EI}{L^2} & \frac{2EI}{L}\\
--\frac{EA}{L} & 0 & 0 & \frac{EA}{L} & 0 & 0\\
-0 & -\frac{12EI}{L^3} & -\frac{6EI}{L^2} & 0 & \frac{12EI}{L^3} & -\frac{6EI}{L^2}\\
-0 & \frac{6EI}{L^2} & \frac{2EI}{L} & 0 & -\frac{6EI}{L^2} & \frac{4EI}{L}
+EA/L&0&0&-EA/L&0&0\\
+0&12EI/L^3&6EI/L^2&0&-12EI/L^3&6EI/L^2\\
+0&6EI/L^2&4EI/L&0&-6EI/L^2&2EI/L\\
+-EA/L&0&0&EA/L&0&0\\
+0&-12EI/L^3&-6EI/L^2&0&12EI/L^3&-6EI/L^2\\
+0&6EI/L^2&2EI/L&0&-6EI/L^2&4EI/L
 \end{bmatrix}
 $$
 
@@ -268,13 +252,13 @@ $$
 For an element inclined at an angle $\theta$, the direction cosines are:
 
 $$
-c=\cos\theta,\qquad s=\sin\theta
+c=\cos\theta,\quad s=\sin\theta
 $$
 
 The global stiffness matrix is obtained using the transformation matrix:
 
 $$
-\mathbf{k}_g=\mathbf{T}^{T}\mathbf{k}_e\mathbf{T}
+\mathbf{k}_g=\mathbf{T}^T\mathbf{k}_e\mathbf{T}
 $$
 
 The global element matrices are assembled according to the structural connectivity.
@@ -352,9 +336,7 @@ $$
 The relative error is:
 
 $$
-e_{\mathrm{rel}}=
-\frac{|u_h-u_{\mathrm{ref}}|}
-{|u_{\mathrm{ref}}|}
+e_{\mathrm{rel}}=\frac{|u_h-u_{\mathrm{ref}}|}{|u_{\mathrm{ref}}|}
 $$
 
 This relative error is defined when the reference displacement is nonzero.
@@ -364,9 +346,7 @@ This relative error is defined when the reference displacement is nonzero.
 For two successive mesh refinements, an approximate convergence rate can be estimated from:
 
 $$
-p=
-\frac{\ln(e_1/e_2)}
-{\ln(h_1/h_2)}
+p=\frac{\ln(e_1/e_2)}{\ln(h_1/h_2)}
 $$
 
 Where:
@@ -401,13 +381,6 @@ $$
 \mathbf{M}\ddot{\mathbf{u}}+\mathbf{K}\mathbf{u}=0
 $$
 
-Where:
-
-- $\mathbf{M}$: Global mass matrix.
-- $\mathbf{K}$: Global stiffness matrix.
-- $\mathbf{u}$: Displacement vector.
-- $\ddot{\mathbf{u}}$: Acceleration vector.
-
 ### 8.2 Harmonic Motion Assumption
 
 Assuming harmonic motion:
@@ -425,9 +398,7 @@ $$
 This leads to the generalized eigenvalue problem:
 
 $$
-\mathbf{K}\boldsymbol{\phi}
-=
-\lambda\mathbf{M}\boldsymbol{\phi}
+\mathbf{K}\boldsymbol{\phi}=\lambda\mathbf{M}\boldsymbol{\phi}
 $$
 
 Where:
@@ -457,8 +428,7 @@ $$
 For a two-node truss element with uniform density, cross-sectional area, and length, the consistent mass matrix in global coordinates is:
 
 $$
-\mathbf{M}_e=
-\frac{\rho A L}{6}
+\mathbf{M}_e=\frac{\rho AL}{6}
 \begin{bmatrix}
 2&0&1&0\\
 0&2&0&1\\
@@ -482,9 +452,7 @@ Prescribed degrees of freedom are removed from the eigenvalue problem.
 The reduced system is:
 
 $$
-\mathbf{K}_{ff}\boldsymbol{\phi}_f
-=
-\lambda\mathbf{M}_{ff}\boldsymbol{\phi}_f
+\mathbf{K}_{ff}\boldsymbol{\phi}_f=\lambda\mathbf{M}_{ff}\boldsymbol{\phi}_f
 $$
 
 After solving, the complete mode shapes are reconstructed by inserting zeros at the constrained degrees of freedom.
@@ -515,24 +483,8 @@ Linear transient dynamic analysis describes the time-dependent response of a str
 The governing equation is:
 
 $$
-\mathbf{M}\ddot{\mathbf{u}}(t)
-+
-\mathbf{C}\dot{\mathbf{u}}(t)
-+
-\mathbf{K}\mathbf{u}(t)
-=
-\mathbf{F}(t)
+\mathbf{M}\ddot{\mathbf{u}}(t)+\mathbf{C}\dot{\mathbf{u}}(t)+\mathbf{K}\mathbf{u}(t)=\mathbf{F}(t)
 $$
-
-Where:
-
-- $\mathbf{M}$: Global mass matrix.
-- $\mathbf{C}$: Damping matrix.
-- $\mathbf{K}$: Global stiffness matrix.
-- $\mathbf{u}(t)$: Displacement vector.
-- $\dot{\mathbf{u}}(t)$: Velocity vector.
-- $\ddot{\mathbf{u}}(t)$: Acceleration vector.
-- $\mathbf{F}(t)$: Applied force history.
 
 The initial conditions are specified by:
 
@@ -547,14 +499,7 @@ $$
 The initial acceleration follows from the equation of motion:
 
 $$
-\ddot{\mathbf{u}}(0)
-=
-\mathbf{M}^{-1}
-\left[
-\mathbf{F}(0)
--\mathbf{C}\mathbf{v}_0
--\mathbf{K}\mathbf{u}_0
-\right]
+\ddot{\mathbf{u}}(0)=\mathbf{M}^{-1}[\mathbf{F}(0)-\mathbf{C}\mathbf{v}_0-\mathbf{K}\mathbf{u}_0]
 $$
 
 The inverse in this expression represents the mathematical solution of the mass matrix system; numerical implementations should use a linear solver rather than explicitly forming the inverse.
@@ -566,29 +511,13 @@ MechFEM implements the Newmark-beta method for linear transient dynamic analysis
 The displacement update equation is:
 
 $$
-\mathbf{u}_{n+1}
-=
-\mathbf{u}_n
-+\Delta t\dot{\mathbf{u}}_n
-+\Delta t^2
-\left[
-\left(\frac{1}{2}-\beta\right)
-\ddot{\mathbf{u}}_n
-+\beta\ddot{\mathbf{u}}_{n+1}
-\right]
+\mathbf{u}_{n+1}=\mathbf{u}_n+\Delta t\dot{\mathbf{u}}_n+\Delta t^2[(1/2-\beta)\ddot{\mathbf{u}}_n+\beta\ddot{\mathbf{u}}_{n+1}]
 $$
 
 The velocity update equation is:
 
 $$
-\dot{\mathbf{u}}_{n+1}
-=
-\dot{\mathbf{u}}_n
-+\Delta t
-\left[
-(1-\gamma)\ddot{\mathbf{u}}_n
-+\gamma\ddot{\mathbf{u}}_{n+1}
-\right]
+\dot{\mathbf{u}}_{n+1}=\dot{\mathbf{u}}_n+\Delta t[(1-\gamma)\ddot{\mathbf{u}}_n+\gamma\ddot{\mathbf{u}}_{n+1}]
 $$
 
 Where:
@@ -649,7 +578,7 @@ A harmonic force varies sinusoidally with time.
 For a force with amplitude $F_0$, frequency $f$, and phase angle $\varphi$, the force is:
 
 $$
-F(t)=F_0\sin(2\pi f t+\varphi)
+F(t)=F_0\sin(2\pi ft+\varphi)
 $$
 
 The angular excitation frequency is:
@@ -672,10 +601,7 @@ For a structural system with $n$ degrees of freedom, a harmonic force can be ass
 The force vector is:
 
 $$
-\mathbf{F}(t)=
-\begin{bmatrix}
-0 & \cdots & F(t) & \cdots & 0
-\end{bmatrix}^{T}
+\mathbf{F}(t)=[0,\ldots,F(t),\ldots,0]^T
 $$
 
 Only the selected degree of freedom receives the harmonic excitation.
@@ -706,19 +632,11 @@ Frequency response analysis determines the steady-state response of a linear dyn
 For harmonic motion, the displacement and force can be represented using complex quantities:
 
 $$
-\mathbf{u}(t)=
-\operatorname{Re}
-\left[
-\mathbf{X}e^{i\omega t}
-\right]
+\mathbf{u}(t)=\operatorname{Re}[\mathbf{X}e^{i\omega t}]
 $$
 
 $$
-\mathbf{F}(t)=
-\operatorname{Re}
-\left[
-\mathbf{F}e^{i\omega t}
-\right]
+\mathbf{F}(t)=\operatorname{Re}[\mathbf{F}e^{i\omega t}]
 $$
 
 Where:
@@ -733,31 +651,19 @@ Where:
 Substituting the harmonic representation into the equation of motion gives:
 
 $$
-\left(
-\mathbf{K}
--\omega^2\mathbf{M}
-+i\omega\mathbf{C}
-\right)\mathbf{X}
-=
-\mathbf{F}
+(\mathbf{K}-\omega^2\mathbf{M}+i\omega\mathbf{C})\mathbf{X}=\mathbf{F}
 $$
 
 The matrix multiplying the displacement amplitude is called the dynamic stiffness matrix:
 
 $$
-\mathbf{K}_{d}(\omega)
-=
-\mathbf{K}
--\omega^2\mathbf{M}
-+i\omega\mathbf{C}
+\mathbf{K}_d(\omega)=\mathbf{K}-\omega^2\mathbf{M}+i\omega\mathbf{C}
 $$
 
 The complex displacement response is obtained by solving:
 
 $$
-\mathbf{X}
-=
-\mathbf{K}_{d}(\omega)^{-1}\mathbf{F}
+\mathbf{X}=\mathbf{K}_d(\omega)^{-1}\mathbf{F}
 $$
 
 This equation represents the mathematical solution. In numerical implementations, a linear solver is used instead of explicitly calculating the inverse.
@@ -767,23 +673,13 @@ This equation represents the mathematical solution. In numerical implementations
 The displacement amplitude is the magnitude of the complex response:
 
 $$
-|\mathbf{X}|=
-\sqrt{
-\operatorname{Re}(\mathbf{X})^2+
-\operatorname{Im}(\mathbf{X})^2
-}
+|\mathbf{X}|=\sqrt{\operatorname{Re}(\mathbf{X})^2+\operatorname{Im}(\mathbf{X})^2}
 $$
 
 The phase angle is:
 
 $$
-\angle\mathbf{X}
-=
-\operatorname{atan2}
-\left(
-\operatorname{Im}(\mathbf{X}),
-\operatorname{Re}(\mathbf{X})
-\right)
+\angle\mathbf{X}=\operatorname{atan2}(\operatorname{Im}(\mathbf{X}),\operatorname{Re}(\mathbf{X}))
 $$
 
 ### 11.4 Single-Degree-of-Freedom System
@@ -797,9 +693,7 @@ $$
 Therefore:
 
 $$
-X(\omega)=
-\frac{F_0}
-{k-\omega^2m+i\omega c}
+X(\omega)=\frac{F_0}{k-\omega^2m+i\omega c}
 $$
 
 Where:
@@ -841,9 +735,7 @@ Rayleigh damping is a commonly used model for representing viscous damping in li
 The damping matrix is expressed as a linear combination of the mass and stiffness matrices:
 
 $$
-\mathbf{C}=
-\alpha\mathbf{M}
-+\beta\mathbf{K}
+\mathbf{C}=\alpha\mathbf{M}+\beta\mathbf{K}
 $$
 
 Where:
@@ -858,10 +750,7 @@ Where:
 For a classical Rayleigh damping model, the damping ratio associated with angular frequency $\omega_i$ is:
 
 $$
-\zeta_i=
-\frac{\alpha}{2\omega_i}
-+
-\frac{\beta\omega_i}{2}
+\zeta_i=\frac{\alpha}{2\omega_i}+\frac{\beta\omega_i}{2}
 $$
 
 The mass-proportional contribution is dominant at lower frequencies, while the stiffness-proportional contribution becomes more significant at higher frequencies.
@@ -871,15 +760,11 @@ The mass-proportional contribution is dominant at lower frequencies, while the s
 For two distinct angular frequencies $\omega_1$ and $\omega_2$, with the same target damping ratio $\zeta$, the coefficients can be calculated from:
 
 $$
-\alpha=
-\frac{2\zeta\omega_1\omega_2}
-{\omega_1+\omega_2}
+\alpha=\frac{2\zeta\omega_1\omega_2}{\omega_1+\omega_2}
 $$
 
 $$
-\beta=
-\frac{2\zeta}
-{\omega_1+\omega_2}
+\beta=\frac{2\zeta}{\omega_1+\omega_2}
 $$
 
 The resulting coefficients reproduce the specified damping ratio at the two selected frequencies.
