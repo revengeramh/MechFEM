@@ -37,6 +37,7 @@ from .frame_dynamics import (
 from .damping import (
     rayleigh_damping,
     calculate_rayleigh_coefficients,
+    calculate_rayleigh_coefficients_from_modes,
 )
 
 from .visualization import (
@@ -67,9 +68,11 @@ __all__ = [
     "analyze_frame_transient",
     "rayleigh_damping",
     "calculate_rayleigh_coefficients",
+    "calculate_rayleigh_coefficients_from_modes",
     "plot_beam_deformation",
     "plot_truss_axial_forces",
     "plot_truss_stresses",
-    "plot_frame_mode_shape",
+    "plot_frame_deformation",
     "plot_truss_mode_shape",
+    "plot_frame_mode_shape",
 ]
