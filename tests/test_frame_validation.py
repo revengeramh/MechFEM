@@ -74,8 +74,8 @@ def test_invalid_material_properties(property_value):
     [
         [],
         [1000.0],
-        {6: np.nan},
-        {6: np.inf},
+        {5: np.nan},
+        {5: np.inf},
         {12: 1000.0},
         {1.5: 1000.0},
         {"1": 1000.0},
