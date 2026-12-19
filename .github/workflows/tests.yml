@@ -11,19 +11,24 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5 
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v6 
+        uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[test,visualization]" 
+          pip install -e ".[test,visualization]"
 
       - name: Run tests
         run: pytest -v
