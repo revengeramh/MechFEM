@@ -97,6 +97,7 @@ The main goals are transparency, reproducibility, modularity, and analytical val
 - Regression testing.
 - Continuous integration with GitHub Actions.
 
+
 ## Installation
 
 Clone the repository:
@@ -106,17 +107,35 @@ git clone https://github.com/revengeramh/MechFEM.git
 cd MechFEM
 ```
 
-Install the package with testing and visualization dependencies:
-
-```bash
-python -m pip install -e ".[test,visualization]"
-```
-
-For the core package only:
+Install the core package:
 
 ```bash
 python -m pip install .
 ```
+
+The core installation includes NumPy and supports structural analysis, modal analysis, and dynamic analysis.
+
+### Optional Dependencies
+
+Install visualization support:
+
+```bash
+python -m pip install ".[visualization]"
+```
+
+Install testing dependencies:
+
+```bash
+python -m pip install ".[test]"
+```
+
+Install both testing and visualization dependencies:
+
+```bash
+python -m pip install ".[test,visualization]"
+```
+
+**Note:** Matplotlib is optional. Visualization functions are available when the visualization extra is installed.
 
 ## Quick Start
 
