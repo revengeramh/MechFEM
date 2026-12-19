@@ -2,7 +2,10 @@
 import numpy as np
 import pytest
 
-from mechfem import newmark_analysis
+from mechfem import (
+    newmark_analysis,
+    harmonic_force_history,
+)
 
 
 def test_newmark_free_vibration_matches_analytical_solution():
@@ -40,10 +43,10 @@ def test_newmark_free_vibration_matches_analytical_solution():
     )
 
     assert np.allclose(
-    results["acceleration"][:, 0],
-    exact_acceleration,
-    atol=3e-2,
-)
+        results["acceleration"][:, 0],
+        exact_acceleration,
+        atol=3e-2,
+    )
 
 
 def test_newmark_constant_force_matches_analytical_solution():
@@ -120,4 +123,79 @@ def test_newmark_rejects_non_increasing_time():
             force_history=np.zeros((3, 1)),
             time=np.array([0.0, 0.1, 0.1]),
             fixed_dofs=[],
+        )
+
+
+def test_harmonic_force_history_matches_analytical_solution():
+    time = np.linspace(0.0, 1.0, 1001)
+
+    amplitude = 100.0
+    frequency = 5.0
+    phase = np.pi / 4
+    dof = 2
+
+    forces = harmonic_force_history(
+        time=time,
+        n_dofs=4,
+        amplitude=amplitude,
+        frequency=frequency,
+        dof=dof,
+        phase=phase,
+    )
+
+    expected = amplitude * np.sin(
+        2.0 * np.pi * frequency * time + phase
+    )
+
+    assert forces.shape == (len(time), 4)
+
+    assert np.allclose(forces[:, dof], expected)
+
+    assert np.all(forces[:, :dof] == 0.0)
+    assert np.all(forces[:, dof + 1:] == 0.0)
+
+
+def test_harmonic_force_history_has_correct_amplitude():
+    time = np.linspace(0.0, 1.0, 10001)
+
+    amplitude = 250.0
+
+    forces = harmonic_force_history(
+        time=time,
+        n_dofs=2,
+        amplitude=amplitude,
+        frequency=2.0,
+        dof=1,
+    )
+
+    assert np.isclose(
+        np.max(np.abs(forces[:, 1])),
+        amplitude,
+        atol=1e-8,
+    )
+
+
+def test_harmonic_force_history_rejects_invalid_dof():
+    time = np.linspace(0.0, 1.0, 101)
+
+    with pytest.raises(ValueError, match="degree of freedom"):
+        harmonic_force_history(
+            time=time,
+            n_dofs=2,
+            amplitude=100.0,
+            frequency=5.0,
+            dof=2,
+        )
+
+
+def test_harmonic_force_history_rejects_invalid_frequency():
+    time = np.linspace(0.0, 1.0, 101)
+
+    with pytest.raises(ValueError, match="frequency"):
+        harmonic_force_history(
+            time=time,
+            n_dofs=2,
+            amplitude=100.0,
+            frequency=0.0,
+            dof=1,
         )
