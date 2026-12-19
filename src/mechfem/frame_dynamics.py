@@ -58,21 +58,9 @@ def analyze_frame_transient(
         density,
     )
 
-    frequency_parameters = (
-        rayleigh_omega_1,
-        rayleigh_omega_2,
-        rayleigh_damping_ratio,
-    )
-
-    mode_parameters = (
-        rayleigh_mode_1,
-        rayleigh_mode_2,
-        rayleigh_damping_ratio,
-    )
-
-    use_frequency_rayleigh = any(
-        value is not None
-        for value in frequency_parameters
+    use_frequency_rayleigh = (
+        rayleigh_omega_1 is not None
+        or rayleigh_omega_2 is not None
     )
 
     use_mode_rayleigh = (
@@ -87,9 +75,10 @@ def analyze_frame_transient(
         )
 
     if use_frequency_rayleigh:
-        if not all(
-            value is not None
-            for value in frequency_parameters
+        if (
+            rayleigh_omega_1 is None
+            or rayleigh_omega_2 is None
+            or rayleigh_damping_ratio is None
         ):
             raise ValueError(
                 "All Rayleigh damping parameters must be provided."
@@ -167,6 +156,12 @@ def analyze_frame_transient(
             mass_matrix=M,
             alpha=alpha,
             beta=beta_rayleigh,
+        )
+
+    elif rayleigh_damping_ratio is not None:
+        raise ValueError(
+            "Rayleigh damping ratio requires either two frequencies "
+            "or two mode numbers."
         )
 
     results = newmark_analysis(
