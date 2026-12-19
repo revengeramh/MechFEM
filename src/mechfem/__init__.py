@@ -32,6 +32,7 @@ from .visualization import (
     plot_truss_stresses,
     plot_frame_deformation,
     plot_truss_mode_shape,
+    plot_frame_mode_shape,
 )
 
 __all__ = [
@@ -54,4 +55,5 @@ __all__ = [
     "plot_truss_stresses",
     "plot_frame_deformation",
     "plot_truss_mode_shape",
+    "plot_frame_mode_shape",
 ]
