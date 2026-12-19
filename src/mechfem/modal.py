@@ -205,3 +205,36 @@ def analyze_beam_modal(
         num_modes=num_modes,
     )
 
+
+def analyze_frame_modal(
+    nodes,
+    elements,
+    E,
+    A,
+    I,
+    density,
+    fixed_dofs,
+    num_modes=None,
+):
+    """
+    Perform modal analysis of a 2D frame structure.
+
+    Returns natural frequencies and mode shapes.
+    """
+    from .frame import assemble_frame_matrices
+
+    K, M = assemble_frame_matrices(
+        nodes,
+        elements,
+        E,
+        A,
+        I,
+        density,
+    )
+
+    return modal_analysis(
+        K,
+        M,
+        fixed_dofs,
+        num_modes=num_modes,
+    )
