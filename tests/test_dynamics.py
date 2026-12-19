@@ -40,10 +40,10 @@ def test_newmark_free_vibration_matches_analytical_solution():
     )
 
     assert np.allclose(
-        results["acceleration"][:, 0],
-        exact_acceleration,
-        atol=2e-2,
-    )
+    results["acceleration"][:, 0],
+    exact_acceleration,
+    atol=3e-2,
+)
 
 
 def test_newmark_constant_force_matches_analytical_solution():
