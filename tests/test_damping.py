@@ -1,142 +1,84 @@
 
-import numpy as np
-import pytest
-
-from mechfem.damping import rayleigh_damping
+from mechfem.damping import calculate_rayleigh_coefficients
 
 
-def test_rayleigh_damping_matches_analytical_matrix():
-    K = np.array([
-        [100.0, -20.0],
-        [-20.0, 80.0],
-    ])
+def test_rayleigh_coefficients_match_analytical_values():
+    omega_1 = 10.0
+    omega_2 = 20.0
+    damping_ratio = 0.05
 
-    M = np.array([
-        [2.0, 0.0],
-        [0.0, 3.0],
-    ])
+    alpha, beta = calculate_rayleigh_coefficients(
+        omega_1,
+        omega_2,
+        damping_ratio,
+    )
 
-    alpha = 0.5
-    beta = 0.01
+    expected_alpha = (
+        2.0 * damping_ratio * omega_1 * omega_2
+        / (omega_1 + omega_2)
+    )
 
-    C = rayleigh_damping(K, M, alpha, beta)
+    expected_beta = (
+        2.0 * damping_ratio
+        / (omega_1 + omega_2)
+    )
 
-    expected = alpha * M + beta * K
-
-    assert np.allclose(C, expected)
-
-
-def test_rayleigh_damping_matrix_is_symmetric():
-    K = np.array([
-        [100.0, -20.0],
-        [-20.0, 80.0],
-    ])
-
-    M = np.diag([2.0, 3.0])
-
-    C = rayleigh_damping(K, M, 0.5, 0.01)
-
-    assert np.allclose(C, C.T)
+    assert np.isclose(alpha, expected_alpha)
+    assert np.isclose(beta, expected_beta)
 
 
-def test_rayleigh_damping_with_zero_coefficients():
-    K = np.eye(2) * 100.0
-    M = np.eye(2) * 2.0
+def test_rayleigh_coefficients_reproduce_target_damping_ratio():
+    omega_1 = 12.0
+    omega_2 = 35.0
+    damping_ratio = 0.04
 
-    C = rayleigh_damping(K, M, 0.0, 0.0)
+    alpha, beta = calculate_rayleigh_coefficients(
+        omega_1,
+        omega_2,
+        damping_ratio,
+    )
 
-    assert np.allclose(C, np.zeros((2, 2)))
+    zeta_1 = alpha / (2.0 * omega_1) + beta * omega_1 / 2.0
+    zeta_2 = alpha / (2.0 * omega_2) + beta * omega_2 / 2.0
+
+    assert np.isclose(zeta_1, damping_ratio)
+    assert np.isclose(zeta_2, damping_ratio)
 
 
-def test_rayleigh_damping_with_only_mass_proportional_term():
-    K = np.eye(2) * 100.0
-    M = np.eye(2) * 2.0
+def test_rayleigh_coefficients_support_zero_damping():
+    alpha, beta = calculate_rayleigh_coefficients(
+        10.0,
+        20.0,
+        0.0,
+    )
 
-    C = rayleigh_damping(K, M, 0.5, 0.0)
-
-    assert np.allclose(C, 0.5 * M)
-
-
-def test_rayleigh_damping_with_only_stiffness_proportional_term():
-    K = np.eye(2) * 100.0
-    M = np.eye(2) * 2.0
-
-    C = rayleigh_damping(K, M, 0.0, 0.01)
-
-    assert np.allclose(C, 0.01 * K)
+    assert alpha == 0.0
+    assert beta == 0.0
 
 
 @pytest.mark.parametrize(
-    "alpha,beta",
+    "omega_1,omega_2,damping_ratio",
     [
-        (-0.1, 0.01),
-        (0.1, -0.01),
-        (np.nan, 0.01),
-        (0.1, np.inf),
-        (True, 0.01),
-        (0.1, False),
+        (0.0, 20.0, 0.05),
+        (10.0, 0.0, 0.05),
+        (-10.0, 20.0, 0.05),
+        (10.0, -20.0, 0.05),
+        (10.0, 10.0, 0.05),
+        (10.0, 20.0, -0.05),
+        (np.nan, 20.0, 0.05),
+        (10.0, np.inf, 0.05),
+        (10.0, 20.0, np.nan),
+        (True, 20.0, 0.05),
     ],
 )
-def test_rayleigh_damping_rejects_invalid_coefficients(alpha, beta):
-    K = np.eye(2)
-    M = np.eye(2)
-
+def test_rayleigh_coefficients_reject_invalid_inputs(
+    omega_1,
+    omega_2,
+    damping_ratio,
+):
     with pytest.raises(ValueError):
-        rayleigh_damping(K, M, alpha, beta)
-
-
-def test_rayleigh_damping_rejects_non_square_stiffness():
-    K = np.ones((2, 3))
-    M = np.ones((2, 3))
-
-    with pytest.raises(ValueError, match="square"):
-        rayleigh_damping(K, M, 0.1, 0.01)
-
-
-def test_rayleigh_damping_rejects_incompatible_matrix_shapes():
-    K = np.eye(2)
-    M = np.eye(3)
-
-    with pytest.raises(ValueError, match="same shape"):
-        rayleigh_damping(K, M, 0.1, 0.01)
-
-
-def test_rayleigh_damping_rejects_non_finite_matrices():
-    K = np.array([
-        [100.0, 0.0],
-        [0.0, np.nan],
-    ])
-
-    M = np.eye(2)
-
-    with pytest.raises(ValueError, match="finite"):
-        rayleigh_damping(K, M, 0.1, 0.01)
-
-
-def test_rayleigh_damping_rejects_non_symmetric_matrices():
-    K = np.array([
-        [100.0, 10.0],
-        [0.0, 80.0],
-    ])
-
-    M = np.eye(2)
-
-    with pytest.raises(ValueError, match="symmetric"):
-        rayleigh_damping(K, M, 0.1, 0.01)
-
-
-def test_rayleigh_damping_does_not_modify_input_matrices():
-    K = np.array([
-        [100.0, -20.0],
-        [-20.0, 80.0],
-    ])
-
-    M = np.diag([2.0, 3.0])
-
-    K_original = K.copy()
-    M_original = M.copy()
-
-    rayleigh_damping(K, M, 0.1, 0.01)
-
-    assert np.array_equal(K, K_original)
-    assert np.array_equal(M, M_original)
+        calculate_rayleigh_coefficients(
+            omega_1,
+            omega_2,
+            damping_ratio,
+        )
