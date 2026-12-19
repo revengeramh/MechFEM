@@ -114,3 +114,77 @@ def calculate_rayleigh_coefficients(
     )
 
     return alpha, beta
+
+def calculate_rayleigh_coefficients_from_modes(
+    modal_results,
+    mode_1,
+    mode_2,
+    damping_ratio,
+):
+    """
+    Calculate Rayleigh coefficients using natural frequencies
+    obtained from modal analysis.
+
+    Mode numbers are one-based.
+
+    Parameters
+    ----------
+    modal_results : dict
+        Result dictionary returned by modal_analysis.
+    mode_1 : int
+        First selected mode number.
+    mode_2 : int
+        Second selected mode number.
+    damping_ratio : float
+        Target damping ratio.
+
+    Returns
+    -------
+    tuple
+        Mass-proportional and stiffness-proportional coefficients.
+    """
+
+    if not isinstance(modal_results, dict):
+        raise ValueError("modal_results must be a dictionary.")
+
+    if "angular_frequencies" not in modal_results:
+        raise ValueError(
+            "modal_results must contain angular_frequencies."
+        )
+
+    frequencies = np.asarray(
+        modal_results["angular_frequencies"],
+        dtype=float,
+    )
+
+    if (
+        frequencies.ndim != 1
+        or frequencies.size == 0
+        or not np.all(np.isfinite(frequencies))
+        or np.any(frequencies <= 0)
+    ):
+        raise ValueError("Invalid angular frequencies.")
+
+    for mode, name in (
+        (mode_1, "mode_1"),
+        (mode_2, "mode_2"),
+    ):
+        if (
+            not isinstance(mode, (int, np.integer))
+            or isinstance(mode, (bool, np.bool_))
+            or mode < 1
+            or mode > len(frequencies)
+        ):
+            raise ValueError(f"Invalid {name}.")
+
+    if mode_1 == mode_2:
+        raise ValueError("Selected modes must be distinct.")
+
+    omega_1 = frequencies[mode_1 - 1]
+    omega_2 = frequencies[mode_2 - 1]
+
+    return calculate_rayleigh_coefficients(
+        omega_1,
+        omega_2,
+        damping_ratio,
+    )
