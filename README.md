@@ -354,3 +354,40 @@ This project is distributed under the MIT License. See [LICENSE](LICENSE) for de
 - **Repository:** https://github.com/revengeramh/MechFEM
 - **Issues:** https://github.com/revengeramh/MechFEM/issues
 - **Maintainer:** [revengeramh](https://github.com/revengeramh)
+## Desktop workbench
+
+On Windows, run `Start-MechFEM.cmd` from an extracted checkout with NumPy,
+Matplotlib and Tk available. Alternatively, from the project root run
+
+```sh
+python -m pip install -e ".[visualization]"
+python -m mechfem.gui
+```
+
+Use New model to start from a cantilever, triangle truss or portal frame.
+Double-click nodes to edit coordinates, forces, moments and constraints.
+Enter one zero-based node pair per member. Run analysis refreshes the static
+solution and undamped modes. The chart selector includes normal stress bounds,
+nodal motion and frequencies. Animate uses arbitrary amplitude and playback
+speed. Save as writes a validated JSON model. PDF report includes the active
+plot and numerical tables. See [Persian guide](GUIDE-FA.md).
+
+The desktop adapter assumes uniform properties, symmetric outer fibers,
+small displacements and nodal loading. Stress colors use signed normal stress
+of greatest magnitude, excluding shear. The displacement summary uses nodes
+only. Desktop limits are 120 nodes and 500 members. Refine the mesh before
+interpreting higher modes. Transient and forced response remain Python APIs.
+
+### Mouse sketch and Windows executable
+
+Choose Sketch and use Member to chain endpoints, right-click to finish.
+Set Grid in meters, use the wheel to zoom and Fit to recenter. Node adds
+a joint, Move drags it, Erase deletes joints or members, Ctrl+Z undoes.
+Crossings are unconnected unless drawn as separate members sharing a node.
+Apply updates the node table. Assign supports and loads before solving.
+
+To build on Windows with a Tk-enabled Python, install the visualization
+extra and PyInstaller, then run `build-windows.cmd`. The single-file
+`dist/MechFEM.exe` includes its Python runtime. From an empty writable
+directory run the executable with `--self-test` to exercise the sketch,
+solvers and PDF export. This writes verification.pdf and verified.txt.
