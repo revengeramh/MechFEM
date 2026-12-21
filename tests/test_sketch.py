@@ -55,3 +55,24 @@ def test_click_drag_and_solve():
     s.tool.get = lambda: "Erase"
     s.click(point(2,0))
     assert len(s.geo.edges) == 2
+
+
+def test_vertical_beam_sketch_uses_frame_coordinates():
+    sketch = Sketch.__new__(Sketch)
+    sketch.geo = Geometry(example("Beam"))
+    sketch.paint = lambda: None
+    sketch.step = SimpleNamespace(get=lambda: ".25")
+    sketch.tool = SimpleNamespace(get=lambda: "Member")
+    sketch.ox, sketch.oy, sketch.zoom = 100, 400, 80
+    sketch.clear()
+    sketch.click(SimpleNamespace(x=100, y=400))
+    sketch.click(SimpleNamespace(x=100, y=160))
+    assert sketch.geo.needs_frame()
+    rows, edges = sketch.geo.ordered()
+    assert [row[:2] for row in rows] == [[0, 0], [0, 3]]
+    assert edges == [[0, 1]]
+    rows[0][5:] = [1, 1, 1]
+    rows[1][2] = 10000
+    model = example("Frame")
+    model.update(nodes=rows, members=edges)
+    assert analyze(model)["reactions"][0, 2] == pytest.approx(30000)

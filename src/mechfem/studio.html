@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MechFEM | کارگاه استاتیک</title>
     <style>
+      @font-face {
+        font-family: "Nazanin UI";
+        src: local("B Nazanin"), local("BNazanin");
+        unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+      }
       * {
         box-sizing: border-box;
       }
@@ -12,10 +17,8 @@
         margin: 0;
         background: #eef3f6;
         color: #153047;
-        font:
-          14px/1.8 Tahoma,
-          Arial,
-          sans-serif;
+        --text: "Nazanin UI", "Times New Roman", Tahoma, serif;
+        font: 20px/1.4 var(--text);
         --teal: #00766e;
         --line: #dbe4ea;
       }
@@ -32,11 +35,13 @@
       header {
         background: #102d41;
         color: white;
-        padding: 12px 2.2%;
+        padding: 10px 2.2%;
         gap: 14px;
       }
       .logo {
-        font: bold 21px Arial;
+        font:
+          bold 24px "Times New Roman",
+          serif;
         letter-spacing: -0.5px;
         display: flex;
         align-items: center;
@@ -106,7 +111,7 @@
       }
       .layout {
         display: grid;
-        grid-template-columns: 288px minmax(0, 1fr);
+        grid-template-columns: 304px minmax(0, 1fr);
         gap: 15px;
         align-items: start;
       }
@@ -131,17 +136,17 @@
         margin: 0;
       }
       h2 {
-        font-size: 16px;
+        font-size: 22px;
       }
       h3 {
-        font-size: 14px;
+        font-size: 19px;
         margin-bottom: 7px;
       }
       small,
       .sub,
       label {
-        font-size: 12px;
-        color: #526a7b;
+        font-size: 18px;
+        color: #3f586b;
       }
       p {
         margin: 6px 0;
@@ -161,7 +166,9 @@
       input {
         direction: ltr;
         padding: 5px 7px;
-        font: 15px/1.6 Arial;
+        font:
+          17px/1.45 "Times New Roman",
+          serif;
         color: #12384b;
       }
       details summary {
@@ -169,7 +176,7 @@
         font-weight: bold;
       }
       details p {
-        font-size: 13px;
+        font-size: 18px;
       }
       .tools,
       nav {
@@ -179,13 +186,13 @@
       }
       .tools button,
       nav button {
-        font-size: 13px;
-        padding: 5px 9px;
+        font-size: 18px;
+        padding: 5px 12px;
         border-color: transparent;
       }
       .tools select {
         padding: 4px;
-        font-size: 12px;
+        font-size: 18px;
       }
       .danger {
         color: #ac413a;
@@ -197,20 +204,20 @@
       }
       #board {
         width: 100%;
-        height: clamp(350px, 48vh, 610px);
+        height: clamp(330px, 44vh, 580px);
         display: block;
         touch-action: none;
         user-select: none;
       }
       #board text,
       #plot text {
-        font-family: Arial, sans-serif;
+        font-family: "Times New Roman", serif;
         paint-order: stroke;
         stroke: #fbfdff;
         stroke-width: 4px;
         stroke-linejoin: round;
         fill: #153047;
-        font-size: 13px;
+        font-size: 15px;
       }
       #board .load {
         fill: #b94717;
@@ -229,7 +236,7 @@
         padding: 9px 14px;
         border-top: 1px solid var(--line);
         background: #f5fafb;
-        font-size: 13px;
+        font-size: 18px;
         color: #2b5366;
       }
       #notice {
@@ -246,6 +253,7 @@
         margin: 12px 0;
       }
       .metrics div {
+        text-align: center;
         background: white;
         border: 1px solid var(--line);
         padding: 10px 14px;
@@ -253,20 +261,24 @@
       }
       .metrics b {
         display: block;
-        font: 600 21px/1.6 Arial;
+        font:
+          bold 22px/1.4 "Times New Roman",
+          serif;
         direction: ltr;
-        text-align: right;
+        text-align: center;
         color: var(--teal);
       }
       .metrics i {
-        font: 12px Arial;
+        font:
+          15px "Times New Roman",
+          serif;
         color: #53697a;
       }
       table {
         border-collapse: collapse;
         width: 100%;
         text-align: center;
-        font-size: 13px;
+        font-size: 18px;
       }
       td,
       th {
@@ -279,7 +291,7 @@
       }
       td {
         direction: ltr;
-        font-family: Arial, Tahoma;
+        font-family: var(--text);
       }
       #output {
         overflow: auto;
@@ -289,7 +301,7 @@
         padding: 2px 8px;
         background: #e0f5ee;
         color: #00675e;
-        font-size: 12px;
+        font-size: 18px;
       }
       .eq {
         direction: ltr;
@@ -298,8 +310,8 @@
         padding: 10px;
         border-radius: 7px;
         font:
-          15px/1.8 Consolas,
-          monospace;
+          18px/1.6 "Times New Roman",
+          serif;
         overflow: auto;
       }
       #plot {
@@ -351,7 +363,7 @@
           gap: 5px;
         }
         .logo {
-          font-size: 17px;
+          font-size: 18px;
         }
         #board {
           height: 330px;
@@ -390,6 +402,173 @@
           print-color-adjust: exact;
         }
       }
+      @media screen {
+        header button {
+          padding: 4px 14px;
+          border-color: transparent;
+          background: transparent;
+        }
+        header #run {
+          padding: 6px 24px;
+        }
+        header #save {
+          border-color: #527084;
+        }
+        .bar {
+          gap: 10px;
+        }
+        .bar strong {
+          font-size: 18px;
+        }
+        .bar select,
+        .bar button {
+          padding: 5px 14px;
+        }
+        .bar .new {
+          color: var(--teal);
+          border-color: #7cbbb3;
+          font-weight: bold;
+        }
+        .bar .tag {
+          font-size: 18px;
+          padding: 4px 14px;
+        }
+        .tools {
+          padding: 9px 12px;
+          gap: 4px;
+        }
+        .tools button:not(.active),
+        nav button:not(.active) {
+          background: transparent;
+        }
+        .tools label {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        #plus,
+        #minus {
+          font: 20px "Times New Roman";
+          width: 32px;
+          padding: 4px;
+          border-color: var(--line);
+        }
+        #undo {
+          border-inline-start: 1px solid var(--line);
+          border-radius: 0;
+          color: #50677b;
+        }
+        .row:has(#selected) {
+          border-bottom: 1px solid var(--line);
+          padding-bottom: 10px;
+          margin-bottom: 10px;
+        }
+        #delete {
+          background: transparent;
+          border: 0;
+          font-size: 18px;
+        }
+        #props h3 {
+          margin: 14px 0 0;
+          padding-top: 12px;
+          border-top: 1px solid var(--line);
+        }
+        #props details {
+          margin-top: 12px;
+        }
+        #props small {
+          display: block;
+          line-height: 1.55;
+        }
+        .fields {
+          gap: 10px 12px;
+        }
+        .fields input,
+        aside select {
+          margin-top: 3px;
+        }
+        aside input {
+          background: #f8fafb;
+          border-color: #d7e3ea;
+        }
+        :focus-visible {
+          outline: 2px solid #0a968a;
+          outline-offset: 2px;
+        }
+        nav {
+          gap: 8px;
+          padding: 6px 14px 0;
+        }
+        nav button,
+        nav button.active {
+          border: 0;
+          border-bottom: 3px solid transparent;
+          border-radius: 0;
+          background: white;
+          color: #3c566b;
+          padding: 8px 14px;
+        }
+        nav button.active {
+          color: #00675e;
+          border-color: #008578;
+          font-weight: bold;
+        }
+        .metrics:not(:empty) {
+          gap: 0;
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          background: white;
+          padding: 12px 0;
+        }
+        .metrics div {
+          border: 0;
+          border-radius: 0;
+          padding: 0 18px;
+        }
+        .metrics div + div {
+          border-inline-start: 1px solid var(--line);
+        }
+        #hint {
+          padding: 8px 16px;
+        }
+        @media (max-width: 940px) {
+          .bar .tag {
+            display: none;
+          }
+          .metrics div {
+            padding: 4px 12px;
+          }
+        }
+        @media (max-width: 730px) {
+          .bar .spacer,
+          .tools .spacer {
+            display: none;
+          }
+          .bar,
+          .tools,
+          nav {
+            gap: 4px;
+          }
+          .bar select,
+          .bar button,
+          .tools button,
+          nav button {
+            padding: 5px 8px;
+          }
+          .bar strong {
+            display: none;
+          }
+          header .logo {
+            font-size: 20px;
+          }
+          header button {
+            padding: 4px 8px;
+          }
+          .layout > div {
+            min-width: 0;
+          }
+        }
+      }
     </style>
   </head>
   <body>
@@ -413,11 +592,11 @@
     </header>
     <main>
       <div class="bar">
-        <strong>نمونه‌های آماده</strong
+        <strong>نمونهٔ آماده</strong
         ><select id="preset">
           <option value="" disabled>مدل شخصی</option></select
-        ><button id="reset">بارگذاری نمونه</button><span class="spacer"></span
-        ><span class="tag" id="kind"></span><button id="blank">رسم از صفر</button
+        ><span class="spacer"></span><span class="tag" id="kind"></span><span class="spacer"></span
+        ><button id="blank" class="new">رسم از صفر</button
         ><select id="type">
           <option value="beam">تیر</option>
           <option value="truss">خرپا</option>
@@ -452,17 +631,17 @@
               <button id="rect">اعمال ابعاد</button>
             </details>
           </details>
-          <section class="card">
-            <h3>از کجا شروع کنم؟</h3>
+          <details class="card">
+            <summary>راهنمای مدل</summary>
             <p class="sub" id="lesson"></p>
             <button id="more">راهنمای علائم و واحدها</button>
-          </section>
+          </details>
         </aside>
         <div>
           <section class="card">
             <div class="tools" id="tools">
-              <button data-tool="select">انتخاب و حرکت</button><button data-tool="line">＋ رسم عضو</button
-              ><button data-tool="split">تقسیم عضو</button> <button id="undo">↶ بازگشت</button
+              <button data-tool="select">انتخاب و حرکت</button><button data-tool="line">رسم عضو</button
+              ><button data-tool="split">تقسیم عضو</button> <button id="undo">واگرد</button
               ><span class="spacer"></span>
               <label
                 >شبکه
@@ -498,9 +677,10 @@
         واکنش هر تکیه‌گاه باید از ۵ به ۱۰ کیلونیوتن برسد.
       </p>
       <p>
-        ۲. برای رسم، نوع سازه را انتخاب کنید و «رسم از صفر» را بزنید. در حالت رسم عضو روی ابتدا و انتها
-        کلیک کنید. راست‌کلیک یا Esc زنجیره را تمام می‌کند. برای اتصال در تقاطع، ابتدا هر عضو را در محل
-        اتصال تقسیم کنید. خطوط متقاطع به‌خودی‌خود متصل نیستند.
+        ۲. رسم عمودی و مورب در مدل تیر، آن را خودکار به قاب تبدیل می‌کند. برای رسم، نوع سازه را انتخاب
+        کنید و «رسم از صفر» را بزنید. در حالت رسم عضو روی ابتدا و انتها کلیک کنید. راست‌کلیک یا Esc زنجیره
+        را تمام می‌کند. برای اتصال در تقاطع، ابتدا هر عضو را در محل اتصال تقسیم کنید. خطوط متقاطع
+        به‌خودی‌خود متصل نیستند.
       </p>
       <p>
         ۳. در حالت انتخاب، گره را بکشید یا مختصات دقیق بدهید. برای بار نقطه‌ای بین دو گره، «تقسیم عضو» را
@@ -822,7 +1002,7 @@
       const snap = (v) => +(Math.round(v / +$("grid").value) * +$("grid").value).toFixed(6);
       const point = ([x, y]) => [ox + x * z, oy - y * z];
       const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const world = ([x, y]) => [snap((x - ox) / z), m.kind === "beam" ? 0 : snap((oy - y) / z)];
+      const world = ([x, y]) => [snap((x - ox) / z), snap((oy - y) / z)];
       const eventPos = (e) => {
         const r = svg.getBoundingClientRect();
         return [e.clientX - r.left, e.clientY - r.top];
@@ -864,6 +1044,10 @@
           oldSel = sel;
         try {
           fn();
+          // Frame elements have the same three global degrees of freedom.
+          if (m.kind === "beam" && m.nodes.some((r) => r[1] !== 0)) {
+            m.kind = "frame";
+          }
           if (m.kind === "beam")
             for (const e of m.edges)
               if (m.nodes[e[0]][0] > m.nodes[e[1]][0]) {
@@ -877,6 +1061,10 @@
           }
           if (refit) fit();
           refresh();
+          if (old.kind === "beam" && m.kind === "frame") {
+            $("type").value = "frame";
+            $("hint").textContent = "مدل به قاب دوبعدی تبدیل شد. بارها و تکیه‌گاه‌ها حفظ شدند.";
+          }
         } catch (err) {
           m = old;
           sel = oldSel;
@@ -885,7 +1073,9 @@
           fail(err.message);
         }
       }
+      let stroke = null;
       function setTool(t) {
+        stroke = null;
         tool = t;
         start = null;
         drag = null;
@@ -894,9 +1084,8 @@
           .forEach((b) => b.classList.toggle("active", b.dataset.tool === t));
         svg.style.cursor = t === "select" ? "default" : "crosshair";
         $("hint").textContent = {
-          line: "روی ابتدا و انتهای عضو کلیک کنید. راست‌کلیک برای پایان مسیر • برای اتصال روی گره موجود کلیک کنید.",
-          select:
-            "روی گره برای بار و تکیه‌گاه، یا روی عضو برای مشخصات آن کلیک کنید. گره‌ها قابل جابه‌جایی‌اند.",
+          line: "دو نقطه را انتخاب کنید یا بکشید. Shift برای رسم قائم یا افقی و Esc برای پایان مسیر.",
+          select: "برای تعیین بار و تکیه‌گاه روی گره، و برای بار گسترده روی عضو کلیک کنید.",
           split: "روی یک عضو کلیک کنید تا یک گره برای بار نقطه‌ای یا اتصال جدید ایجاد شود.",
         }[t];
         if (z) draw();
@@ -908,7 +1097,7 @@
           ys = m.nodes.map((r) => r[1]);
         if (xs.length < 2) {
           xs.push(0, 6);
-          ys.push(0, m.kind === "beam" ? 0 : 5);
+          ys.push(0, 5);
         }
         const x = Math.min(...xs),
           y = Math.min(...ys),
@@ -925,8 +1114,36 @@
         z *= f;
         draw();
       }
+      function endpoint(p, axisLock) {
+        const pos = world(p);
+        const anchor = start === null ? null : m.nodes[start];
+        if (anchor) {
+          const [x, y] = point(anchor),
+            dx = Math.abs(x - p[0]),
+            dy = Math.abs(y - p[1]);
+          if (dx < dy && (axisLock || dx < 5)) pos[0] = anchor[0];
+          if (dy <= dx && (axisLock || dy < 5)) pos[1] = anchor[1];
+        }
+        const i = nearest(p);
+        if (
+          i >= 0 &&
+          (!axisLock || !anchor || m.nodes[i][0] === anchor[0] || m.nodes[i][1] === anchor[1])
+        )
+          return m.nodes[i].slice(0, 2);
+        return pos;
+      }
+      function place(p, axisLock) {
+        const pos = endpoint(p, axisLock);
+        update(() => {
+          let j = m.nodes.findIndex((r) => dist(r, pos) < 1e-8);
+          if (j < 0) j = m.nodes.push(node(...pos)) - 1;
+          if (start !== null && start !== j) m.edges.push(bar(start, j));
+          sel = ["n", j];
+          start = j;
+        });
+      }
       function nearest(p) {
-        let best = 13,
+        let best = Math.min(11, Math.max(5, z * +$("grid").value * 0.48)),
           id = -1;
         m.nodes.forEach((r, i) => {
           const d = dist(point(r), p);
@@ -975,17 +1192,9 @@
           i = nearest(p),
           edge = hit(p);
         if (tool === "line") {
-          update(() => {
-            let j = i;
-            if (j < 0) {
-              const pos = world(p);
-              j = m.nodes.findIndex((r) => dist(r, pos) < 1e-8);
-              if (j < 0) j = m.nodes.push(node(...pos)) - 1;
-            }
-            if (start !== null && j !== start) m.edges.push(bar(start, j));
-            sel = ["n", j];
-            start = j;
-          });
+          stroke = p;
+          svg.setPointerCapture(e.pointerId);
+          place(p, e.shiftKey);
           return;
         }
         if (tool === "split") {
@@ -1003,7 +1212,7 @@
       };
       svg.onpointermove = (e) => {
         const p = eventPos(e),
-          pos = world(p),
+          pos = tool === "line" ? endpoint(p, e.shiftKey) : world(p),
           preview = $("preview");
         if (!preview) return;
         if (tool === "line" || drag) {
@@ -1020,6 +1229,14 @@
         }
       };
       svg.onpointerup = (e) => {
+        if (stroke && tool === "line") {
+          const origin = stroke;
+          stroke = null;
+          const p = eventPos(e);
+          if (dist(origin, p) > 6 && start !== null && p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H)
+            place(p, e.shiftKey);
+          return;
+        }
         if (!drag) return;
         const [i, p] = drag;
         drag = null;
@@ -1027,6 +1244,7 @@
         else draw();
       };
       svg.onpointercancel = () => {
+        stroke = null;
         drag = null;
         draw();
       };
@@ -1106,7 +1324,7 @@
           box.innerHTML =
             '<div class="fields">' +
             input(0) +
-            (m.kind === "beam" ? "" : input(1)) +
+            input(1) +
             '</div><label>تکیه‌گاه<select id="v2">' +
             ["آزاد", "مفصلی", "غلتک روی زمین", "گیردار", "غلتک روی دیوار"]
               .map((l, i) => (tr && i === 3 ? "" : '<option value="' + i + '">' + l + "</option>"))
@@ -1123,7 +1341,7 @@
             input(3) +
             input(4) +
             (tr ? "" : input(5)) +
-            "</div><small>راست و بالا مثبت • برای نیروی رو به پایین عدد منفی بدهید.</small>" +
+            "</div><small>راست و بالا مثبت، چپ و پایین منفی</small>" +
             '<details><summary>نیرو با زاویه</summary><div class="fields">' +
             field("اندازه (kN)", "force", 10) +
             field("زاویه (درجه)", "angle", -90) +
@@ -1223,7 +1441,7 @@
           orange = "#cf5a24",
           muted = "#93a7bc";
         let gap = z * +$("grid").value;
-        while (gap < 14) gap *= 2;
+        while (gap < 10) gap *= 2;
         let html =
           '<defs><pattern id="dots" width="' +
           gap +
@@ -1275,7 +1493,12 @@
               if (Math.abs(max[view]) > 1e-7) html += txt(px + 8, py - 10, fmt(max[view]));
             }
           } else {
-            html += txt((x + X) / 2 + 16 * s, (y + Y) / 2 + 22 * c, fmt(l / z) + " m");
+            html += txt(
+              (x + X) / 2 + 18 * s,
+              (y + Y) / 2 + 22 * c,
+              fmt(l / z) + " m",
+              Math.abs(s) > 0.8 ? (s > 0 ? "start" : "end") : "middle",
+            );
             if (a || b) {
               const count = Math.max(2, Math.min(18, Math.round(l / 32))),
                 peak = Math.max(Math.abs(a), Math.abs(b));
@@ -1369,8 +1592,15 @@
               if (Math.abs(rx) > 1e-7)
                 html +=
                   arrow(x - Math.sign(rx) * 55, y, x - Math.sign(rx) * 9, y, teal) +
-                  txt(x, y + 39, "Rx " + fmt(rx), "middle", "reaction");
-              if (Math.abs(rm) > 1e-7) html += txt(x, y - 48, "M " + fmt(rm), "middle", "reaction");
+                  txt(x, y + 39, "Rx = " + fmt(rx) + " kN", "middle", "reaction");
+              if (Math.abs(rm) > 1e-7)
+                html += txt(
+                  x + (x > W - 130 ? -14 : 14),
+                  y - 42,
+                  "M = " + fmt(rm) + " kN·m",
+                  x > W - 130 ? "end" : "start",
+                  "reaction",
+                );
             }
           }
           const active = start === i || (sel && sel[0] === "n" && sel[1] === i);
@@ -1637,7 +1867,6 @@
         }
       }
       function refresh() {
-        $("reset").disabled = $("preset").value === "";
         ans = null;
         fail("");
         try {
@@ -1652,7 +1881,7 @@
       $("preset").innerHTML += examples
         .map(([name], i) => '<option value="' + i + '">' + name + "</option>")
         .join("");
-      $("reset").onclick = $("preset").onchange = () => {
+      $("preset").onchange = () => {
         if ($("preset").value !== "") replace(examples[+$("preset").value][1]);
       };
       $("blank").onclick = () => replace(model($("type").value), true);
@@ -1711,6 +1940,7 @@
       $("undo").onclick = () => {
         if (historyStack.length) {
           m = historyStack.pop();
+          $("type").value = m.kind;
           ans = null;
           sel = null;
           setTool("select");

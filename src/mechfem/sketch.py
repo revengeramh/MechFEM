@@ -33,8 +33,11 @@ class Geometry:
         if a != b and [a,b] not in self.edges and [b,a] not in self.edges:
             self.edges.append([a,b])
 
+    def needs_frame(self):
+        return self.beam and any(row[1] != 0 for row in self.rows)
+
     def ordered(self):
-        if not self.beam:
+        if not self.beam or self.needs_frame():
             return self.rows, self.edges
         order = sorted(range(len(self.rows)), key=lambda i: self.rows[i][0])
         ids = {old:new for new,old in enumerate(order)}
@@ -107,7 +110,7 @@ class Sketch:
         step = float(self.step.get())
         def snap(v):
             return round(round(v/self.zoom/step)*step,8)
-        pos = [snap(e.x-self.ox),0 if self.geo.beam else snap(self.oy-e.y)]
+        pos = [snap(e.x-self.ox),snap(self.oy-e.y)]
         near = [(math.dist(self.screen(row),(e.x,e.y)),i)
                 for i,row in enumerate(self.geo.rows) if i != self.drag]
         dist,index = min(near,default=(math.inf,None))
@@ -210,7 +213,7 @@ class Sketch:
             color = "#ed873e" if i==self.start else a.ink
             c.create_oval(x-5,y-5,x+5,y+5,fill=color,outline=a.panel)
             locks = "".join(k for k,v in zip("XYR",row[5:]) if v)
-            c.create_text(x+8,y-12,text=f"{i} {locks}",anchor="w",fill=a.ink)
+            c.create_text(x+8,y-12,text=f"{i} {locks}",anchor="w",fill=a.ink,font=("Times New Roman",12))
         self.hint.configure(text="Click endpoints to chain members. Right-click ends chain. Drag in Move mode. Erase removes nodes or members.")
 
     def apply(self):
@@ -219,9 +222,18 @@ class Sketch:
             self.hint.configure(text="Draw 2–120 nodes and 1–500 members before applying.")
             return
         a = self.app
+        if self.geo.needs_frame():
+            # Beam models omit axial DOFs. Preserve fixed ends.
+            for row in rows:
+                if row[6] and row[7]:
+                    row[5] = 1
+            a.kind.set("Frame")
         a.rows = rows
         a.members.delete("1.0","end")
         a.members.insert("1.0","\n".join(f"{i}  {j}" for i,j in edges))
         a.refresh()
         self.win.destroy()
-        a.status.set("Sketch applied. Double-click nodes for supports and loads, then run analysis.")
+        if self.geo.needs_frame():
+            a.status.set("Converted to a 2D frame. Check horizontal restraints before running analysis.")
+        else:
+            a.status.set("Sketch applied. Double-click nodes for supports and loads, then run analysis.")

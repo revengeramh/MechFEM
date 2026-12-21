@@ -55,10 +55,13 @@ class Studio:
         self.timer = None
         self.style = ttk.Style()
         self.style.theme_use("clam")
+        from matplotlib import rcParams
+        rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]
+        root.option_add("*Font", "{Times New Roman} 11")
         self.theme()
         header = ttk.Frame(root, padding=14)
         header.pack(fill="x")
-        ttk.Label(header, text="MechFEM", font=("Segoe UI",18,"bold")).pack(side="left")
+        ttk.Label(header, text="MechFEM", font=("Times New Roman",18,"bold")).pack(side="left")
         self.kind = tk.StringVar(value="Truss")
         menu = ttk.Menubutton(header, text="New model  ▾")
         menu.pack(side="left", padx=20)
@@ -75,7 +78,7 @@ class Studio:
         ttk.Label(root,textvariable=self.status,padding=10).pack(side="bottom",fill="x")
         left = ttk.Frame(root,padding=(14,0,10,0))
         left.pack(side="left",fill="y")
-        ttk.Label(left,textvariable=self.kind,font=("Segoe UI",15,"bold")).pack(anchor="w")
+        ttk.Label(left,textvariable=self.kind,font=("Times New Roman",15,"bold")).pack(anchor="w")
         ttk.Label(left,text="01    Material and section",padding=(0,9)).pack(anchor="w")
         form = ttk.Frame(left)
         form.pack(fill="x")
@@ -101,7 +104,7 @@ class Studio:
             ttk.Button(buttons,text=title,command=action).pack(side="left",padx=2)
         ttk.Label(left,text="03    Members   /   one node pair per line",
                   padding=(0,10)).pack(anchor="w")
-        self.members = tk.Text(left,width=32,height=3,font=("Consolas",11),relief="flat")
+        self.members = tk.Text(left,width=32,height=3,font=("Times New Roman",11),relief="flat")
         self.members.pack(fill="both",expand=True)
         self.members.bind("<KeyRelease>", self.dirty)
         for entry in self.props:
@@ -118,7 +121,7 @@ class Studio:
             box.bind("<<ComboboxSelected>>", self.select)
         self.play = ttk.Button(bar,text="Animate",command=self.animate)
         self.play.pack(side="left",padx=3)
-        self.summary = ttk.Label(main,font=("Segoe UI",11,"bold"),padding=(0,14))
+        self.summary = ttk.Label(main,font=("Times New Roman",11,"bold"),padding=(0,14))
         self.summary.pack(fill="x")
         self.results = ttk.Treeview(main, columns=("Node","Ux mm","Uy mm","Rot rad","Rx N","Ry N","Mr Nm"),
                                     show="headings",height=5)
@@ -149,7 +152,7 @@ class Studio:
             ("#edf2f7","#ffffff","#182d43","#657d95","#007d78"))
         s = self.style
         s.configure(".",background=self.bg,foreground=self.ink,fieldbackground=self.panel,
-                    font=("Segoe UI",10),borderwidth=0)
+                    font=("Times New Roman",10),borderwidth=0)
         s.configure("Treeview",rowheight=24,background=self.panel)
         s.configure("TButton",padding=7,background=self.panel)
         s.configure("Accent.TButton",background="#087970",foreground="white")
