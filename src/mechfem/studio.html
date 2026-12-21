@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MechFEM | کارگاه استاتیک</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #eef3f6;
+        color: #153047;
+        font:
+          14px/1.8 Tahoma,
+          Arial,
+          sans-serif;
+        --teal: #00766e;
+        --line: #dbe4ea;
+      }
+      header,
+      .row,
+      .tools,
+      .bar,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        background: #102d41;
+        color: white;
+        padding: 12px 2.2%;
+        gap: 14px;
+      }
+      .logo {
+        font: bold 21px Arial;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        direction: ltr;
+      }
+      .logo svg {
+        width: 36px;
+        height: 34px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        border: 1px solid #cedbe3;
+        border-radius: 8px;
+        background: white;
+        padding: 6px 11px;
+        color: inherit;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #159d94;
+        background: #e9f8f5;
+        color: #00635f;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button.active,
+      .primary {
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+      header button {
+        background: #204057;
+        color: white;
+        border-color: #406076;
+      }
+      header .primary {
+        background: #33d3b5;
+        color: #092e37;
+        font-weight: bold;
+        padding-inline: 24px;
+      }
+      main {
+        max-width: 1720px;
+        margin: auto;
+        padding: 16px 2.2%;
+      }
+      .bar {
+        margin-bottom: 14px;
+      }
+      .bar select {
+        font-weight: bold;
+        color: #16465d;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 288px minmax(0, 1fr);
+        gap: 15px;
+        align-items: start;
+      }
+      .card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        box-shadow: 0 3px 8px #16365004;
+      }
+      aside {
+        display: grid;
+        gap: 12px;
+      }
+      aside .card,
+      .pad {
+        padding: 15px;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      h3 {
+        font-size: 14px;
+        margin-bottom: 7px;
+      }
+      small,
+      .sub,
+      label {
+        font-size: 12px;
+        color: #526a7b;
+      }
+      p {
+        margin: 6px 0;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px 10px;
+        margin: 9px 0;
+      }
+      .fields input,
+      .fields select,
+      aside select {
+        width: 100%;
+        display: block;
+      }
+      input {
+        direction: ltr;
+        padding: 5px 7px;
+        font: 15px/1.6 Arial;
+        color: #12384b;
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      details p {
+        font-size: 13px;
+      }
+      .tools,
+      nav {
+        padding: 10px;
+        border-bottom: 1px solid var(--line);
+        gap: 5px;
+      }
+      .tools button,
+      nav button {
+        font-size: 13px;
+        padding: 5px 9px;
+        border-color: transparent;
+      }
+      .tools select {
+        padding: 4px;
+        font-size: 12px;
+      }
+      .danger {
+        color: #ac413a;
+      }
+      #stage {
+        direction: ltr;
+        position: relative;
+        background-color: #fbfdff;
+      }
+      #board {
+        width: 100%;
+        height: clamp(350px, 48vh, 610px);
+        display: block;
+        touch-action: none;
+        user-select: none;
+      }
+      #board text,
+      #plot text {
+        font-family: Arial, sans-serif;
+        paint-order: stroke;
+        stroke: #fbfdff;
+        stroke-width: 4px;
+        stroke-linejoin: round;
+        fill: #153047;
+        font-size: 13px;
+      }
+      #board .load {
+        fill: #b94717;
+      }
+      #board .reaction {
+        fill: #006d68;
+      }
+      #board .node {
+        cursor: pointer;
+      }
+      .node:hover {
+        stroke: #fc9d43;
+        stroke-width: 5;
+      }
+      #hint {
+        padding: 9px 14px;
+        border-top: 1px solid var(--line);
+        background: #f5fafb;
+        font-size: 13px;
+        color: #2b5366;
+      }
+      #notice {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #fff2e4;
+        color: #8d3e0b;
+        margin: 10px 0;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+        margin: 12px 0;
+      }
+      .metrics div {
+        background: white;
+        border: 1px solid var(--line);
+        padding: 10px 14px;
+        border-radius: 12px;
+      }
+      .metrics b {
+        display: block;
+        font: 600 21px/1.6 Arial;
+        direction: ltr;
+        text-align: right;
+        color: var(--teal);
+      }
+      .metrics i {
+        font: 12px Arial;
+        color: #53697a;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: center;
+        font-size: 13px;
+      }
+      td,
+      th {
+        padding: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        background: #f3f7fa;
+        font-weight: normal;
+      }
+      td {
+        direction: ltr;
+        font-family: Arial, Tahoma;
+      }
+      #output {
+        overflow: auto;
+      }
+      .tag {
+        border-radius: 6px;
+        padding: 2px 8px;
+        background: #e0f5ee;
+        color: #00675e;
+        font-size: 12px;
+      }
+      .eq {
+        direction: ltr;
+        text-align: left;
+        background: #f0f6fa;
+        padding: 10px;
+        border-radius: 7px;
+        font:
+          15px/1.8 Consolas,
+          monospace;
+        overflow: auto;
+      }
+      #plot {
+        width: 100%;
+        height: 180px;
+        direction: ltr;
+      }
+      #position {
+        width: 100%;
+        accent-color: var(--teal);
+      }
+      #guide {
+        max-width: min(600px, 94vw);
+        max-height: 88vh;
+        border: none;
+        border-radius: 16px;
+        color: inherit;
+        padding: 24px;
+        line-height: 2.1;
+      }
+      #guide::backdrop {
+        background: #0b253d80;
+      }
+      .hide,
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 940px) {
+        .layout {
+          grid-template-columns: 238px minmax(0, 1fr);
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 730px) {
+        .layout {
+          display: flex;
+          flex-direction: column;
+        }
+        .layout > *,
+        aside {
+          width: 100%;
+        }
+        aside {
+          order: 2;
+        }
+        header {
+          gap: 5px;
+        }
+        .logo {
+          font-size: 17px;
+        }
+        #board {
+          height: 330px;
+        }
+      }
+      @media print {
+        header button,
+        .tools,
+        .bar,
+        aside,
+        #hint,
+        nav,
+        #notice,
+        #position {
+          display: none;
+        }
+        .layout {
+          display: block;
+        }
+        #board {
+          height: 300px;
+        }
+        body,
+        header {
+          background: white;
+          color: black;
+        }
+        .card,
+        table {
+          break-inside: avoid;
+        }
+        #output {
+          overflow: visible;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 40 36">
+          <path d="M3 28L20 5L37 28H3M20 5V28" stroke="#42dfbe" fill="none" stroke-width="3" />
+          <g fill="#fff">
+            <circle cx="3" cy="28" r="3" />
+            <circle cx="37" cy="28" r="3" />
+            <circle cx="20" cy="5" r="3" />
+            <circle cx="20" cy="28" r="3" />
+          </g></svg
+        >MechFEM
+      </div>
+      <span>کارگاه استاتیک</span>
+      <div class="spacer"></div>
+      <button id="help">راهنمای شروع</button><button id="open">باز کردن</button
+      ><input hidden type="file" id="file" accept=".json" /> <button id="save">ذخیره</button
+      ><button id="print">چاپ / PDF</button><button id="run" class="primary">حل مسئله</button>
+    </header>
+    <main>
+      <div class="bar">
+        <strong>نمونه‌های آماده</strong
+        ><select id="preset">
+          <option value="" disabled>مدل شخصی</option></select
+        ><button id="reset">بارگذاری نمونه</button><span class="spacer"></span
+        ><span class="tag" id="kind"></span><button id="blank">رسم از صفر</button
+        ><select id="type">
+          <option value="beam">تیر</option>
+          <option value="truss">خرپا</option>
+          <option value="frame">قاب</option>
+        </select>
+      </div>
+      <div class="layout">
+        <aside>
+          <section class="card">
+            <div class="row">
+              <h2 id="selected"></h2>
+              <span class="spacer"></span><button id="delete" class="danger">حذف</button>
+            </div>
+            <div id="props"></div>
+          </section>
+          <details class="card" id="material">
+            <summary>جنس و مقطع</summary>
+            <p class="sub">برای همهٔ اعضا یکسان است.</p>
+            <select id="mat">
+              <option value="200">فولاد • 200 GPa</option>
+              <option value="70">آلومینیوم • 70 GPa</option>
+              <option value="25">بتن خطی • 25 GPa</option>
+              <option value="">دلخواه</option>
+            </select>
+            <div id="section"></div>
+            <details>
+              <summary>محاسبهٔ مقطع مستطیلی</summary>
+              <div class="fields">
+                <label>عرض (mm)<input id="width" type="number" value="100" /></label
+                ><label>ارتفاع (mm)<input id="height" type="number" value="200" /></label>
+              </div>
+              <button id="rect">اعمال ابعاد</button>
+            </details>
+          </details>
+          <section class="card">
+            <h3>از کجا شروع کنم؟</h3>
+            <p class="sub" id="lesson"></p>
+            <button id="more">راهنمای علائم و واحدها</button>
+          </section>
+        </aside>
+        <div>
+          <section class="card">
+            <div class="tools" id="tools">
+              <button data-tool="select">انتخاب و حرکت</button><button data-tool="line">＋ رسم عضو</button
+              ><button data-tool="split">تقسیم عضو</button> <button id="undo">↶ بازگشت</button
+              ><span class="spacer"></span>
+              <label
+                >شبکه
+                <select id="grid">
+                  <option>0.05</option>
+                  <option>0.1</option>
+                  <option selected>0.25</option>
+                  <option>0.5</option>
+                  <option>1</option>
+                </select>
+                m</label
+              >
+              <button id="minus">−</button><button id="plus">＋</button
+              ><button id="fit">نمای کامل</button>
+            </div>
+            <div id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+            <div id="hint"></div>
+          </section>
+          <div id="notice" hidden></div>
+          <div id="metrics" class="metrics"></div>
+          <section class="card">
+            <nav id="views"></nav>
+            <div class="pad" id="output"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <dialog id="guide">
+      <button style="float: left" id="close">بستن</button>
+      <h2>راهنمای حل اولین مسئله</h2>
+      <p>
+        ۱. نمونهٔ تیر ساده را باز کنید. روی گره وسط بزنید و مقدار نیروی عمودی را از ۱۰− به ۲۰− تغییر دهید.
+        واکنش هر تکیه‌گاه باید از ۵ به ۱۰ کیلونیوتن برسد.
+      </p>
+      <p>
+        ۲. برای رسم، نوع سازه را انتخاب کنید و «رسم از صفر» را بزنید. در حالت رسم عضو روی ابتدا و انتها
+        کلیک کنید. راست‌کلیک یا Esc زنجیره را تمام می‌کند. برای اتصال در تقاطع، ابتدا هر عضو را در محل
+        اتصال تقسیم کنید. خطوط متقاطع به‌خودی‌خود متصل نیستند.
+      </p>
+      <p>
+        ۳. در حالت انتخاب، گره را بکشید یا مختصات دقیق بدهید. برای بار نقطه‌ای بین دو گره، «تقسیم عضو» را
+        بزنید و روی عضو کلیک کنید. گره تازه را انتخاب و نیرو وارد کنید.
+      </p>
+      <p>
+        ۴. مفصل حرکت افقی و قائم را می‌بندد. غلتک روی زمین فقط حرکت قائم و غلتک روی دیوار فقط حرکت افقی را
+        می‌بندد. گیردار دوران را هم می‌بندد. اتصال داخلی تیر و قاب صلب است. مفصل تکیه‌گاهی عضو پیوسته را
+        قطع نمی‌کند.
+      </p>
+      <p>
+        ۵. راست و بالا مثبت‌اند. گشتاور پادساعت‌گرد مثبت است. ۱ کیلونیوتن برابر ۱۰۰۰ نیوتن است. بار گسترده
+        مثبت به جهت پیکان نارنجی، عمود بر عضو است. جهت عضو از گره اول به دوم است. تیر افقی از چپ به راست
+        مرتب می‌شود.
+      </p>
+      <p>
+        ۶. نیروی محوری مثبت یعنی کشش. لنگر مثبت در تیر افقی خمش لبخندی است. برای خواندن تغییر برش یا لنگر
+        در گره، انتهای عضو چپ و ابتدای عضو راست را مقایسه کنید. مقدار تغییر شکل در رسم بزرگ شده است.
+      </p>
+      <p>
+        فرض‌ها: استاتیک خطی دوبعدی، تغییر شکل کوچک، خمش اویلر–برنولی، مقطع یکنواخت متقارن. وزن خودکار،
+        کمانش، اثر برش بر خیز و کنترل آیین‌نامه‌ای لحاظ نمی‌شوند. برای استفادهٔ آموزشی است. داده‌های این
+        صفحه با قالب JSON محیط پیشرفته فرق دارند.
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+      // Planar stiffness method, internal units kN, m. Positive q acts along local -y.
+      function validate(m) {
+        const check = (a, n) =>
+          Array.isArray(a) && a.length === n && a.every((x) => Number.isFinite(x) && Math.abs(x) < 1e12);
+        if (
+          !m ||
+          !["beam", "frame", "truss"].includes(m.kind) ||
+          !Array.isArray(m.nodes) ||
+          !Array.isArray(m.edges) ||
+          m.nodes.length > 100 ||
+          m.edges.length > 300 ||
+          !check(m.section, 4) ||
+          m.section.some((x) => x <= 0)
+        )
+          throw Error("نوع مدل، ابعاد مقطع یا تعداد اعضا معتبر نیست.");
+        const seen = new Set();
+        for (const row of m.nodes) {
+          if (
+            !check(row, 6) ||
+            ![0, 1, 2, 3, 4].includes(row[2]) ||
+            (m.kind === "truss" && (row[2] === 3 || row[5])) ||
+            (m.kind === "beam" && row[1])
+          )
+            throw Error("مختصات، تکیه‌گاه یا بار گره را بررسی کنید.");
+          const id = row.slice(0, 2).join();
+          if (seen.has(id)) throw Error("دو گره روی یک نقطه قرار گرفته‌اند.");
+          seen.add(id);
+        }
+        seen.clear();
+        for (const e of m.edges) {
+          if (!check(e, 4)) throw Error("اطلاعات عضو معتبر نیست.");
+          const [i, j, a, b] = e,
+            key = [i, j].sort().join();
+          if (
+            !Number.isInteger(i) ||
+            !Number.isInteger(j) ||
+            !m.nodes[i] ||
+            !m.nodes[j] ||
+            i === j ||
+            seen.has(key) ||
+            (m.kind === "truss" && (a || b))
+          )
+            throw Error("عضو تکراری یا نامعتبر است.");
+          seen.add(key);
+        }
+      }
+
+      function positiveSolve(K, F, free) {
+        const fail = () => {
+          throw Error(
+            "سازه ناپایدار است. تکیه‌گاه افقی و عمودی، اتصال اعضا و مثلث‌بندی خرپا را بررسی کنید.",
+          );
+        };
+        const scale = free.map((i) => Math.sqrt(K[i][i]));
+        if (scale.some((d) => !(d > 0))) fail();
+        const A = free.map((i, r) => free.map((j, c) => K[i][j] / scale[r] / scale[c]));
+        const b = free.map((i, r) => F[i] / scale[r]);
+        for (let i = 0; i < A.length; i++) {
+          for (let j = 0; j <= i; j++) {
+            let v = A[i][j];
+            for (let k = 0; k < j; k++) v -= A[i][k] * A[j][k];
+            if (i === j && !(v > 1e-11)) fail();
+            A[i][j] = i === j ? Math.sqrt(v) : v / A[j][j];
+          }
+          for (let j = 0; j < i; j++) b[i] -= A[i][j] * b[j];
+          b[i] /= A[i][i];
+        }
+        const u = F.map(() => 0);
+        for (let i = b.length - 1; i >= 0; i--) {
+          for (let j = i + 1; j < b.length; j++) b[i] -= A[j][i] * b[j];
+          b[i] /= A[i][i];
+          u[free[i]] = b[i] / scale[i];
+        }
+        return u;
+      }
+
+      function solve(m) {
+        validate(m);
+        const { nodes, edges, section, kind } = m,
+          truss = kind === "truss";
+        if (!edges.length) throw Error("حداقل یک عضو رسم کنید.");
+        const used = new Set(edges.flatMap((e) => e.slice(0, 2)));
+        if (used.size !== nodes.length) throw Error("گره آزاد را به یک عضو وصل یا حذف کنید.");
+        if (!nodes.some((r) => r[2]))
+          throw Error("ابتدا تکیه‌گاه بگذارید. برای تیر ساده یک مفصل و یک غلتک مناسب است.");
+        const [E, area, inertia, outer] = section,
+          EA = E * 100 * area,
+          EI = E * 0.01 * inertia;
+        const F = nodes.flatMap((r) => r.slice(3)),
+          K = F.map(() => F.map(() => 0)),
+          free = [];
+        nodes.forEach((r, i) => {
+          const lock = [
+            [0, 0, 0],
+            [1, 1, 0],
+            [0, 1, 0],
+            [1, 1, 1],
+            [1, 0, 0],
+          ][r[2]];
+          lock.forEach((v, k) => {
+            if (!v && !(truss && k === 2)) free.push(3 * i + k);
+          });
+        });
+        const parts = edges.map(([i, j, q0, q1]) => {
+          const dx = nodes[j][0] - nodes[i][0],
+            dy = nodes[j][1] - nodes[i][1],
+            L = Math.hypot(dx, dy);
+          if (L < 1e-6) throw Error("طول عضو خیلی کوچک است.");
+          const c = dx / L,
+            s = dy / L,
+            ids = [3 * i, 3 * i + 1, 3 * i + 2, 3 * j, 3 * j + 1, 3 * j + 2];
+          const T = [
+            [c, s, 0, 0, 0, 0],
+            [-s, c, 0, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0],
+            [0, 0, 0, c, s, 0],
+            [0, 0, 0, -s, c, 0],
+            [0, 0, 0, 0, 0, 1],
+          ];
+          const a = EA / L,
+            d = truss ? 0 : EI / L,
+            b = (6 * d) / L,
+            h = (2 * b) / L;
+          const k = [
+            [a, 0, 0, -a, 0, 0],
+            [0, h, b, 0, -h, b],
+            [0, b, 4 * d, 0, -b, 2 * d],
+            [-a, 0, 0, a, 0, 0],
+            [0, -h, -b, 0, h, -b],
+            [0, b, 2 * d, 0, -b, 4 * d],
+          ];
+          const f = [
+            0,
+            (-L * (7 * q0 + 3 * q1)) / 20,
+            (-L * L * (3 * q0 + 2 * q1)) / 60,
+            0,
+            (-L * (3 * q0 + 7 * q1)) / 20,
+            (L * L * (2 * q0 + 3 * q1)) / 60,
+          ];
+          for (let r = 0; r < 6; r++)
+            for (let t = 0; t < 6; t++) {
+              if (!T[r][t]) continue;
+              F[ids[t]] += T[r][t] * f[r];
+              for (let v = 0; v < 6; v++)
+                for (let w = 0; w < 6; w++) K[ids[t]][ids[w]] += T[r][t] * k[r][v] * T[v][w];
+            }
+          return { i, j, L, c, s, T, ids, k, f, q0, q1 };
+        });
+        const dot = (row, u) => row.reduce((sum, x, i) => sum + x * u[i], 0);
+        const u = positiveSolve(K, F, free),
+          R = K.map((row, i) => dot(row, u) - F[i]);
+        const balance = (values) =>
+          nodes.reduce(
+            ([a, b, t], [x, y], i) => {
+              const [fx, fy, mz] = values.slice(3 * i, 3 * i + 3);
+              return [a + fx, b + fy, t + mz + x * fy - y * fx];
+            },
+            [0, 0, 0],
+          );
+        const applied = balance(F),
+          support = balance(R);
+        if (
+          ![...u, ...R, ...support].every(Number.isFinite) ||
+          support.some((x, i) => Math.abs(x + applied[i]) > 1e-5 * (1 + Math.abs(applied[i])))
+        )
+          throw Error("تعادل عددی برقرار نیست. ابعاد و قیود را بررسی کنید.");
+        const members = parts.map(({ i, j, L, c, s, T, ids, k, f, q0, q1 }) => {
+          const local = T.map((row) =>
+            dot(
+              row,
+              ids.map((id) => u[id]),
+            ),
+          );
+          const p = k.map((row, r) => dot(row, local) - f[r]);
+          const N = -p[0],
+            slope = (q1 - q0) / L;
+          function at(x) {
+            const V = p[1] - q0 * x - (slope * x * x) / 2;
+            const M = -p[2] + p[1] * x - (q0 * x * x) / 2 - (slope * x ** 3) / 6;
+            const ax = local[0] + (N * x) / EA;
+            const v = truss
+              ? local[1] + ((local[4] - local[1]) * x) / L
+              : local[1] +
+                local[2] * x +
+                ((-p[2] * x * x) / 2 +
+                  (p[1] * x ** 3) / 6 -
+                  (q0 * x ** 4) / 24 -
+                  (slope * x ** 5) / 120) /
+                  EI;
+            const ux = c * ax - s * v,
+              uy = s * ax + c * v;
+            return {
+              x,
+              N,
+              V,
+              M,
+              ux,
+              uy,
+              D: 1000 * Math.hypot(ux, uy),
+              stress: (Math.abs(N) * 10) / area + (Math.abs(M) * 100 * outer) / inertia,
+            };
+          }
+          const xs = Array.from({ length: 81 }, (_, r) => (r * L) / 80);
+          // Add interior shear zeros (bending extrema) and load zeros.
+          if (slope) {
+            const disc = q0 * q0 + 2 * slope * p[1];
+            if (disc >= 0) xs.push((-q0 + Math.sqrt(disc)) / slope, (-q0 - Math.sqrt(disc)) / slope);
+            xs.push(-q0 / slope);
+          } else if (q0) xs.push(p[1] / q0);
+          const samples = xs
+            .filter((x) => x >= 0 && x <= L)
+            .sort((a, b) => a - b)
+            .map(at);
+          return { i, j, L, c, s, samples, at, N };
+        });
+        const all = members.flatMap((t) => t.samples);
+        const peaks = Object.fromEntries(
+          ["N", "V", "M", "D", "stress"].map((key) => [
+            key,
+            all.reduce((v, x) => Math.max(v, Math.abs(x[key])), 0),
+          ]),
+        );
+        return { R, u, members, applied, support, peaks };
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const svg = $("board"),
+        fmt = (x) => (Math.abs(x) < 1e-8 ? "0" : Number(x.toPrecision(5)).toString());
+      const kinds = { beam: "تیر", truss: "خرپا", frame: "قاب" };
+      const nameOf = (i) => String.fromCharCode(65 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : "");
+      const memberName = ([i, j]) => nameOf(i) + " → " + nameOf(j);
+      const node = (x, y = 0, lock = 0, fx = 0, fy = 0, m = 0) => [x, y, lock, fx, fy, m];
+      const bar = (i, j, a = 0, b = a) => [i, j, a, b];
+      const model = (kind, nodes = [], edges = []) => ({
+        kind,
+        nodes,
+        edges,
+        section: [200, 50, 8000, 100],
+      });
+      const examples = [
+        [
+          "تیر ساده با بار وسط",
+          model("beam", [node(0, 0, 1), node(3, 0, 0, 0, -10), node(6, 0, 2)], [bar(0, 1), bar(1, 2)]),
+        ],
+        ["تیر یک‌سرگیردار", model("beam", [node(0, 0, 3), node(4, 0, 0, 0, -5)], [bar(0, 1)])],
+        ["تیر با بار یکنواخت", model("beam", [node(0, 0, 1), node(6, 0, 2)], [bar(0, 1, 4)])],
+        ["تیر با بار مثلثی", model("beam", [node(0, 0, 1), node(6, 0, 2)], [bar(0, 1, 0, 6)])],
+        [
+          "تیر دو دهانه",
+          model("beam", [node(0, 0, 1), node(4, 0, 2), node(8, 0, 2)], [bar(0, 1, 5), bar(1, 2, 5)]),
+        ],
+        [
+          "تیر طره‌دار با گشتاور",
+          model("beam", [node(0, 0, 1), node(4, 0, 2), node(6, 0, 0, 0, -8, 3)], [bar(0, 1), bar(1, 2)]),
+        ],
+        [
+          "خرپای مثلثی",
+          model(
+            "truss",
+            [node(0, 0, 1), node(6, 0, 2), node(3, 4, 0, 0, -12)],
+            [bar(0, 1), bar(0, 2), bar(2, 1)],
+          ),
+        ],
+        [
+          "خرپای پل",
+          model(
+            "truss",
+            [node(0, 0, 1), node(3, 0, 0, 0, -15), node(6, 0, 2), node(1.5, 2), node(4.5, 2)],
+            [bar(0, 1), bar(1, 2), bar(0, 3), bar(3, 1), bar(1, 4), bar(4, 2), bar(3, 4)],
+          ),
+        ],
+        [
+          "قاب با بار جانبی",
+          model(
+            "frame",
+            [node(0, 0, 3), node(0, 3, 0, 8), node(5, 3), node(5, 0, 3)],
+            [bar(0, 1), bar(1, 2, 3), bar(2, 3)],
+          ),
+        ],
+      ];
+      let m,
+        ans,
+        sel,
+        tool = "select",
+        start = null,
+        view = "R",
+        historyStack = [],
+        saved,
+        drag = null;
+      let W, H, z, ox, oy;
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const snap = (v) => +(Math.round(v / +$("grid").value) * +$("grid").value).toFixed(6);
+      const point = ([x, y]) => [ox + x * z, oy - y * z];
+      const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const world = ([x, y]) => [snap((x - ox) / z), m.kind === "beam" ? 0 : snap((oy - y) / z)];
+      const eventPos = (e) => {
+        const r = svg.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      };
+      const fail = (msg) => {
+        $("notice").hidden = !msg;
+        $("notice").textContent = msg || "";
+      };
+      function dirty() {
+        return JSON.stringify(m) !== saved;
+      }
+      function replace(data, blank = false) {
+        validate(data);
+        if (m && dirty() && !confirm("تغییرات ذخیره‌نشده کنار گذاشته شوند؟")) return;
+        $("preset").value = examples.some((e) => e[1] === data)
+          ? String(examples.findIndex((e) => e[1] === data))
+          : "";
+        m = clone(data);
+        saved = JSON.stringify(m);
+        historyStack = [];
+        view = "R";
+        start = null;
+        $("type").value = m.kind;
+        sel = m.nodes.length
+          ? [
+              "n",
+              Math.max(
+                0,
+                m.nodes.findIndex((r) => r[3] || r[4] || r[5]),
+              ),
+            ]
+          : null;
+        setTool(blank ? "line" : "select");
+        fit();
+        refresh();
+      }
+      function update(fn, refit = false) {
+        const old = clone(m),
+          oldSel = sel;
+        try {
+          fn();
+          if (m.kind === "beam")
+            for (const e of m.edges)
+              if (m.nodes[e[0]][0] > m.nodes[e[1]][0]) {
+                [e[0], e[1], e[2], e[3]] = [e[1], e[0], e[3], e[2]];
+              }
+          validate(m);
+          if (JSON.stringify(old) !== JSON.stringify(m)) {
+            $("preset").value = "";
+            historyStack.push(old);
+            if (historyStack.length > 80) historyStack.shift();
+          }
+          if (refit) fit();
+          refresh();
+        } catch (err) {
+          m = old;
+          sel = oldSel;
+          start = null;
+          refresh();
+          fail(err.message);
+        }
+      }
+      function setTool(t) {
+        tool = t;
+        start = null;
+        drag = null;
+        document
+          .querySelectorAll("[data-tool]")
+          .forEach((b) => b.classList.toggle("active", b.dataset.tool === t));
+        svg.style.cursor = t === "select" ? "default" : "crosshair";
+        $("hint").textContent = {
+          line: "روی ابتدا و انتهای عضو کلیک کنید. راست‌کلیک برای پایان مسیر • برای اتصال روی گره موجود کلیک کنید.",
+          select:
+            "روی گره برای بار و تکیه‌گاه، یا روی عضو برای مشخصات آن کلیک کنید. گره‌ها قابل جابه‌جایی‌اند.",
+          split: "روی یک عضو کلیک کنید تا یک گره برای بار نقطه‌ای یا اتصال جدید ایجاد شود.",
+        }[t];
+        if (z) draw();
+      }
+      function fit() {
+        W = svg.clientWidth;
+        H = svg.clientHeight;
+        const xs = m.nodes.map((r) => r[0]),
+          ys = m.nodes.map((r) => r[1]);
+        if (xs.length < 2) {
+          xs.push(0, 6);
+          ys.push(0, m.kind === "beam" ? 0 : 5);
+        }
+        const x = Math.min(...xs),
+          y = Math.min(...ys),
+          dx = Math.max(...xs) - x,
+          dy = Math.max(...ys) - y;
+        z = Math.min((W - 135) / (dx || 3), (H - 155) / (dy || 1));
+        ox = W / 2 - (x + dx / 2) * z;
+        oy = H / 2 + (y + dy / 2) * z;
+      }
+      function zoom(f, x = W / 2, y = H / 2) {
+        if (z * f > 1e5 || z * f < 0.00001) return;
+        ox = x + (ox - x) * f;
+        oy = y + (oy - y) * f;
+        z *= f;
+        draw();
+      }
+      function nearest(p) {
+        let best = 13,
+          id = -1;
+        m.nodes.forEach((r, i) => {
+          const d = dist(point(r), p);
+          if (d < best) {
+            best = d;
+            id = i;
+          }
+        });
+        return id;
+      }
+      function hit(p) {
+        let best = 14,
+          pair = null;
+        m.edges.forEach(([i, j], k) => {
+          const [x, y] = point(m.nodes[i]),
+            [a, b] = point(m.nodes[j]),
+            dx = a - x,
+            dy = b - y;
+          const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy);
+          const d = dist(p, [x + t * dx, y + t * dy]);
+          if (t > 0 && t < 1 && d < best) {
+            best = d;
+            pair = [k, t];
+          }
+        });
+        return pair;
+      }
+      function split(k, t) {
+        if (!(t > 0 && t < 1)) return fail("فاصله باید داخل طول عضو باشد.");
+        update(() => {
+          const [i, j, a, b] = m.edges[k],
+            u = m.nodes[i],
+            v = m.nodes[j],
+            q = a + t * (b - a);
+          const pos = [0, 1].map((d) => +(u[d] + t * (v[d] - u[d])).toFixed(9));
+          let n = m.nodes.findIndex((r) => dist(pos, r) < 1e-7);
+          if (n < 0) n = m.nodes.push(node(...pos)) - 1;
+          m.edges.splice(k, 1, bar(i, n, a, q), bar(n, j, q, b));
+          sel = ["n", n];
+        });
+        setTool("select");
+      }
+      svg.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        const p = eventPos(e),
+          i = nearest(p),
+          edge = hit(p);
+        if (tool === "line") {
+          update(() => {
+            let j = i;
+            if (j < 0) {
+              const pos = world(p);
+              j = m.nodes.findIndex((r) => dist(r, pos) < 1e-8);
+              if (j < 0) j = m.nodes.push(node(...pos)) - 1;
+            }
+            if (start !== null && j !== start) m.edges.push(bar(start, j));
+            sel = ["n", j];
+            start = j;
+          });
+          return;
+        }
+        if (tool === "split") {
+          if (edge) split(...edge);
+          return;
+        }
+        if (i >= 0) {
+          sel = ["n", i];
+          drag = [i, p];
+          svg.setPointerCapture(e.pointerId);
+        } else if (edge) sel = ["e", edge[0]];
+        inspector();
+        draw();
+        results();
+      };
+      svg.onpointermove = (e) => {
+        const p = eventPos(e),
+          pos = world(p),
+          preview = $("preview");
+        if (!preview) return;
+        if (tool === "line" || drag) {
+          const [x, y] = point(pos);
+          const a = start !== null ? point(m.nodes[start]) : null;
+          preview.innerHTML =
+            (a ? line(...a, x, y, "#08988b", 2, 'stroke-dasharray="5 4"') : "") +
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="7" fill="none" stroke="#e37429"/>' +
+            txt(x + 10, y - 14, pos.join(", "), "start");
+        }
+      };
+      svg.onpointerup = (e) => {
+        if (!drag) return;
+        const [i, p] = drag;
+        drag = null;
+        if (dist(p, eventPos(e)) > 5) update(() => m.nodes[i].splice(0, 2, ...world(eventPos(e))));
+        else draw();
+      };
+      svg.onpointercancel = () => {
+        drag = null;
+        draw();
+      };
+      svg.oncontextmenu = (e) => {
+        e.preventDefault();
+        setTool("select");
+      };
+      svg.onwheel = (e) => {
+        e.preventDefault();
+        zoom(e.deltaY > 0 ? 0.85 : 1 / 0.85, ...eventPos(e));
+      };
+      function field(label, id, value) {
+        return (
+          "<label>" +
+          label +
+          '<input type="number" step="any" id="' +
+          id +
+          '" value="' +
+          value +
+          '"></label>'
+        );
+      }
+      function bind(id, fn) {
+        $(id).onchange = () => {
+          if ($(id).value === "") {
+            inspector();
+            return fail("یک عدد معتبر وارد کنید.");
+          }
+          const value = Number($(id).value);
+          update(() => fn(value), id === "v0" || id === "v1");
+        };
+      }
+      function inspector() {
+        $("kind").textContent =
+          kinds[m.kind] + " دو‌بعدی • " + m.nodes.length + " گره • " + m.edges.length + " عضو";
+        $("undo").disabled = !historyStack.length;
+        $("lesson").textContent = {
+          beam: "برای تیر ساده، یک سر مفصلی و سر دیگر غلتکی بگذارید. روی عضو بزنید تا بار گسترده بدهید. برای بار متمرکز، عضو را تقسیم کنید.",
+          truss:
+            "بار را فقط به گره‌ها بدهید. برای پایداری از مثلث استفاده کنید. رنگ آبی نشان‌دهندهٔ کشش و نارنجی نشان‌دهندهٔ فشار در نمای محوری است.",
+          frame:
+            "اتصال تیر و ستون صلب است. بار گسترده عمود بر عضو وارد می‌شود. برای بار افقی روی گره، نیروی افقی وارد کنید.",
+        }[m.kind];
+        const tr = m.kind === "truss";
+        $("section").innerHTML =
+          '<div class="fields">' +
+          ["مدول E (GPa)", "مساحت (cm²)", "ممان سطح (cm⁴)", "تار بیرونی (mm)"]
+            .slice(0, tr ? 2 : 4)
+            .map((l, i) => field(l, "s" + i, m.section[i]))
+            .join("") +
+          "</div>";
+        $("mat").value = [200, 70, 25].includes(m.section[0]) ? m.section[0] : "";
+        for (let i = 0; i < (tr ? 2 : 4); i++) bind("s" + i, (v) => (m.section[i] = v));
+        $("delete").hidden = !sel;
+        const box = $("props");
+        if (!sel && m.nodes.length && tool === "select") sel = ["n", 0];
+        $("delete").hidden = !sel;
+        if (!sel) {
+          $("selected").textContent = "رسم سازه";
+          box.innerHTML =
+            "<p>برای شروع روی شبکه کلیک کنید. پس از رسم، حالت انتخاب را بزنید تا تکیه‌گاه و نیرو تعیین کنید.</p>";
+          return;
+        }
+        const [type, k] = sel;
+        if (type === "n") {
+          const r = m.nodes[k];
+          $("selected").textContent = "گره " + nameOf(k);
+          const labels = [
+            "افقی X (m)",
+            "قائم Y (m)",
+            "",
+            "افقی Fx (kN)",
+            "قائم Fy (kN)",
+            "گشتاور (kN·m)",
+          ];
+          const input = (i) => field(labels[i], "v" + i, r[i]);
+          box.innerHTML =
+            '<div class="fields">' +
+            input(0) +
+            (m.kind === "beam" ? "" : input(1)) +
+            '</div><label>تکیه‌گاه<select id="v2">' +
+            ["آزاد", "مفصلی", "غلتک روی زمین", "گیردار", "غلتک روی دیوار"]
+              .map((l, i) => (tr && i === 3 ? "" : '<option value="' + i + '">' + l + "</option>"))
+              .join("") +
+            '</select></label><p class="sub">' +
+            [
+              "بدون قید",
+              "حرکت افقی و قائم بسته است.",
+              "حرکت قائم بسته است.",
+              "حرکت و دوران بسته است.",
+              "حرکت افقی بسته است.",
+            ][r[2]] +
+            '</p><h3>بارهای گره</h3><div class="fields">' +
+            input(3) +
+            input(4) +
+            (tr ? "" : input(5)) +
+            "</div><small>راست و بالا مثبت • برای نیروی رو به پایین عدد منفی بدهید.</small>" +
+            '<details><summary>نیرو با زاویه</summary><div class="fields">' +
+            field("اندازه (kN)", "force", 10) +
+            field("زاویه (درجه)", "angle", -90) +
+            '</div><small>نسبت به راست، پادساعت‌گرد مثبت</small><br><button id="resolve">جایگزینی مؤلفه‌ها</button></details>';
+          $("v2").value = r[2];
+          for (let i = 0; i < 6; i++) if ($("v" + i)) bind("v" + i, (v) => (r[i] = v));
+          $("resolve").onclick = () =>
+            update(() => {
+              const a = (+$("angle").value * Math.PI) / 180,
+                f = +$("force").value;
+              r[3] = +(f * Math.cos(a)).toFixed(10);
+              r[4] = +(f * Math.sin(a)).toFixed(10);
+            });
+        } else {
+          const e = m.edges[k],
+            L = dist(m.nodes[e[0]], m.nodes[e[1]]);
+          $("selected").textContent = "عضو " + (k + 1);
+          box.innerHTML =
+            '<p dir="ltr">' +
+            memberName(e) +
+            "　 ·　 " +
+            fmt(L) +
+            " m</p>" +
+            (tr
+              ? "<p>عضو خرپا فقط نیروی محوری می‌گیرد.</p>"
+              : '<h3>بار گسترده (kN/m)</h3><div class="fields">' +
+                field("ابتدای عضو", "q0", e[2]) +
+                field("انتهای عضو", "q1", e[3]) +
+                "</div><small>دو عدد یکسان برای بار یکنواخت، یکی صفر برای مثلثی. مثبت به سمت پایین در تیر افقی.</small>") +
+            '<hr style="border:1px solid #edf2f6">' +
+            field("فاصله از ابتدا (m)", "cut", L / 2) +
+            ' <button id="cutBtn">افزودن گره در این فاصله</button>';
+          if (!tr) for (let i = 0; i < 2; i++) bind("q" + i, (v) => (e[i + 2] = v));
+          $("cutBtn").onclick = () => split(k, +$("cut").value / L);
+        }
+      }
+
+      function line(x, y, a, b, color = "#23405b", width = 2, attr = "") {
+        return (
+          '<line x1="' +
+          x +
+          '" y1="' +
+          y +
+          '" x2="' +
+          a +
+          '" y2="' +
+          b +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          width +
+          '" ' +
+          attr +
+          "/>"
+        );
+      }
+      function txt(x, y, t, anchor = "middle", css = "") {
+        return (
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" class="' +
+          css +
+          '" text-anchor="' +
+          anchor +
+          '">' +
+          t +
+          "</text>"
+        );
+      }
+      function poly(points, color, fill = "none", width = 2) {
+        return (
+          '<polyline points="' +
+          points.map((p) => p.join(",")).join(" ") +
+          '" fill="' +
+          fill +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          width +
+          '"/>'
+        );
+      }
+      function arrow(x, y, a, b, color) {
+        const t = Math.atan2(b - y, a - x);
+        return (
+          line(x, y, a, b, color, 2) +
+          poly(
+            [-0.5, 0, 0.5].map((d) => (d ? [a - 8 * Math.cos(t + d), b - 8 * Math.sin(t + d)] : [a, b])),
+            color,
+          )
+        );
+      }
+      function draw() {
+        const teal = "#008578",
+          orange = "#cf5a24",
+          muted = "#93a7bc";
+        let gap = z * +$("grid").value;
+        while (gap < 14) gap *= 2;
+        let html =
+          '<defs><pattern id="dots" width="' +
+          gap +
+          '" height="' +
+          gap +
+          '" x="' +
+          ox +
+          '" y="' +
+          oy +
+          '" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c8d6e1"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
+        html += line(ox, 0, ox, H, "#e3edf4", 1) + line(0, oy, W, oy, "#e3edf4", 1);
+        const diagram = ans && ["V", "M", "D", "N", "stress"].includes(view);
+        m.edges.forEach((edge, k) => {
+          const [i, j, a, b] = edge,
+            [x, y] = point(m.nodes[i]),
+            [X, Y] = point(m.nodes[j]);
+          const l = Math.hypot(X - x, Y - y),
+            c = (X - x) / l,
+            s = (y - Y) / l;
+          const selected = sel && sel[0] === "e" && sel[1] === k;
+          if (selected) html += line(x, y, X, Y, "#b9e9e2", 13);
+          html += line(x, y, X, Y, diagram ? muted : "#244460", diagram ? 2 : 5);
+          if (diagram) {
+            const r = ans.members[k],
+              scale = (view === "D" ? 46 : 55) / (ans.peaks[view] || 1);
+            const pts = r.samples.map((p) => {
+              const px = x + c * z * p.x,
+                py = y - s * z * p.x;
+              if (view === "D") return [px + p.ux * scale * 1000, py - p.uy * scale * 1000];
+              return [px - s * p[view] * scale, py - c * p[view] * scale];
+            });
+            if (view === "N" || view === "stress") {
+              const value = view === "N" ? r.N : Math.max(...r.samples.map((p) => p.stress));
+              const color =
+                view === "N"
+                  ? value < 0
+                    ? orange
+                    : "#216bc4"
+                  : "hsl(" + (160 - (150 * value) / (ans.peaks.stress || 1)) + ",75%,40%)";
+              html +=
+                line(x, y, X, Y, color, 6) + txt((x + X) / 2 + 10 * s, (y + Y) / 2 - 12 * c, fmt(value));
+            } else {
+              html +=
+                view === "D"
+                  ? poly(pts, teal, "none", 3)
+                  : poly([[x, y], ...pts, [X, Y]], teal, "#12a58b22");
+              const max = r.samples.reduce((a, p) => (Math.abs(p[view]) > Math.abs(a[view]) ? p : a));
+              const [px, py] = pts[r.samples.indexOf(max)];
+              if (Math.abs(max[view]) > 1e-7) html += txt(px + 8, py - 10, fmt(max[view]));
+            }
+          } else {
+            html += txt((x + X) / 2 + 16 * s, (y + Y) / 2 + 22 * c, fmt(l / z) + " m");
+            if (a || b) {
+              const count = Math.max(2, Math.min(18, Math.round(l / 32))),
+                peak = Math.max(Math.abs(a), Math.abs(b));
+              let pts = [];
+              for (let n = 0; n <= count; n++) {
+                const f = n / count,
+                  px = x + f * (X - x),
+                  py = y + f * (Y - y),
+                  h = ((a + (b - a) * f) / peak) * 51;
+                pts.push([px - s * h, py - c * h]);
+                if (Math.abs(h) > 5)
+                  html += arrow(
+                    px - s * h,
+                    py - c * h,
+                    px - s * Math.sign(h) * 4,
+                    py - c * Math.sign(h) * 4,
+                    orange,
+                  );
+              }
+              html +=
+                poly(pts, orange) +
+                txt(
+                  (x + X) / 2 - s * 66 * Math.sign(a + b),
+                  (y + Y) / 2 - c * 66 * Math.sign(a + b),
+                  (a === b ? fmt(a) : fmt(a) + " → " + fmt(b)) + " kN/m",
+                  "middle",
+                  "load",
+                );
+            }
+          }
+        });
+        m.nodes.forEach((row, i) => {
+          const [x, y] = point(row),
+            [, , lock, fx, fy, mz] = row;
+          if (lock) {
+            let g =
+              lock === 3
+                ? line(-6, -18, -6, 18, teal, 5)
+                : poly(
+                    [
+                      [0, 3],
+                      [-12, 20],
+                      [12, 20],
+                      [0, 3],
+                    ],
+                    teal,
+                    "#c5eee7",
+                  );
+            if (lock === 2 || lock === 4) g += line(-13, 25, 13, 25, teal, 3);
+            if (lock === 3) for (let j = -15; j <= 15; j += 7) g += line(-6, j, -14, j + 6, teal);
+            html +=
+              '<g transform="translate(' +
+              x +
+              " " +
+              y +
+              ") rotate(" +
+              (lock === 4 ? 90 : 0) +
+              ')">' +
+              g +
+              "</g>";
+          }
+          if (!diagram) {
+            if (fx || fy) {
+              const f = Math.hypot(fx, fy),
+                a = x - (fx / f) * 59,
+                b = y + (fy / f) * 59;
+              html +=
+                arrow(a, b, x - (fx / f) * 10, y + (fy / f) * 10, orange) +
+                txt(a, b + (fy > 0 ? 19 : -10), fmt(f) + " kN", "middle", "load");
+            }
+            if (mz)
+              html += txt(
+                x + 18,
+                y - 35,
+                (mz > 0 ? "↺ " : "↻ ") + fmt(Math.abs(mz)) + " kN·m",
+                "start",
+                "load",
+              );
+            if (ans && lock) {
+              const [rx, ry, rm] = ans.R.slice(3 * i, 3 * i + 3);
+              if (Math.abs(ry) > 1e-7)
+                html +=
+                  (ry > 0 ? arrow(x, y + 63, x, y + 29, teal) : arrow(x, y + 29, x, y + 63, teal)) +
+                  txt(
+                    x + (x > W - 92 ? -9 : 9),
+                    y + 60,
+                    fmt(ry) + " kN",
+                    x > W - 92 ? "end" : "start",
+                    "reaction",
+                  );
+              if (Math.abs(rx) > 1e-7)
+                html +=
+                  arrow(x - Math.sign(rx) * 55, y, x - Math.sign(rx) * 9, y, teal) +
+                  txt(x, y + 39, "Rx " + fmt(rx), "middle", "reaction");
+              if (Math.abs(rm) > 1e-7) html += txt(x, y - 48, "M " + fmt(rm), "middle", "reaction");
+            }
+          }
+          const active = start === i || (sel && sel[0] === "n" && sel[1] === i);
+          if (active) html += '<circle cx="' + x + '" cy="' + y + '" r="13" fill="#ffba554d"/>';
+          html +=
+            '<circle class="node" r="6" cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" fill="white" stroke="' +
+            (active ? "#e28223" : "#1c415d") +
+            '" stroke-width="3"/>';
+          html += txt(x + 13, y - 12, nameOf(i), "start");
+        });
+        html +=
+          arrow(25, H - 25, 60, H - 25, muted) +
+          arrow(25, H - 25, 25, H - 60, muted) +
+          txt(70, H - 21, "X") +
+          txt(25, H - 67, "Y");
+        html += txt(
+          15,
+          21,
+          diagram
+            ? view +
+                "  /  " +
+                units[view] +
+                (view === "D" ? "   ×" + fmt(46000 / (ans.peaks.D || 1)) : "")
+            : "m   ·   kN   ·   kN·m",
+          "start",
+        );
+        svg.innerHTML = html + '<g id="preview"></g>';
+      }
+
+      const units = { N: "kN", V: "kN", M: "kN·m", D: "mm", stress: "MPa" };
+      const labels = {
+        R: "واکنش‌ها",
+        N: "محوری",
+        V: "برش",
+        M: "لنگر",
+        D: "تغییر شکل",
+        stress: "تنش",
+        eq: "بررسی تعادل",
+      };
+      function table(head, rows) {
+        return (
+          "<table><thead><tr>" +
+          head.map((s) => "<th>" + s + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                "<tr>" +
+                r.map((x) => "<td>" + (typeof x === "number" ? fmt(x) : x) + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table>"
+        );
+      }
+      function results() {
+        const tr = m.kind === "truss";
+        const keys = Object.keys(labels).filter((key) => !tr || !["V", "M"].includes(key));
+        $("views").innerHTML = keys
+          .map(
+            (k) =>
+              '<button data-view="' +
+              k +
+              '" class="' +
+              (k === view ? "active" : "") +
+              '">' +
+              labels[k] +
+              "</button>",
+          )
+          .join("");
+        const out = $("output");
+        if (!ans) {
+          $("metrics").innerHTML = "";
+          out.innerHTML = "پس از تکمیل مدل و تکیه‌گاه‌ها نتیجه اینجا نمایش داده می‌شود.";
+          return;
+        }
+        const { R, u, peaks, members, applied, support } = ans;
+        $("metrics").innerHTML = (tr ? ["N", "stress", "D"] : ["V", "M", "D", "stress"])
+          .map(
+            (k) =>
+              "<div><small>" +
+              {
+                D: "بیشترین جابه‌جایی ≈",
+                V: "بیشینه قدرمطلق برش",
+                M: "بیشینه قدرمطلق لنگر",
+                N: "بیشینه نیروی محوری",
+                stress: "بیشینه تنش نرمال",
+              }[k] +
+              "</small><b>" +
+              fmt(peaks[k]) +
+              " <i>" +
+              units[k] +
+              "</i></b></div>",
+          )
+          .join("");
+        if (view === "R") {
+          out.innerHTML =
+            '<p class="sub">سبز = واکنش تکیه‌گاه • نارنجی = بار واردشده • علامت منفی یعنی چپ، پایین یا ساعت‌گرد</p>' +
+            table(
+              ["گره", "افقی (kN)", "قائم (kN)", "گشتاور (kN·m)"],
+              m.nodes.flatMap((r, i) => (r[2] ? [[nameOf(i), ...R.slice(i * 3, i * 3 + 3)]] : [])),
+            );
+        } else if (view === "eq") {
+          out.innerHTML =
+            "<h3>آیا سازه در تعادل است؟</h3><p>برآیند بارهای معلوم و واکنش‌ها باید در هر سه رابطه صفر شود. گشتاور حول مبدأ با رابطهٔ زیر محاسبه شده است.</p>" +
+            '<div class="eq">M₀ = Σ (x · Fy − y · Fx + M)</div>' +
+            table(
+              ["رابطه", "بارها", "واکنش‌ها", "جمع"],
+              ["Σ Fx (kN)", "Σ Fy (kN)", "Σ M₀ (kN·m)"].map((n, i) => [
+                n,
+                applied[i],
+                support[i],
+                applied[i] + support[i],
+              ]),
+            );
+          const pins = m.nodes.map((r, i) => (r[2] === 1 ? i : -1)).filter((i) => i >= 0);
+          const rollers = m.nodes.map((r, i) => (r[2] === 2 ? i : -1)).filter((i) => i >= 0);
+          if (pins.length === 1 && rollers.length === 1 && m.nodes.filter((r) => r[2]).length === 2) {
+            const a = pins[0],
+              b = rollers[0],
+              [x, y] = m.nodes[a],
+              arm = m.nodes[b][0] - x;
+            const moment = applied[2] - x * applied[1] + y * applied[0];
+            if (arm)
+              out.innerHTML +=
+                "<h3>حل از روی شکل</h3><p>حول مفصل " +
+                nameOf(a) +
+                " گشتاور بگیرید تا واکنش‌های آن حذف شوند. سپس دو معادلهٔ نیرو را بنویسید.</p>" +
+                '<div class="eq">R' +
+                nameOf(b) +
+                "y = −(" +
+                fmt(moment) +
+                ") / (" +
+                fmt(arm) +
+                ") = " +
+                fmt(-moment / arm) +
+                " kN<br>R" +
+                nameOf(a) +
+                "y = −(" +
+                fmt(applied[1]) +
+                ") − (" +
+                fmt(R[3 * b + 1]) +
+                ") = " +
+                fmt(R[3 * a + 1]) +
+                " kN<br>R" +
+                nameOf(a) +
+                "x = −(" +
+                fmt(applied[0]) +
+                ") = " +
+                fmt(R[3 * a]) +
+                " kN</div>";
+          }
+        } else if (view === "N" || view === "stress") {
+          out.innerHTML =
+            '<p class="sub">' +
+            (view === "N"
+              ? "مثبت = کشش • منفی = فشار"
+              : "بیشینهٔ قدرمطلق تنش نرمال در تار بیرونی از ترکیب نیروی محوری و خمش محاسبه شده است.") +
+            "</p>" +
+            table(
+              ["عضو", "طول (m)", "نیروی محوری (kN)", "وضعیت", "تنش (MPa)"],
+              members.map((r, i) => [
+                memberName(m.edges[i]),
+                r.L,
+                r.N,
+                Math.abs(r.N) < 1e-8 ? "صفر" : r.N > 0 ? "کشش" : "فشار",
+                Math.max(...r.samples.map((p) => p.stress)),
+              ]),
+            );
+        } else {
+          const k = sel && sel[0] === "e" ? sel[1] : 0,
+            r = members[k],
+            max = peaks[view] || 1;
+          const pts = r.samples.map((p) => [45 + (610 * p.x) / r.L, 90 - (65 * p[view]) / max]);
+          out.innerHTML =
+            '<div class="row"><select id="member" dir="ltr">' +
+            members
+              .map(
+                (r, i) =>
+                  '<option value="' +
+                  i +
+                  '" ' +
+                  (i === k ? "selected" : "") +
+                  ">" +
+                  memberName(m.edges[i]) +
+                  "</option>",
+              )
+              .join("") +
+            '</select><span id="reading" dir="ltr"></span></div><svg id="plot" viewBox="0 0 700 180">' +
+            line(45, 90, 655, 90, "#859bab", 1) +
+            poly([[45, 90], ...pts, [655, 90]], "#00766e", "#e0f5ef") +
+            txt(20, 95, nameOf(r.i)) +
+            txt(677, 95, nameOf(r.j)) +
+            '<g id="cursor"></g></svg><input type="range" id="position" min="0" max="1000" value="500"><p class="sub">نوار را حرکت دهید تا مقدار را از ابتدای عضو بخوانید. نمودار جابه‌جایی اندازهٔ برآیند دو مؤلفه است.</p>';
+          $("member").onchange = () => {
+            sel = ["e", +$("member").value];
+            inspector();
+            draw();
+            results();
+          };
+          $("position").oninput = () => {
+            const t = +$("position").value / 1000,
+              p = r.at(t * r.L),
+              x = 45 + 610 * t;
+            $("reading").textContent =
+              "x = " + fmt(p.x) + " m   ·   " + view + " = " + fmt(p[view]) + " " + units[view];
+            $("cursor").innerHTML =
+              line(x, 10, x, 170, "#ed8633", 1.5) +
+              '<circle cx="' +
+              x +
+              '" cy="' +
+              (90 - (65 * p[view]) / max) +
+              '" r="5" fill="#ed8633"/>';
+          };
+          $("position").oninput();
+          if (view === "M" || view === "V") {
+            const q = m.edges[k][2],
+              b = (m.edges[k][3] - q) / r.L,
+              base = r.at(0);
+            out.insertAdjacentHTML(
+              "beforeend",
+              "<details><summary>معادله‌های این عضو از سمت " +
+                nameOf(r.i) +
+                '</summary><div class="eq">0 ≤ x ≤ ' +
+                fmt(r.L) +
+                " m<br>q(x) = " +
+                fmt(q) +
+                " + (" +
+                fmt(b) +
+                ") x<br>V(x) = " +
+                fmt(base.V) +
+                " − (" +
+                fmt(q) +
+                ") x − (" +
+                fmt(b) +
+                ") x² / 2<br>M(x) = " +
+                fmt(base.M) +
+                " + (" +
+                fmt(base.V) +
+                ") x − (" +
+                fmt(q) +
+                ") x² / 2 − (" +
+                fmt(b) +
+                ") x³ / 6</div></details>",
+            );
+          }
+          if (view === "D")
+            out.insertAdjacentHTML(
+              "beforeend",
+              table(
+                ["گره", "Ux (mm)", "Uy (mm)", "دوران (rad)"],
+                m.nodes.map((n, i) => [
+                  nameOf(i),
+                  1000 * u[3 * i],
+                  1000 * u[3 * i + 1],
+                  tr ? "—" : u[3 * i + 2],
+                ]),
+              ),
+            );
+        }
+      }
+      function refresh() {
+        $("reset").disabled = $("preset").value === "";
+        ans = null;
+        fail("");
+        try {
+          ans = solve(m);
+        } catch (err) {
+          fail(err.message);
+        }
+        inspector();
+        draw();
+        results();
+      }
+      $("preset").innerHTML += examples
+        .map(([name], i) => '<option value="' + i + '">' + name + "</option>")
+        .join("");
+      $("reset").onclick = $("preset").onchange = () => {
+        if ($("preset").value !== "") replace(examples[+$("preset").value][1]);
+      };
+      $("blank").onclick = () => replace(model($("type").value), true);
+      $("help").onclick = $("more").onclick = () => $("guide").showModal();
+      $("close").onclick = () => $("guide").close();
+      $("run").onclick = () => {
+        setTool("select");
+        view = "R";
+        fit();
+        refresh();
+        $("notice").hidden
+          ? $("metrics").scrollIntoView({ block: "nearest" })
+          : $("notice").scrollIntoView({ block: "nearest" });
+      };
+      $("tools").onclick = (e) => {
+        if (e.target.dataset.tool) setTool(e.target.dataset.tool);
+      };
+      $("views").onclick = (e) => {
+        if (e.target.dataset.view) {
+          view = e.target.dataset.view;
+          draw();
+          results();
+        }
+      };
+      $("mat").onchange = () => {
+        if ($("mat").value) update(() => (m.section[0] = +$("mat").value));
+        else $("s0").focus();
+      };
+      $("rect").onclick = () => {
+        const b = +$("width").value,
+          h = +$("height").value;
+        update(() => m.section.splice(1, 3, (b * h) / 100, (b * h ** 3) / 120000, h / 2));
+      };
+      $("fit").onclick = () => {
+        fit();
+        draw();
+      };
+      $("minus").onclick = () => zoom(0.8);
+      $("plus").onclick = () => zoom(1.25);
+      $("grid").onchange = draw;
+      $("delete").onclick = () => {
+        if (!sel) return;
+        setTool("select");
+        const [t, i] = sel;
+        update(() => {
+          if (t === "e") m.edges.splice(i, 1);
+          else {
+            m.nodes.splice(i, 1);
+            m.edges = m.edges
+              .filter(([a, b]) => a !== i && b !== i)
+              .map(([a, b, q, w]) => [a - (a > i), b - (b > i), q, w]);
+          }
+          sel = null;
+        });
+      };
+      $("undo").onclick = () => {
+        if (historyStack.length) {
+          m = historyStack.pop();
+          ans = null;
+          sel = null;
+          setTool("select");
+          refresh();
+        }
+      };
+      $("save").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }),
+        );
+        a.download = "MechFEM-" + m.kind + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        saved = JSON.stringify(m);
+      };
+      $("open").onclick = () => $("file").click();
+      $("file").onchange = async () => {
+        try {
+          const f = $("file").files[0];
+          if (!f || f.size > 500000) throw Error();
+          replace(JSON.parse(await f.text()));
+        } catch {
+          fail("فایل پروژهٔ این کارگاه معتبر نیست.");
+        }
+        $("file").value = "";
+      };
+      $("print").onclick = () => window.print();
+      window.onkeydown = (e) => {
+        if (e.key === "Escape") setTool("select");
+        if (e.ctrlKey && e.key.toLowerCase() === "z" && e.target.tagName !== "INPUT") {
+          e.preventDefault();
+          $("undo").click();
+        }
+      };
+      window.onbeforeunload = (e) => {
+        if (dirty()) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      };
+      window.onresize = () => {
+        fit();
+        draw();
+      };
+      replace(examples[0][1]);
+    </script>
+  </body>
+</html>

@@ -1,5 +1,39 @@
+# MechFEM | کارگاه استاتیک
 
-# MechFEM
+**[راهنمای فارسی](GUIDE-FA.md)** · [Offline studio](src/mechfem/studio.html) · [Verification](VALIDATION.md)
+
+برای شروع، مخزن را دانلود و از حالت فشرده خارج کنید. فایل `src/mechfem/studio.html` را در مرورگر باز کنید. در ویندوز می‌توانید روی `Start-MechFEM.cmd` هم دوبار کلیک کنید. محیط آموزشی به اینترنت، سرور یا نصب پایتون نیاز ندارد.
+
+## Start with a drawing
+
+Open the local [studio page](src/mechfem/studio.html) in a modern browser.
+The Persian interface includes nine worked models. Select a node to change
+its support, point load or applied moment. Select a member to split it or
+apply uniform, triangular or trapezoidal transverse loading.
+The studio updates reactions, axial forces, shear, bending moments, normal
+stress and displacement after each edit. Print the current view or save a
+JSON project. No model data is sent to a server.
+
+The standalone Windows build opens the same local page by default.
+Use `MechFEM.exe --advanced` for the existing desktop workbench with
+vibration modes and tabulated reports. The two interfaces have distinct
+JSON formats. The browser solver is implemented in JavaScript in the HTML
+file. Run its numerical tests with `node --test tests/studio.test.cjs`.
+Run the Python tests separately with `python -m pytest`.
+
+### Scope
+
+The studio uses direct stiffness, linear elasticity and small displacements.
+Trusses have ideal pins. Beams and frames include axial displacement and
+Euler–Bernoulli bending with rigid internal connections. One symmetric
+section is shared by all members. Normal stress excludes shear. Deflection
+peaks are sampled estimates. The studio accepts up to 100 nodes and 300
+members. Load is applied explicitly, including any desired self-weight.
+This teaching tool does not check design codes, buckling or yielding.
+
+## Python library and advanced analysis
+
+
 ![MechFEM - Finite Element Analysis in Python](mechfem-banner.png)
 **An Open-Source Python Framework for Computational Mechanics and Finite Element Analysis**
 
@@ -356,7 +390,7 @@ This project is distributed under the MIT License. See [LICENSE](LICENSE) for de
 - **Maintainer:** [revengeramh](https://github.com/revengeramh)
 ## Desktop workbench
 
-On Windows, run `Start-MechFEM.cmd` from an extracted checkout with NumPy,
+On Windows, run `python desktop.py --advanced` from an extracted checkout with NumPy,
 Matplotlib and Tk available. Alternatively, from the project root run
 
 ```sh

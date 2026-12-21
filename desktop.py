@@ -1,7 +1,26 @@
 """Windows desktop entry point."""
 import sys
 from pathlib import Path
-from mechfem.gui import main
+import os
+import webbrowser
+
+
+def studio_file():
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS) / "mechfem" / "studio.html"
+    return Path(__file__).parent / "src" / "mechfem" / "studio.html"
+
+
+def open_studio():
+    page = studio_file()
+    if getattr(sys, "frozen", False):
+        # The one-file bootloader removes its temporary directory on exit.
+        folder = Path(os.environ["LOCALAPPDATA"]) / "MechFEM"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / "studio.html"
+        target.write_bytes(page.read_bytes())
+        page = target
+    webbrowser.open(page.resolve().as_uri())
 
 
 def verify():
@@ -32,6 +51,10 @@ def verify():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
+        assert "MechFEM" in studio_file().read_text(encoding="utf-8")
         verify()
-    else:
+    elif sys.argv[1:] == ["--advanced"]:
+        from mechfem.gui import main
         main()
+    else:
+        open_studio()
