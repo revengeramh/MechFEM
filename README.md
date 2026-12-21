@@ -1,25 +1,54 @@
-# MechFEM | کارگاه استاتیک
+# MechFEM
 
-**[راهنمای فارسی](GUIDE-FA.md)** · [Offline studio](src/mechfem/studio.html) · [Verification](VALIDATION.md)
+**Software Designer & Director — AmirMasouD Hadi | امیرمسعود هادی**
 
-برای شروع، مخزن را دانلود و از حالت فشرده خارج کنید. فایل `src/mechfem/studio.html` را در مرورگر باز کنید. در ویندوز می‌توانید روی `Start-MechFEM.cmd` هم دوبار کلیک کنید. محیط آموزشی به اینترنت، سرور یا نصب پایتون نیاز ندارد.
+[راهنمای فارسی](GUIDE-FA.md) · [Numerical verification](VALIDATION.md)
 
-## Start with a drawing
+## Windows application
 
-Open the local [studio page](src/mechfem/studio.html) in a modern browser.
-The Persian interface includes nine worked models. Select a node to change
-its support, point load or applied moment. Select a member to split it or
-apply uniform, triangular or trapezoidal transverse loading.
-The studio updates reactions, axial forces, shear, bending moments, normal
-stress and displacement after each edit. Print the current view or save a
-JSON project. No model data is sent to a server.
+Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
+and creates Start menu and desktop shortcuts. The portable distribution
+works by extracting the entire folder and launching MechFEM.exe.
+The program uses WinForms with an embedded WebView2 surface. It requires
+Microsoft Edge WebView2 Runtime and .NET Framework 4.8. No Python install,
+external browser tab, network service or account is needed.
 
-The standalone Windows build opens the same local page by default.
-Use `MechFEM.exe --advanced` for the existing desktop workbench with
-vibration modes and tabulated reports. The two interfaces have distinct
-JSON formats. The browser solver is implemented in JavaScript in the HTML
-file. Run its numerical tests with `node --test tests/studio.test.cjs`.
-Run the Python tests separately with `python -m pytest`.
+Switch between English and Persian in the toolbar. Sketch a beam, truss or
+frame, select joints to set loads and restraints, and inspect diagrams.
+Word problem supports five single-load templates in either language.
+Review the parsed dimensions and assumptions before solving. To infer one
+unknown force or moment from a measured support reaction or axial force,
+choose Unknown load on sketch. The program checks the result by solving
+the updated model. It does not interpret arbitrary textbook prose or images.
+
+Vibration and dynamics uses the repository's mass and stiffness assembly,
+modal analysis, Rayleigh damping, frequency response and Newmark integration.
+Use the same sketch and specify density and a separate harmonic excitation.
+Static loads are excluded. Export traces as CSV. Shapes and playback speed
+are scaled for visibility. Refine the mesh and check time resolution before
+interpreting higher modes. The JSON file stores the static model, not a run
+history or the dynamic controls.
+
+## Build and verify
+
+Use PowerShell 7 on 64-bit Windows with .NET Framework 4.8, Python with
+NumPy and PyInstaller, the extracted Microsoft.Web.WebView2 NuGet package
+(tested with 1.0.2903.40) and NSIS 3 (tested with 3.0.4.1).
+
+```powershell
+python -m pip install -e ".[test,visualization]" pyinstaller
+./build-windows.ps1 -WebViewSDK C:\SDK\WebView2 -MakeNSIS C:\NSIS\Bin\makensis.exe
+python -m pytest
+node --test tests/studio.test.cjs
+$check = Start-Process dist/Windows/MechFEM.exe -ArgumentList '--self-test' -Wait -PassThru
+$check.ExitCode
+```
+
+The installer is dist/MechFEM-Setup.exe. The native smoke test runs the
+question templates, inverse load calculation and all three dynamics modes.
+An exit code of zero indicates success. The static interface is assembled
+from src/mechfem/studio.html and the localized resources in windows/.
+When editing Persian strings, keep windows/en.json in sync.
 
 ### Scope
 
@@ -419,9 +448,3 @@ Set Grid in meters, use the wheel to zoom and Fit to recenter. Node adds
 a joint, Move drags it, Erase deletes joints or members, Ctrl+Z undoes.
 Crossings are unconnected unless drawn as separate members sharing a node.
 Apply updates the node table. Assign supports and loads before solving.
-
-To build on Windows with a Tk-enabled Python, install the visualization
-extra and PyInstaller, then run `build-windows.cmd`. The single-file
-`dist/MechFEM.exe` includes its Python runtime. From an empty writable
-directory run the executable with `--self-test` to exercise the sketch,
-solvers and PDF export. This writes verification.pdf and verified.txt.

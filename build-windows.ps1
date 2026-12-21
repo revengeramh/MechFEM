@@ -1,0 +1,46 @@
+param(
+    [Parameter(Mandatory=$true)][string]$WebViewSDK,
+    [Parameter(Mandatory=$true)][string]$MakeNSIS,
+    [switch]$ReuseEngine
+)
+$ErrorActionPreference="Stop"
+Set-Location $PSScriptRoot
+$WebViewSDK=(Resolve-Path $WebViewSDK).Path
+$MakeNSIS=(Resolve-Path $MakeNSIS).Path
+if (!$ReuseEngine) {
+    python -m PyInstaller --noconfirm --onedir --console --name Dynamics --paths src --exclude-module matplotlib --exclude-module scipy --exclude-module pandas --exclude-module pytest --exclude-module tkinter windows/engine.py
+    if ($LASTEXITCODE) {throw "Engine build failed"}
+}
+$out=New-Item -ItemType Directory -Force dist/Windows
+if (!(Test-Path dist/Windows/Dynamics) -or !$ReuseEngine) {
+    Copy-Item dist/Dynamics $out.FullName -Recurse -Force
+}
+Copy-Item LICENSE $out.FullName
+$license=python -c "import sys,pathlib; print(pathlib.Path(sys.base_prefix)/'LICENSE.txt')"
+Copy-Item $license dist/Windows/Dynamics/Python-LICENSE.txt
+Copy-Item "$WebViewSDK/lib/net462/Microsoft.Web.WebView2.Core.dll" $out.FullName
+Copy-Item "$WebViewSDK/lib/net462/Microsoft.Web.WebView2.WinForms.dll" $out.FullName
+Copy-Item "$WebViewSDK/runtimes/win-x64/native/WebView2Loader.dll" $out.FullName
+Copy-Item "$WebViewSDK/LICENSE.txt" dist/Windows/WebView2-LICENSE.txt
+Copy-Item "$WebViewSDK/NOTICE.txt" dist/Windows/WebView2-NOTICE.txt
+Add-Type -AssemblyName System.Drawing
+$bitmap=[System.Drawing.Bitmap]::new(64,64)
+$g=[System.Drawing.Graphics]::FromImage($bitmap)
+$g.SmoothingMode="AntiAlias"
+$g.Clear([System.Drawing.Color]::FromArgb(16,34,49))
+$pen=[System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(226,191,127),4)
+$g.DrawPolygon($pen,[System.Drawing.Point[]]@([System.Drawing.Point]::new(8,49),[System.Drawing.Point]::new(32,12),[System.Drawing.Point]::new(56,49)))
+$g.DrawLine($pen,32,12,32,49)
+foreach($pt in @(@(8,49),@(32,12),@(56,49),@(32,49))){$g.FillEllipse([System.Drawing.Brushes]::White,($pt[0]-4),($pt[1]-4),8,8)}
+$icon=[System.Drawing.Icon]::FromHandle($bitmap.GetHicon())
+$file=[System.IO.File]::Create((Join-Path $PSScriptRoot "windows/mark.ico"))
+$icon.Save($file)
+$file.Close()
+$g.Dispose()
+$bitmap.Dispose()
+python windows/compose.py
+if ($LASTEXITCODE) {throw "UI build failed"}
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll windows\Host.cs
+if ($LASTEXITCODE) {throw "Windows host build failed"}
+$compiler=Start-Process -FilePath $MakeNSIS -ArgumentList '/V2','windows\Setup.nsi' -NoNewWindow -PassThru -Wait
+if ($compiler.ExitCode) {throw "Installer build failed"}
