@@ -615,10 +615,44 @@ test("Contextual Mohr circle follows live selected member and validates section 
     await page.fill("#msYield","250");assert.match(await page.locator("#msTable").textContent(),/n VM/);
     await page.fill("#msStation","101");assert.equal(await page.locator("#msReport").isDisabled(),true);
     await page.fill("#msStation","25");assert.equal(await page.locator("#msReport").isDisabled(),false);
+    await checkAnalysisReport(page,"#msReport",1,2);
     assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
     await page.evaluate(()=>{m.section[2]=5000;refresh();});
     await page.waitForFunction(()=>!document.querySelector("#msRect").checked);
     await page.check("#msRect");assert.match(await page.locator("#msError").textContent(),/inconsistent/);
     assert.equal(await page.locator("#msReport").isDisabled(),true);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
+test("Grouped sketch tools, viewport pan, grid and member shortcuts preserve engineering state",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce",viewport:{width:1280,height:900}});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    assert.equal(await page.locator("#workspaceRibbon .ribbonGroup").count(),4);
+    await page.click("#ribbonToggle");assert.equal(await page.locator("#workspaceRibbon").isVisible(),false);
+    await page.click("#ribbonToggle");assert.equal(await page.locator("#workspaceRibbon").isVisible(),true);
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    const box=await page.locator("#board").boundingBox(),origin=await page.evaluate(()=>[ox,oy,z]);
+    await page.mouse.move(box.x+90,box.y+100);await page.mouse.down({button:"middle"});
+    await page.mouse.move(box.x+140,box.y+130,{steps:5});await page.mouse.up({button:"middle"});
+    const shifted=await page.evaluate(()=>[ox,oy,z]);
+    assert.ok(Math.abs(shifted[0]-origin[0]-50)<2);assert.ok(Math.abs(shifted[1]-origin[1]-30)<2);assert.equal(shifted[2],origin[2]);
+    await page.click("#panTool");assert.equal(await page.locator("#panTool").getAttribute("aria-pressed"),"true");
+    const box2=await page.locator("#board").boundingBox();
+    await page.mouse.move(box2.x+100,box2.y+100);await page.mouse.down();await page.mouse.move(box2.x+120,box2.y+130,{steps:4});await page.mouse.up();
+    await page.keyboard.press("Escape");assert.equal(await page.locator("#panTool").getAttribute("aria-pressed"),"false");
+    await page.uncheck("#gridVisual");assert.equal(await page.locator('#board rect[fill="url(#dots)"]').evaluate(el=>getComputedStyle(el).display),"none");
+    await page.check("#gridVisual");await page.click("#fit");
+    const b=await page.locator("#board").boundingBox(),member=await page.evaluate(()=>{
+      const [i,j]=m.edges[0],x=(m.nodes[i][0]+m.nodes[j][0])/2,y=(m.nodes[i][1]+m.nodes[j][1])/2;
+      return point([x,y]);
+    });
+    await page.mouse.click(b.x+member[0],b.y+member[1]);
+    await page.locator('[data-quick="mohr"]').click();assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
+    assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });

@@ -59,7 +59,7 @@ function attachSplitLayout({container,sidebar,toolbar,key,redraw,minimum=180,def
 const planarLayout=document.querySelector("#workspace .layout");
 const planarPanels=attachSplitLayout({
   container:planarLayout,sidebar:planarLayout.querySelector("aside"),toolbar:$("tools"),key:"model",
-  redraw:()=>{if(m){fit();draw();}}
+  redraw:()=>{if(m){if(window.sketchWorkspace)window.sketchWorkspace.resize();else{fit();draw();}}}
 });
 window.addEventListener("keydown",e=>{
   if(e.altKey&&e.key.toLowerCase()==="m"&&!document.querySelector("dialog[open]")&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){

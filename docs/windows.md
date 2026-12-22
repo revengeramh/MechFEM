@@ -505,3 +505,16 @@ or recalculates its results, and optimizations must not change actual forces.
   WebGL is unavailable. F1 opens the searchable offline Help Center.
 - Report: solve first, check assumptions and result tables, then generate.
   Do not treat successful numerical tests or a yield ratio as code approval.
+
+## Sketch workspace controls
+
+The engineering ribbon groups model/data, structural, advanced and learning
+commands without changing their functions. Collapse it for more drawing area.
+The viewport can be resized vertically. Use middle-mouse dragging, the Pan
+button or hold Space on the drawing surface to pan without modifying model
+coordinates. Wheel zoom is centered at the pointer; Fit restores the complete
+model. Grid visibility and grid snapping are independent: hiding grid dots
+does not disable snap. The status shows the physical-to-pixel zoom factor.
+The selected-member inspector offers direct Axial, Shear, Moment, Deformation
+and Mohr circle actions where applicable. These are views of the same solved
+model, never independent copies of loads.

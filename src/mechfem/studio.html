@@ -1206,7 +1206,7 @@
           y = Math.min(...ys),
           dx = Math.max(...xs) - x,
           dy = Math.max(...ys) - y;
-        z = Math.min((W - 135) / (dx || 3), (H - 155) / (dy || 1));
+        z = Math.max(0.00001,Math.min(Math.max(1,W - 135) / (dx || 3), Math.max(1,H - 155) / (dy || 1)));
         ox = W / 2 - (x + dx / 2) * z;
         oy = H / 2 + (y + dy / 2) * z;
       }
@@ -1558,6 +1558,7 @@
         $("deformScale").disabled = scaleMode !== "custom";
         const display = {factor: deformationMagnification((ans?.peaks.D || 0)/1000,z,46,scaleMode,$("deformScale").valueAsNumber),phase:deformPlayback.phase()};
         svg.innerHTML = sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, false, display);
+        window.sketchWorkspace?.onDraw();
       }
       $("deformScaleMode").onchange = draw;
       $("deformScale").oninput = draw;
@@ -1569,7 +1570,7 @@
         const teal = "var(--reaction, #008578)",
           orange = "var(--load, #cf5a24)",
           muted = "var(--muted-line, #93a7bc)";
-        let gap = z * +$("grid").value;
+        let gap = Math.max(0.00001,Math.abs(z)||1) * (Number($("grid").value)>0?Number($("grid").value):.25);
         while (gap < 10) gap *= 2;
         let html =
           '<defs><pattern id="dots" width="' +

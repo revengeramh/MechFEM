@@ -229,3 +229,23 @@ test("Nominal section meshes preserve dimension, voids and local frame axes",()=
   assert.equal(matchingProfile(frame).name,"IPE 200");
   frame.section[2]=1941;assert.equal(matchingProfile(frame),null);
 });
+
+test("Live member stress matches independent cantilever mechanics at several stations and signs",()=>{
+  const {memberPoint}=require("../windows/strength.js");
+  for(const length of [1,2.4,5])for(const P of [-12,7]){
+    const b=100,h=200,A=b*h,I=b*h**3/12,c=h/2;
+    const m=model("frame",[node(0,0,3),node(length,0,0,4,P)],[bar(0,1)]);
+    m.section=[200,A/100,I/10000,c];
+    const r=solve(m).members[0];
+    for(const fraction of [.1,.5,.9]){
+      const x=length*fraction,f=r.at(x);
+      // Negative global Fy means downward; local diagram V is opposite the
+      // applied end-force sign, and M is Fy times the remaining span.
+      close(f.N,4);close(f.V,-P);close(f.M,P*(length-x));
+      const o=memberPoint("frame",m.section,f,100,false,0);
+      close(o.sx,4000/A-P*(length-x)*1e6*c/I);close(o.shear,0);
+      const mid=memberPoint("frame",m.section,f,0,true,0);
+      close(mid.sx,4000/A);close(mid.shear,1500*P/A);
+    }
+  }
+});
