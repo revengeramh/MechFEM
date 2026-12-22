@@ -1,0 +1,73 @@
+name: Windows release
+on:
+  push:
+    branches: [main]
+    paths: ['releases/windows-v0.2.0.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: windows-v0.2.0
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the engineering solvers
+        shell: pwsh
+        run: |
+          python -m pip install -e ".[test,visualization]" pyinstaller
+          if ($LASTEXITCODE) { throw 'Install failed' }
+          python -m pytest -q
+          if ($LASTEXITCODE) { throw 'Python tests failed' }
+          node --test tests/studio.test.cjs tests/photo.test.cjs
+      - name: Build Windows x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $sdk = Join-Path $env:RUNNER_TEMP 'webview'
+          Invoke-WebRequest https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.2903.40/microsoft.web.webview2.1.0.2903.40.nupkg -OutFile "$sdk.zip"
+          Expand-Archive "$sdk.zip" $sdk
+          $nsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
+          ./build-windows.ps1 -WebViewSDK $sdk -MakeNSIS $nsis
+          if (!(Test-Path dist/MechFEM-Setup.exe)) {throw 'No setup'}
+          7z t dist/MechFEM-Setup.exe
+          if ($LASTEXITCODE) {throw 'Setup failed integrity check'}
+          7z a -tzip dist/MechFEM-Portable.zip ./dist/Windows/*
+          if ($LASTEXITCODE) {throw 'ZIP failed'}
+          Get-FileHash dist/MechFEM-Setup.exe,dist/MechFEM-Portable.zip | ForEach-Object { $_.Hash.ToLower()+'  '+(Split-Path $_.Path -Leaf) } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            dist/MechFEM-Setup.exe
+            dist/MechFEM-Portable.zip
+            dist/SHA256SUMS.txt
+            GUIDE-FA.md
+            releases/windows-v0.2.0.md
+  publish:
+    permissions:
+      contents: write
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - name: Publish the verified binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create windows-v0.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MechFEM 0.2.0 · Windows x64" --notes-file releases/windows-v0.2.0.md dist/MechFEM-Setup.exe dist/MechFEM-Portable.zip dist/SHA256SUMS.txt GUIDE-FA.md
