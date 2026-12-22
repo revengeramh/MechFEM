@@ -65,6 +65,21 @@ The two displayed principal values describe the plane. For absolute shear and Tr
 
 [Analytical regression examples](../tests/strength.test.cjs) can be run with `node --test tests/strength.test.cjs`.
 
+### Direct member-point stress in the sketch
+
+After solving a stable planar model, open **Member Mohr circle** beside the
+result tabs. Choose a member and station (x/L), then a top or bottom extreme
+fiber. The panel follows the live analysis and reports signed N, V and M,
+local normal/shear stress, principal stresses, von Mises and Tresca, and a
+rotatable Mohr circle without copying loads into a separate calculator.
+For a truss, only uniform axial stress is used. To evaluate interior shear,
+explicitly confirm a solid rectangular section: A, I and c must agree with
+that geometry, otherwise the calculation is blocked. A new section resets
+that confirmation. Yield strength is optional and never assumed; pointwise
+yield ratios are not design-code safety checks. Export a point stress report
+from the same panel. The beam assumptions exclude localized stresses near
+supports, connections and concentrated loads.
+
 ## Precision sketching
 
 - **L** opens **Length & angle**. Enter a start point in metres, a length and a counterclockwise angle from +X. Use 90° to draw upwards and −90° to draw downwards. Drawing off the beam axis changes a beam to a frame.

@@ -93,3 +93,15 @@ test("Closed thin cylinder and limits", () => {
   assert.throws(() => solve("vessel", { ...f, wall: 50 }));
   assert.throws(() => solve("vessel", { ...f, nu: 0.5 }));
 });
+test("Contextual member stress uses signed solved forces and section units without guessing shear",()=>{
+  const {memberPoint}=require("../windows/strength.js");
+  const section=[200,200,6666.666666666667,100],force={N:20,V:20,M:10};
+  const top=memberPoint("frame",section,force,100,false,0);
+  near(top.sx,-14);near(top.shear,0);assert.equal(top.nVM,null);
+  const mid=memberPoint("frame",section,force,0,true,45,250);
+  near(mid.sx,1);near(mid.shear,-1.5);near(mid.vm,Math.sqrt(1+3*1.5**2));
+  near(mid.nVM,250/mid.vm);
+  assert.throws(()=>memberPoint("frame",section,force,0,false,0),/sectionGeometry/);
+  assert.throws(()=>memberPoint("frame",[200,200,5000,100],force,0,true,0),/sectionGeometry/);
+  const tr=memberPoint("truss",section,force,50,false,0);near(tr.sx,1);near(tr.shear,0);
+});

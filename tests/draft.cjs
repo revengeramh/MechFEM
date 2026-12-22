@@ -597,3 +597,28 @@ test("Abaqus export creates B23 and B33 decks and requires explicit varying-load
     await page.click("#space3");await page.click("#portal");await page.click("#abaqus3");pending=page.waitForEvent("download");await page.click("#abWrite");file=await pending;content=fs.readFileSync(await file.path(),"utf8");assert.match(content,/type=B33/);assert.match(content,/MEMBER_1/);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Contextual Mohr circle follows live selected member and validates section geometry",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    await page.evaluate(()=>replace(model("frame",[node(0,0,3),node(2,0,0,0,-10)],[bar(0,1)])));
+    await page.evaluate(()=>{m.section=[200,200,6666.666666666667,100];refresh();});
+    await page.click("#msOpen");await page.fill("#msStation","50");
+    assert.equal(await page.locator("#msCircle circle").count()>0,true);
+    assert.ok((await page.locator("#msTable").textContent()).includes("von Mises"));
+    const before=await page.evaluate(()=>JSON.stringify(m));
+    await page.check("#msRect");await page.fill("#msHeight","0");
+    assert.equal(await page.locator("#msError").textContent(),"");
+    await page.fill("#msYield","250");assert.match(await page.locator("#msTable").textContent(),/n VM/);
+    await page.fill("#msStation","101");assert.equal(await page.locator("#msReport").isDisabled(),true);
+    await page.fill("#msStation","25");assert.equal(await page.locator("#msReport").isDisabled(),false);
+    assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
+    await page.evaluate(()=>{m.section[2]=5000;refresh();});
+    await page.waitForFunction(()=>!document.querySelector("#msRect").checked);
+    await page.check("#msRect");assert.match(await page.locator("#msError").textContent(),/inconsistent/);
+    assert.equal(await page.locator("#msReport").isDisabled(),true);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

@@ -137,3 +137,14 @@
     grid-template-columns: 1fr;
   }
 }
+
+.memberStress{margin-top:12px;border-top:1px solid var(--line)}
+.memberStress summary{font-weight:650;cursor:pointer}
+#msOpen{margin:8px 14px}
+.msFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.msFields label{display:flex;flex-direction:column;gap:4px;justify-content:center}
+#msRectLabel{flex-direction:row;align-items:center}
+.msResult{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+#msCircle{width:100%;min-height:180px;color:inherit}
+#msCircle text{fill:currentColor;font:12px system-ui}
+@media(max-width:820px){.msResult{grid-template-columns:1fr}}
