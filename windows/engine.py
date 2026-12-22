@@ -13,6 +13,7 @@ from mechfem.modal import modal_analysis
 from mechfem.advanced import solve_space, buckling_2d
 from mechfem.space_modal import analyze_space_modal
 from mechfem.nonlinear import solve_nonlinear_truss, NonlinearConvergenceError
+from mechfem.plate import rectangular_plate
 
 
 def advanced(request):
@@ -55,7 +56,25 @@ def advanced(request):
     return {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in result.items()}
 
 
+def plate_analysis(request):
+    nx,ny=request["nx"],request["ny"]
+    if type(nx) is not int or type(ny) is not int or not (2<=nx<=20 and 2<=ny<=20):
+        raise ValueError("parameters")
+    keys=("a","b","E","nu","t","q")
+    if any(type(request[k]) not in (int,float) or not np.isfinite(request[k]) for k in keys):
+        raise ValueError("parameters")
+    a,b,E,nu,t,q=(request[k] for k in keys)
+    try:
+        r=rectangular_plate(a,b,nx,ny,E*1e9,nu,t*1e-3,q*1000,
+                            boundary=request["boundary"],loading=request["loading"])
+    except ValueError as exc:
+        raise ValueError("plate") from exc
+    return {k:v.tolist() if isinstance(v,np.ndarray) else v for k,v in r.items()}
+
+
 def calculate(request):
+    if request["action"] == "plate":
+        return plate_analysis(request)
     if request["action"] in ("space", "buckle", "space_modal"):
         return advanced(request)
     model = request["model"]
@@ -188,7 +207,7 @@ class Engine:
         except Exception as exc:
             code = str(exc)
             known = ("fixed", "steps", "parameters", "network", "key", "image",
-                     "geometry", "mechanism", "compression", "mesh", "nonlinear")
+                     "geometry", "mechanism", "compression", "mesh", "nonlinear", "plate")
             return json.dumps({"error": code if code in known else "invalid"})
 
 

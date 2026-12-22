@@ -454,6 +454,7 @@ bridge?.addEventListener("message", (e) => {
   const errors = {
     geometry: T("مختصات، اعضای تکراری، مقطع و قیود را بررسی کنید.", "Check coordinates, duplicate members, section and restraints."),
     mechanism: T("مدل ناپایدار است. مهارها و اتصال اعضا را بررسی کنید.", "Unstable model. Check restraints and connectivity."),
+    plate: T("مشخصات صفحه، شبکه و قیود را بررسی کنید؛ حل به تعادل نرسید.", "Check plate properties, mesh and restraints; equilibrium could not be resolved."),
     nonlinear: T("مسیر پایدار همگرا نشد. بار و قیود را بررسی کنید یا گام‌های بار را افزایش دهید.", "Stable path did not converge. Check loads and restraints or use more load increments."),
     compression: T("کمانش مثبت پیدا نشد. بار فشاری و جهت آن را بررسی کنید.", "No positive mode. Check compressive loading and direction."),
     mesh: T("تعداد تقسیمات را کاهش دهید. حداکثر ۴۰۰ گره پس از تقسیم مجاز است.", "Reduce subdivisions to stay within 400 refined nodes."),

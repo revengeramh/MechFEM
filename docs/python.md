@@ -507,3 +507,42 @@ assumes uniaxial small engineering strain, with no necking, damage,
 Bauschinger/kinematic hardening, multiaxial yield or local member buckling.
 
 Reference: [OpenSees uniaxial HardeningMaterial return mapping](https://opensees.berkeley.edu/OpenSees/api/doxygen2/html/HardeningMaterial_8cpp-source.html), isotropic-only specialization.
+
+### Reissner–Mindlin plate bending, MITC4 (0.9 development)
+
+The `plate_element(coords,E,nu,thickness,pressure=0)` uses four CCW planar
+nodes, each with transverse motion and two director slopes `[w,beta_x,beta_y]`.
+The curvature vector is `[beta_x,x, beta_y,y, beta_x,y+beta_y,x]` and shear is
+`grad(w)-beta`. Interpolating covariant shear at opposite edge midpoints (MITC4)
+and using full 2x2 quadrature avoids the zero-energy mechanism of one-point
+shear integration and mitigates shear locking. The isotropic bending and shear
+rigidities are `D=Et^3/[12(1-nu^2)]`, `S=kappa Gt`, with default κ=5/6.
+`solve_plate` assembles a mesh of these elements under constant or callable
+transverse pressure; restraints are zero prescribed DOF indices. It returns
+nodal motions, residual reactions, consistent loads, and element-centroid
+bending/shear resultants. `plate_resultants` evaluates a specified point.
+
+```python
+from mechfem import rectangular_plate
+r = rectangular_plate(1, 1, 8, 8, 200e9, .3, .01, 1000,
+                      boundary="simply_supported", loading="sine")
+print(r['center_displacement'], r['analytical_center'])
+```
+
+The convenience mesh supports hard simply supported edges (w and tangential
+rotation fixed) or clamped edges, constant pressure or `q0 sin(pi x/a) sin(pi y/b)`.
+For the hard simply supported sine case the director is proportional to the
+gradient of the sine mode. Substituting into the Reissner–Mindlin equilibrium
+equations gives exact center displacement `q0/(D k^4)+q0/(S k^2)`, where
+`k^2=(pi/a)^2+(pi/b)^2`. This includes both bending and transverse shear.
+The test compares independent analytical displacement and bending moment,
+checks reactions and integrated pressure, rigid modes and a constant curvature
+patch, and converges from 4×4 to 16×16 elements for thickness-to-span ratios
+0.1, 0.01 and 0.001. All 16×16 center errors are below 0.3% on the tested
+square. The model is linear elastic, small displacement and rotation, isotropic
+and flat. It excludes membrane loads, geometric nonlinearity, shell curvature
+and through-thickness 3D stress. Refine the mesh and check theory applicability.
+Dense assembly is intended for small meshes.
+
+References: [Bathe and Brezzi, Analysis of MITC4 and MITC9 plate bending elements](https://web.mit.edu/kjb/www/Publications_Prior_to_1998/A_Simplified_Analysis_of_Two_Plate_Bending_Elements_The_MITC4_and_MITC9_Elements.pdf)
+and [Bathe et al., Displacement and Stress Convergence of the MITC Plate Bending Elements](https://web.mit.edu/kjb/www/Publications_Prior_to_1998/Displacement_and_Stress_Convergence_of_the_MITC_Plate_Bending_Elements.pdf).

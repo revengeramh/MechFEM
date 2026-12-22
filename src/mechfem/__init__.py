@@ -5,6 +5,7 @@ from .influence import beam_influence, moving_load_response, moving_load_envelop
 from .fatigue import stress_life, fatigue_damage
 from .nonlinear import corotational_truss_element, solve_nonlinear_truss, NonlinearConvergenceError
 from .plasticity import uniaxial_return_mapping
+from .plate import plate_element, plate_resultants, solve_plate, rectangular_plate
 from .space_modal import assemble_space_matrices, analyze_space_modal
 from .beam import (
     solve_beam,
@@ -61,6 +62,10 @@ __all__ = [
     "solve_nonlinear_truss",
     "NonlinearConvergenceError",
     "uniaxial_return_mapping",
+    "plate_element",
+    "plate_resultants",
+    "solve_plate",
+    "rectangular_plate",
     "assemble_space_matrices",
     "analyze_space_modal",
     "buckling_2d",

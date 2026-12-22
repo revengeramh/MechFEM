@@ -201,3 +201,13 @@ def test_nonlinear_elastoplastic_bridge_history_and_units():
     assert r['accumulated_plastic_strains'][0]==pytest.approx(.01)
     req['factors']=[0]*102
     with pytest.raises(ValueError,match="parameters"):engine.calculate(req)
+
+
+def test_plate_bridge_units_and_mesh_validation():
+    req=dict(action="plate",a=1,b=1,E=200,nu=.3,t=10,q=1,nx=8,ny=8,boundary="simply_supported",loading="sine")
+    r=engine.calculate(req)
+    assert len(r['nodes'])==81 and len(r['elements'])==64
+    assert r['analytical_center']==pytest.approx(.0001402096882996822)
+    assert r['center_displacement']==pytest.approx(r['analytical_center'],rel=.01)
+    req['nx']=21
+    with pytest.raises(ValueError,match="parameters"):engine.calculate(req)

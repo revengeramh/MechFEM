@@ -273,3 +273,18 @@ history, and the CSV and member table include plastic and cumulative plastic
 strain. H is the isotropic hardening modulus, not the post-yield slope. For
 H=0 force control can fail beyond yield; the solver does not return a false
 converged solution. This is not a multiaxial plasticity or failure model.
+
+### Plate analysis (0.9 development)
+
+Open **Plate** to solve an isotropic rectangular Mindlin–Reissner plate using
+MITC4. Enter dimensions (m), thickness (mm), modulus (GPa), Poisson ratio,
+transverse pressure (kPa) and 2–20 element subdivisions in each direction.
+Choose hard simply supported or clamped edges and uniform or single sine mode
+pressure. The engine uses SI internally. The center deflection, maximum nodal
+absolute displacement, summed force and reactions are displayed, and the
+simply supported sine case includes its analytical Mindlin center value and
+relative error. The color map shows the average nodal displacement in each
+element; full nodal and centroid bending/shear results are in tables and CSV.
+This is a standalone flat plate tool, not a general shell solver, and assumes
+small deflection linear elastic behavior. The interface flags a large
+deflection relative to thickness as a reason to reconsider the theory.
