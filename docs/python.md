@@ -363,8 +363,8 @@ inertias), not the torsion constant. Euler–Bernoulli bending ignores shear
 deformation and bending rotary inertia; the implementation is not suitable
 for thick beams or high-frequency modes where these are significant.
 Use finer member subdivisions and demonstrate convergence. The API does
-not accept free bodies or mechanisms. This is a Python API; the desktop
-editor does not yet expose these 3D vibration results.
+not accept free bodies or mechanisms. The same solver is exposed in the
+Windows 3D analysis dialogue.
 
 ### Linear load combinations
 
@@ -376,3 +376,32 @@ zero-based governing combination indices. No automatic design-code factors,
 nonlinear interaction, imposed displacement or moving-load effects are
 included. Reconstruct distributed-load member end actions with the correct
 equivalent loads if postprocessing a combination.
+
+### Simply supported beam influence lines and moving axle trains
+
+`beam_influence(span, section, positions, side="after")` gives the influence
+ordinates of upward left/right reactions, signed section shear (vertical-force
+sum on the left cut) and positive sagging moment for a downward unit point load.
+The coordinates are distances from the left support; positions outside the span
+contribute zero. At the section, `before` and `after` describe a load arriving
+from the left and leaving to the right, respectively. Their shear ordinates
+therefore differ by exactly one. Use consistent force/length units.
+
+```python
+from mechfem import moving_load_envelope
+
+# 10 m span, midspan response, two 100 kN axles spaced 2 m apart.
+result = moving_load_envelope(10, 5, [100, 100], [0, 2])
+print(result["moment"]["maximum"])  # 400 kN m
+```
+
+`moving_load_response` also evaluates a train at a scalar or array of leading
+axle positions. Offsets are measured behind the leading axle, with at least
+one zero offset. The `at` option includes axles on the supports; `before`
+and `after` specify one-sided limits at load events. `moving_load_envelope`
+checks every axle's entry, section crossing, and exit, plus both one-sided
+limits. Since each response is affine between events, the reported signed
+extrema are exact for this model (not a sampling-grid estimate). It returns
+the governing leading position and side for every extremum. This tool is not
+a general influence-line method for continuous or indeterminate structures;
+it excludes dynamic impact, distributed loads and design-code factors.

@@ -287,3 +287,24 @@ test("Load combinations edit independent load cases, preserve sketch and export 
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 });
+
+test("Moving load dialogue shows exact governing moment and invalidates on edit",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});
+    page.on("dialog",d=>d.accept());
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    await page.click("#influence");
+    await page.waitForSelector("#infCsv");
+    const rows=page.locator("#infEnvelope tbody tr");
+    assert.equal(await rows.count(),4);
+    assert.equal(Number(await rows.nth(3).locator("td").nth(4).textContent()),400);
+    await page.fill("#infL","4");
+    assert.equal(await page.locator("#infCsv").count(),0);
+    await page.click("#infRun");
+    assert.ok(await page.locator("#infError").textContent());
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

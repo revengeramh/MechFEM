@@ -146,3 +146,15 @@ test("Distributed load combinations preserve exact resultant and bending",()=>{
   close(r.solutions[0].peaks.M,27);
   close(r.solutions[1].R[1],-6);
 });
+
+test("Simply supported influence ordinates and exact moving train envelope",()=>{
+  const {beamInfluence,movingLoadResponse,movingLoadEnvelope}=require("../windows/influence.js");
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
+  const a=beamInfluence(10,4,4,"before"),b=beamInfluence(10,4,4,"after");
+  close(a[0],.6);close(a[1],.4);close(a[3],2.4);close(b[2]-a[2],1);
+  const e=movingLoadEnvelope(10,5,[100,100],[0,2]);
+  close(e[0].maximum,180);close(e[1].maximum,180);close(e[2].minimum,-80);close(e[2].maximum,80);close(e[3].maximum,400);
+  for(let i=0;i<4;i++)for(const type of ["minimum","maximum"])close(movingLoadResponse(10,5,e[i][type+"_position"],[100,100],[0,2],e[i][type+"_side"])[i],e[i][type]);
+  assert.deepEqual(movingLoadResponse(10,5,10,[1,1],[0,10]).slice(0,2),[1,1]);
+  assert.throws(()=>movingLoadEnvelope(10,5,[100],[1]));
+});

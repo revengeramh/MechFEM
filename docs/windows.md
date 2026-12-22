@@ -219,3 +219,17 @@ reaction and member-end envelopes with governing combination numbers. CSV
 exports those tables. The sketch is unchanged; cases and results are not
 retained when reopening this dialog. This is linear superposition, not an
 automatic design-code load generator; no factors are implied to be safe.
+
+### Influence lines and moving loads (0.8 development)
+
+Open **Influence lines**. Enter the span and strictly interior section
+coordinate (m), a comma-separated list of downward axle forces (kN), and
+matching offsets behind the leading axle (m), with at least one zero offset.
+The diagrams show unit-load influence ordinates for both support reactions,
+signed shear and sagging moment; the shear jump is shown at the section.
+The table reports exact signed extrema over the complete crossing, their
+governing leading axle positions and one-sided limits. Drag the position
+slider for the instantaneous response, or export the governing envelope to
+CSV. The open sketch is not modified. This is an analytical straight simply
+supported beam tool, not a continuous-beam or general frame moving-load solver;
+no dynamic impact or code checks are included.
