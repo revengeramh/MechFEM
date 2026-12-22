@@ -61,4 +61,4 @@ pythonpath = ["src", "."]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-mechfem = ["studio.html"]
+mechfem = ["studio.html", "catalog.json"]

@@ -589,3 +589,39 @@ References: [Jin and Austin, Analysis and Evaluation of a Shell Finite Element w
 and [Abaqus shell section behavior: drilling penalty](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEELMRefMap/simaelm-c-shellsectionbehavior.htm).
 The formulation here is a flat-facet small-displacement implementation, not an
 implementation of the general curved OpenSees or Abaqus element.
+
+### Reference section and material catalog
+
+`section_catalog()` lists 24 curated nominal steel-profile geometries:
+IPE, HE B (HEB/IPB), tapered UPN (also called UNP), hot-finished SHS and
+circular hollow sections. `section_properties(name)` returns geometric
+properties with explicit units, including SI `area_m2`, `Iy_m4`, `Iz_m4`
+and `J_m4`; a null J indicates unavailable torsion data. For I/HE/channel
+profiles y-y is the strong axis. UPN is unsymmetric about its minor axis;
+do not treat arbitrary axes or the shear center as interchangeable.
+
+`material_properties(name, thickness_mm)` returns one of six curated
+reference materials (S235JR, S275JR, S355JR, EN AW-6060 T6 extrusion and
+EN AW-6082 T6 open/hollow extrusions) with nominal ambient elastic
+properties and minimum yield or 0.2%-proof and tensile strengths for the
+specified product thickness. It refuses out-of-range thickness. These are
+not design allowables, certified lot properties or fatigue data. Verify
+product form, grade, temper, thickness and service environment. G for steel
+is derived from E and ν; aluminum ν is inferred from rounded typical E/G.
+
+```python
+from mechfem import section_properties, material_properties
+s = section_properties('IPE 200')
+m = material_properties('S355JR', 8.5)
+print(s['area_m2'], s['Iy_m4'], m['E_Pa'])
+```
+
+Sources: [ArcelorMittal IPE](https://orangebook.arcelormittal.com/node/232),
+[HE](https://orangebook.arcelormittal.com/node/16),
+[UPN and steel grades, 2024 catalog pp. 14, 100–101](https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf),
+[SCI P374 worked examples for SHS](https://steelconstruction.info/images/6/6b/SCI_P374.pdf),
+[SSAB Domex Tube 355J2H nominal CHS dimensions](https://www.ssab.com/en/brands-and-products/ssab-domex/product-offer/tube-355-j2h)
+(CHS area and inertia calculated from the circle-annulus formulas),
+[structural steel physical reference](https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3),
+[Hydro 6060](https://www.hydro.com/Document/Doc/Hydro%20EN%20AW%206060.PDF?docId=7822)
+and [Hydro 6082](https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF).

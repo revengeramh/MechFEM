@@ -388,3 +388,21 @@ test("Shell dialog uses native facet solver, cylinder benchmark and folded mesh"
     await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
   }finally{await browser.close();}
 });
+
+test("Reference catalog applies chosen properties, protects unsupported axes and 3D sections",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(30000);
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>replace(examples[0][1]));const before=await page.evaluate(()=>m.section.slice());
+    await page.click("#catalog");await page.selectOption("#catSection","UPN 200");await page.selectOption("#catAxis","minor");assert.equal(await page.locator("#catApply").isDisabled(),true);
+    await page.selectOption("#catAxis","major");await page.selectOption("#catSection","IPE 200");await page.check("#catUseMaterial");await page.selectOption("#catMaterial","S355JR");
+    await page.fill("#catThickness","141");assert.equal(await page.locator("#catApply").isDisabled(),true);await page.fill("#catThickness","8.5");await page.click("#catApply");
+    assert.deepEqual(await page.evaluate(()=>m.section.slice()),[210,28.5,1940,100]);await page.keyboard.press("Control+z");assert.deepEqual(await page.evaluate(()=>m.section.slice()),before);
+    await page.click("#space3");await page.click("#portal");await page.locator("details").filter({has:page.locator("#catalog3")}).locator("summary").click();await page.click("#catalog3");
+    await page.selectOption("#catSection","SHS 150x150x5");assert.equal(await page.locator("#catApply").isDisabled(),true);
+    await page.selectOption("#catSection","IPE 200");await page.click("#catApply");
+    assert.equal(Number(await page.locator('input[data-prop="1"]').inputValue()),28.5);assert.equal(Number(await page.locator('input[data-prop="5"]').inputValue()),6.92);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

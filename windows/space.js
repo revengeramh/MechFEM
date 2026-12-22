@@ -282,7 +282,7 @@ function validateSpace(v) {
           (l, i) =>
             `<label>${l}<input data-prop="${i}" type="number" min="0" step="any" value="${data.section[i]}"></label>`,
         )
-        .join("")}</div></details>
+        .join("")}</div><button id="catalog3">${T("کتابخانه مقاطع و مواد","Section & material library")}</button></details>
       <div class="row"><select id="first3"></select> ↔ <select id="second3"></select><button id="addEdge">+ ${T("عضو", "Member")}</button></div>
       <div class="row"><select id="edgeList" dir="ltr"></select><button id="removeEdge" class="danger">${T("حذف عضو", "Remove member")}</button></div></section>
       <div><div class="row"><span class="tag" id="spaceCount"></span><span class="spacer"></span><label><input type="checkbox" id="solid"> WebGL</label><button id="join3">${T("رسم عضو", "Draw member")}</button><button id="reset3">${T("نمای اولیه", "Reset view")}</button></div>
@@ -302,6 +302,9 @@ function validateSpace(v) {
         edges: [],
         section: data.section.slice(),
       });
+    $("catalog3").onclick=()=>showEngineeringCatalog({mode:data.kind,section:data.section,onApply:r=>{
+      data.section=r.section;if(r.density!==null)density3=r.density;invalidate();layout();
+    }});
     $("tripod").onclick = () => switchModel(spaceExample("truss3"));
     $("portal").onclick = () => switchModel(spaceExample("frame3"));
     $("nodeList").onchange = (e) => {

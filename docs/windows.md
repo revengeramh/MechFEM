@@ -304,3 +304,19 @@ cylinder compares the numerical radial displacement against the polygonal
 and smooth membrane solutions. This educational model approximates curved
 surfaces with planar facets and does not trace nonlinear or buckling behavior.
 Check mesh convergence, penalty sensitivity, and small-deflection validity.
+
+### Reference library
+
+Open **Library** above the planar sketch, or **Section & material library**
+in the 3D editor's shared material/section panel. Choose any of the 24
+curated section geometries and six reference materials. The thickness field
+controls strength-band lookup; confirm source and product applicability.
+A checkbox independently enables transfer of geometry or material. Planar
+transfer uses the selected major/minor second moment and the corresponding
+extreme-fiber distance; it is undoable. Asymmetric minor-axis UPN bending
+is rejected. Spatial frame transfer requires a symmetric profile with a
+known Saint-Venant J; no polar-moment substitute is made. Spatial material
+transfer includes E, G and the modal density; planar material transfer uses
+only E (enter density separately for vibration). The model stores numerical
+properties; the reference table and source are available separately as CSV.
+No design selection or grade certification is performed.

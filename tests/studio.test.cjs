@@ -168,3 +168,15 @@ test("Stress-life log-log interpolation, Goodman and Miner damage",()=>{
   const g=fatigueDamage(n,s,[[160,100,50000],[200,-100,50000]],500);close(g.rows[0].equivalent_amplitude,200);close(g.total_damage,1);
   assert.throws(()=>fatigueLife(c,99));assert.throws(()=>fatigueDamage(n,s,[[100,1,1]]));assert.throws(()=>fatigueDamage(n,s,[[100,400,1]],500));
 });
+
+test("Reference library preserves units, strength bands, and rejects unsupported section transfer",()=>{
+  const {catalogMaterial,catalogSection,applyCatalogSelection}=require("../windows/catalog.js");
+  const s=catalogSection("IPE 200"),m=catalogMaterial("S355JR",16);
+  assert.equal(m.yield_MPa,355);assert.equal(catalogMaterial("S355JR",16.01).yield_MPa,345);
+  assert.throws(()=>catalogMaterial("EN AW-6082 T6 hollow extrusion",16));
+  const old=[200,50,8000,100];assert.deepEqual(applyCatalogSelection(old,"frame",s,m).section,[210,28.5,1940,100]);
+  assert.deepEqual(old,[200,50,8000,100]);assert.deepEqual(applyCatalogSelection(old,"beam",s,null,"minor").section,[200,28.5,142,50]);
+  assert.throws(()=>applyCatalogSelection(old,"frame",catalogSection("UPN 200"),null,"minor"));
+  assert.throws(()=>applyCatalogSelection([200,1,2,3,80,4],"frame3",catalogSection("SHS 150x150x5"),null));
+  const sp=applyCatalogSelection([200,1,2,3,80,4],"frame3",s,m);assert.deepEqual(sp.section,[210,28.5,1940,142,210/2.6,6.92]);assert.equal(sp.density,7850);
+});
