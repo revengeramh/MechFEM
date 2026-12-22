@@ -62,10 +62,22 @@ class MechFEM : Form {
             BeginInvoke(new Action(()=>{
                 try {
                     var ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
-                    if(ext!=".csv") ext=".json";
+                    if(ext!=".csv" && ext!=".docx" && ext!=".xlsx" && ext!=".mfem") ext=".json";
                     using(var dlg=new SaveFileDialog { FileName="MechFEM"+ext,Filter="MechFEM |*"+ext }) {
-                        if(dlg.ShowDialog(this)==DialogResult.OK) {e.ResultFilePath=dlg.FileName;e.Handled=true;}
-                        else e.Cancel=true;
+                        var op=e.DownloadOperation;
+                        var uri=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(op.Uri);
+                        Action<bool> finish=ok=>{
+                            if(!IsDisposed && (ext==".mfem" || ext==".json"))
+                                web.ExecuteScriptAsync("window.projectFinished("+uri+","+(ok?"true":"false")+")");
+                        };
+                        if(dlg.ShowDialog(this)==DialogResult.OK) {
+                            e.ResultFilePath=dlg.FileName;
+                            e.Handled=true;
+                            op.StateChanged += (sender, args)=>{
+                                if(op.State!=CoreWebView2DownloadState.InProgress)
+                                    finish(op.State==CoreWebView2DownloadState.Completed);
+                            };
+                        } else { e.Cancel=true; finish(false); }
                     }
                 } finally { wait.Complete(); }
             }));
@@ -88,6 +100,24 @@ class MechFEM : Form {
                     try { Process.Start(new ProcessStartInfo(destination){UseShellExecute=true}); }
                     catch { MessageBox.Show(this,destination,Text); }
                 }
+                return;
+            }
+            if(e.WebMessageAsJson=="\"pdf\""){
+                if(verify)return;
+                bool ok=false;
+                try {
+                    using(var dlg=new SaveFileDialog {FileName="MechFEM-report.pdf",Filter="PDF |*.pdf"}) {
+                        if(dlg.ShowDialog(this)==DialogResult.OK) {
+                            var settings=env.CreatePrintSettings();
+                            settings.ShouldPrintBackgrounds=true;
+                            settings.ShouldPrintHeaderAndFooter=false;
+                            settings.PageWidth=8.2677;
+                            settings.PageHeight=11.6929;
+                            ok=await web.PrintToPdfAsync(dlg.FileName,settings);
+                        }
+                    }
+                } catch { ok=false; }
+                if(!IsDisposed)await web.ExecuteScriptAsync(ok?"window.pdfFinished(true)":"window.pdfFinished(false)");
                 return;
             }
             if(busy)return;
@@ -116,20 +146,49 @@ class MechFEM : Form {
         web.Navigate(origin+"studio.html"+(verify?"?check=1":""));
     }
 
+    Process worker;
+    readonly object gate=new object();
+    volatile bool exiting;
+
+    protected override void OnFormClosed(FormClosedEventArgs e) {
+        exiting=true;
+        lock(gate) { StopEngine(); }
+        base.OnFormClosed(e);
+    }
+
+    void StopEngine() {
+        if(worker==null)return;
+        try { worker.StandardInput.Close(); } catch {}
+        try { if(!worker.WaitForExit(300))worker.Kill(); } catch {}
+        worker.Dispose();
+        worker=null;
+    }
+
     string RunEngine(string input) {
         if(input.Length>6000000)throw new InvalidDataException();
-        var info = new ProcessStartInfo(Path.Combine(root,"Dynamics","Dynamics.exe")){
-            UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true, RedirectStandardOutput=true
-        };
-        using(var p=Process.Start(info)){
-            var response=p.StandardOutput.ReadToEndAsync();
-            using(var stream=p.StandardInput.BaseStream){
-                byte[] bytes=Encoding.UTF8.GetBytes(input);
-                stream.Write(bytes,0,bytes.Length);
+        Process p;
+        lock(gate) {
+            if(exiting)throw new OperationCanceledException();
+            if(worker==null || worker.HasExited) {
+                StopEngine();
+                worker=Process.Start(new ProcessStartInfo(Path.Combine(root,"Dynamics","Dynamics.exe"),"--worker"){
+                    UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true
+                });
             }
-            if(!p.WaitForExit(90000)){p.Kill();throw new TimeoutException();}
-            if(p.ExitCode!=0||response.Result.Trim().Length==0)throw new InvalidDataException();
-            return response.Result.Trim();
+            p=worker;
+        }
+        try {
+            // WebView2 serializes messages as JSON. Compact whitespace outside strings.
+            var bytes=Encoding.UTF8.GetBytes(input.Replace("\r","").Replace("\n","")+"\n");
+            var response=p.StandardOutput.ReadLineAsync();
+            var stream=p.StandardInput.BaseStream;
+            stream.Write(bytes,0,bytes.Length);
+            stream.Flush();
+            if(!response.Wait(90000)||String.IsNullOrEmpty(response.Result))throw new TimeoutException();
+            return response.Result;
+        } catch {
+            lock(gate) { StopEngine(); }
+            throw;
         }
     }
 }

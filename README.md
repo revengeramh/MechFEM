@@ -3,7 +3,7 @@
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/badge/Windows-v0.4.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/badge/Windows-v0.5.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
@@ -18,6 +18,8 @@
 [Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
 
 [Four comparisons with Abaqus/Standard 2023](docs/abaqus/) cover 28 values from a bridge, a space truss, a 3D cantilever and a pinned column. The input decks, numerical excerpts and Python checks are included.
+
+**New in 0.5.0** · [Dimension and constrain a sketch](docs/windows.md#precision-sketching), recover local drafts and [export PDF, Word or Excel reports](docs/windows.md#engineering-reports). Changing loads on a 100-node test frame took 5.49 ms per solve, down from 21.34 ms in our local benchmark. [Reproduce the measurement](docs/performance.md).
 
 ## What happens when the truss gets shallower?
 
@@ -39,7 +41,8 @@ Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/
 
 1. Choose **Bridge truss** and open **Axial**. Check the sign and magnitude of the force in DE.
 2. Select D and E in turn. Set each Y coordinate to 1 m, then compare the forces and the **Deflection** table with the last row above.
-3. Open **Vibration & dynamics** to explore mode shapes, frequency response or a transient load. Set the density and excitation separately.
+3. Select **Report** to export the sketch, axial forces, displacements and equilibrium check. The **Forces** sheet in Excel contains the signed member forces.
+4. Open **Vibration & dynamics** to explore mode shapes, frequency response or a transient load. Set the density and excitation separately.
 
 Choose **3D analysis** to rotate and edit a space truss or frame. Choose **Buckling** to compare a pinned column against Euler’s solution or use a compressed planar frame. [View a solved space frame](docs/images/space-frame.png) or [read the analysis guide](docs/windows.md#3d-analysis).
 

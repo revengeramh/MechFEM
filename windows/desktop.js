@@ -29,6 +29,12 @@ const guide = [
     "Choose the model type and New sketch. Click endpoints or drag. Hold Shift to align, Esc to select. Split members for intermediate loads or joints. Crossing lines do not connect automatically.",
   ],
   [
+    "ترسیم دقیق",
+    "Draw to scale",
+    "با کلید L طول و زاویه را بنویسید. برای رسم عمودی زاویه را ۹۰ درجه بگذارید. برای ویرایش اندازه، روی عضو دوبار کلیک کنید. با Ctrl و کلیک یا کشیدن کادر، چند عضو را انتخاب کنید. قرینه و تکرار فقط هندسه را کپی می‌کنند.",
+    "Press L to enter a length and angle. Use 90° for a vertical. Double-click a member to dimension it. Ctrl-click or drag a selection box for several members. Mirror and Array copy geometry only.",
+  ],
+  [
     "تکیه‌گاه و بار را بشناسید",
     "Choose supports and loads",
     "مفصل دو حرکت را می‌بندد، غلتک زمینی فقط حرکت قائم را و گیردار دوران را هم. بار رو به پایین منفی است. بار گسترده‌ی مثبت در تیر افقی به پایین است. در خرپا نیرو را فقط به گره بدهید.",
@@ -41,10 +47,16 @@ const guide = [
     "Positive axial force is tension and negative is compression. Move the slider under a diagram to inspect a section. Deformed shapes are magnified. Check section and density before vibration analysis.",
   ],
   [
+    "ذخیره و گزارش",
+    "Save and report",
+    "با Ctrl+S مدل دوبعدی را ذخیره کنید. در «بازیابی» ده نسخهٔ اخیر مدل‌ها را می‌بینید. بعد از حل، «گزارش» را بزنید، نام پروژه و تحلیلگر را وارد کنید و فایل PDF، Word یا Excel بگیرید.",
+    "Use Ctrl+S to save the planar model. Recovery keeps up to ten recent drafts locally. After solving, open Report, enter a project and analyst and export PDF, Word or Excel.",
+  ],
+  [
     "حدود مدل",
     "Model assumptions",
-    "تحلیل دوبعدی خطی با تغییر شکل کوچک و مقطع یکنواخت متقارن. خمش اویلر–برنولی، اتصال صلب قاب و اتصال مفصلی خرپا. وزن خودکار، کمانش و طراحی آیین‌نامه‌ای لحاظ نشده‌اند.",
-    "Linear small-displacement 2D model with a uniform symmetric section, Euler–Bernoulli bending, rigid frame joints and pinned trusses. No automatic self-weight, buckling or code checks.",
+    "تحلیل دوبعدی خطی با تغییر شکل کوچک و مقطع یکنواخت متقارن. خمش اویلر–برنولی، اتصال صلب قاب و اتصال مفصلی خرپا. وزن را وارد کنید. تحلیل کمانش بخش جداگانه‌ای دارد. کنترل آیین‌نامه‌ای انجام نمی‌شود.",
+    "Linear small-displacement 2D model with a uniform symmetric section, Euler–Bernoulli bending, rigid frame joints and pinned trusses. Add self-weight explicitly. Buckling is a separate analysis. No code checks.",
   ],
 ];
 $("guideContent").innerHTML =
@@ -62,7 +74,7 @@ function swap() {
   window.switching = true;
   sessionStorage.setItem("switching", "yes");
   localStorage.setItem("language", en ? "fa" : "en");
-  sessionStorage.setItem("work", JSON.stringify({ m, sel, view, saved, historyStack, preset: $("preset").value }));
+  sessionStorage.setItem("work", JSON.stringify({ m, sel, view, saved, historyStack, redoStack, preset: $("preset").value }));
   location.replace(langPage);
 }
 $("language").onclick = swap;
@@ -78,6 +90,7 @@ else {
     sel = w.sel;
     view = w.view;
     historyStack = w.historyStack;
+    redoStack = w.redoStack || [];
     refresh();
   } else replace(examples[0][1]);
 }
@@ -718,6 +731,11 @@ $("vibrate").onclick = () => {
       if (!d.open || output !== $("dynamicResult")) return;
       if (data.hz) modeShape(data);
       else showHistory(data);
+      const report=document.createElement("button");
+      report.textContent=T("گزارش تحلیل","Analysis report");
+      report.id="dynReport";
+      report.onclick=()=>engineeringReport(payload.action,{payload,data});
+      output.prepend(report);
     } catch (err) {
       output.textContent = err.message;
     } finally {

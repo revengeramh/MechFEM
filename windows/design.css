@@ -1,0 +1,304 @@
+#precision {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised, #f4f7f7);
+}
+#precision button,
+#precision label,
+#precision output {
+  font-size: 16px;
+}
+#precision button {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background: none;
+}
+#precision #exact {
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  color: var(--accent, #125b56);
+}
+#precision label {
+  white-space: nowrap;
+}
+#precision output {
+  margin-inline-start: auto;
+  font-family: var(--text);
+  color: var(--accent, #165652);
+}
+#rightMenu {
+  position: fixed;
+  z-index: 50;
+  border: 1px solid var(--line);
+  padding: 5px;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #00152633;
+  background: var(--surface, white);
+}
+#rightMenu button,
+.draftRow {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 5px 15px;
+  border: 0;
+  background: none;
+}
+#rightMenu button:hover {
+  background: #56ad9a2b;
+  color: inherit;
+}
+.draftRow {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+}
+#draftEdit,
+#shelf {
+  max-width: 560px;
+}
+#draftEdit .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#draftEdit select {
+  direction: ltr;
+}
+.bar .extras {
+  gap: 4px;
+}
+.bar .extras button {
+  padding-inline: 9px;
+}
+#redo {
+  color: var(--caption, #445563);
+}
+#reportDialog {
+  width: min(900px, 96vw);
+  padding: 16px 24px;
+}
+#reportDialog .fields {
+  margin: 4px 0;
+}
+#reportDialog .fields input {
+  direction: auto;
+}
+#reportDialog .row {
+  position: sticky;
+  top: -17px;
+  background: var(--surface, #fbfbf8);
+  padding: 8px 0;
+  z-index: 5;
+}
+.viewport {
+  position: relative;
+  direction: ltr;
+}
+#gpu {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  inset: 0;
+}
+#gpu:not([hidden]) + #spacePlot {
+  position: relative;
+  background-color: transparent;
+}
+#gpu:not([hidden]) + #spacePlot .underlay {
+  opacity: 0;
+}
+#cube {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  transform: skewY(-4deg);
+}
+#cube button {
+  padding: 4px 6px;
+  border-radius: 5px;
+  font: 14px "Times New Roman";
+  background: var(--raised, #e6f2f2) !important;
+}
+#cube button:first-child {
+  grid-column: span 2;
+  color: var(--accent, #0f6b61);
+}
+#cube button:hover {
+  box-shadow: 0 0 0 1px #ce9f54;
+}
+.paper {
+  background: white;
+  color: #193849;
+  padding: 22px 34px 34px;
+  border-radius: 12px;
+  border: 1px solid #ccdcda;
+  font: 16px/1.4 var(--text);
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+.paper .mast {
+  font: bold 22px Georgia;
+  direction: ltr;
+  text-align: left;
+  color: #f3cf89;
+  background: #103342;
+  padding: 14px 18px;
+  border-bottom: 4px solid #44b4a3;
+}
+.mast span {
+  float: right;
+  color: white;
+  font: 16px Georgia;
+}
+.paper h1 {
+  font-size: 29px;
+  margin: 12px 0 4px;
+}
+.paper figure {
+  break-inside: avoid;
+  margin: 12px 0;
+  border: 1px solid #d8e6e8;
+  border-radius: 8px;
+  padding: 5px;
+}
+.paper figcaption {
+  font-size: 14px;
+  color: #436372;
+}
+.paper img {
+  width: 100%;
+  height: auto;
+  max-height: 225px;
+  object-fit: contain;
+  display: block;
+}
+.paper .method {
+  background: #edf5f3;
+  padding: 8px 14px;
+  border-inline-start: 3px solid #199c88;
+}
+.paper p {
+  line-height: 1.4 !important;
+  margin: 3px 0;
+}
+.paper h3 {
+  margin-top: 18px;
+  color: #166a65 !important;
+  break-after: avoid;
+}
+.paper table {
+  font-size: 15px;
+  table-layout: fixed;
+  break-inside: auto;
+}
+.paper th,
+.paper td {
+  border-color: #d4e0e3;
+  padding: 6px 3px;
+  color: #183844;
+}
+.paper th {
+  background: #173e51 !important;
+  color: white !important;
+}
+.paper tr:nth-child(even) {
+  background: #edf5f5;
+}
+.paper tr {
+  break-inside: avoid;
+}
+.paper .foot {
+  margin-top: 20px;
+  font-size: 15px;
+}
+@media screen {
+  #printReport {
+    display: none;
+  }
+  #board {
+    height: clamp(280px, 39vh, 625px);
+  }
+}
+@media screen and (max-width: 1290px) {
+  .bar .tag {
+    display: none;
+  }
+  .bar .extras button,
+  .bar button,
+  .bar select {
+    padding-inline: 6px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  #tools button,
+  #precision button {
+    padding-inline: 6px;
+  }
+}
+@media screen and (max-width: 1100px) {
+  .bar strong {
+    display: none;
+  }
+  #precision button,
+  #precision label {
+    font-size: 15px;
+  }
+  #precision output {
+    display: block;
+    min-height: 18px;
+  }
+  #tools {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body:has(#printReport) > :not(#printReport) {
+    display: none !important;
+  }
+  body:has(#printReport) {
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  body:has(#printReport) dialog::backdrop {
+    display: none;
+    background: transparent !important;
+  }
+  #printReport {
+    display: block;
+    border: 0;
+    font-size: 11pt;
+    padding: 0;
+  }
+  #printReport table:has(tbody tr:nth-child(-n + 8):last-child) {
+    break-inside: avoid;
+  }
+  #printReport h3 {
+    font-size: 12pt;
+    margin: 10px 0 4px;
+  }
+  #printReport table {
+    font-size: 9.5pt;
+  }
+  #printReport img {
+    max-height: 46mm;
+  }
+  #printReport td,
+  #printReport th {
+    padding: 2px 2px;
+    line-height: 1.25;
+  }
+  #precision {
+    display: none;
+  }
+}

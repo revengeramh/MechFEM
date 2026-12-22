@@ -755,34 +755,55 @@
         }
       }
 
-      function positiveSolve(K, F, free) {
+      function factorStructure(K, free) {
         const fail = () => {
           throw Error(
             "سازه ناپایدار است. تکیه‌گاه افقی و عمودی، اتصال اعضا و مثلث‌بندی خرپا را بررسی کنید.",
           );
         };
-        const scale = free.map((i) => Math.sqrt(K[i][i]));
-        if (scale.some((d) => !(d > 0))) fail();
-        const A = free.map((i, r) => free.map((j, c) => K[i][j] / scale[r] / scale[c]));
-        const b = free.map((i, r) => F[i] / scale[r]);
-        for (let i = 0; i < A.length; i++) {
-          for (let j = 0; j <= i; j++) {
-            let v = A[i][j];
-            for (let k = 0; k < j; k++) v -= A[i][k] * A[j][k];
-            if (i === j && !(v > 1e-11)) fail();
-            A[i][j] = i === j ? Math.sqrt(v) : v / A[j][j];
+        // Store the lower Cholesky factor by row profile (skyline). Elimination
+        // can introduce fill inside the profile, never to its left.
+        const scale = free.map(i => Math.sqrt(K[i].get(i) || 0));
+        if (scale.some(d => !(d > 0))) fail();
+        const positions = new Map(free.map((i, r) => [i, r]));
+        const first = [], rows = [];
+        for (let i = 0; i < free.length; i++) {
+          const values = K[free[i]];
+          let left = i;
+          for (const [key, value] of values) {
+            const col = positions.get(key);
+            if (value && col < left) left = col;
           }
-          for (let j = 0; j < i; j++) b[i] -= A[i][j] * b[j];
-          b[i] /= A[i][i];
+          first.push(left);
+          const row = new Float64Array(i - left + 1);
+          rows.push(row);
+          for (let j = left; j <= i; j++) {
+            let v = (values.get(free[j]) || 0) / scale[i] / scale[j];
+            const start = first[j], prior = rows[j];
+            for (let k = Math.max(left, start); k < j; k++) v -= row[k-left] * prior[k-start];
+            if (i === j && !(v > 1e-11)) fail();
+            row[j-left] = i === j ? Math.sqrt(v) : v / prior[j-start];
+          }
         }
-        const u = F.map(() => 0);
-        for (let i = b.length - 1; i >= 0; i--) {
-          for (let j = i + 1; j < b.length; j++) b[i] -= A[j][i] * b[j];
-          b[i] /= A[i][i];
-          u[free[i]] = b[i] / scale[i];
-        }
-        return u;
+        return (F) => {
+          const b = free.map((i, r) => F[i] / scale[r]);
+          const u = F.map(() => 0);
+          for (let i = 0; i < b.length; i++) {
+            const left = first[i], row = rows[i];
+            for (let j = left; j < i; j++) b[i] -= row[j-left] * b[j];
+            b[i] /= row[i-left];
+          }
+          for (let i = b.length - 1; i >= 0; i--) {
+            const left = first[i], row = rows[i];
+            b[i] /= row[i-left];
+            for (let j = left; j < i; j++) b[j] -= row[j-left] * b[i];
+            u[free[i]] = b[i] / scale[i];
+          }
+          return u;
+        };
       }
+
+      let lastStructure = null;
 
       function solve(m) {
         validate(m);
@@ -796,8 +817,10 @@
         const [E, area, inertia, outer] = section,
           EA = E * 100 * area,
           EI = E * 0.01 * inertia;
+        const signature = JSON.stringify([kind, section, nodes.map(r => r.slice(0,3)), edges.map(e => e.slice(0,2))]);
+        const prior = lastStructure?.signature === signature ? lastStructure : null;
         const F = nodes.flatMap((r) => r.slice(3)),
-          K = F.map(() => F.map(() => 0)),
+          K = prior ? prior.K : F.map(() => new Map()),
           free = [];
         nodes.forEach((r, i) => {
           const lock = [
@@ -851,14 +874,27 @@
             for (let t = 0; t < 6; t++) {
               if (!T[r][t]) continue;
               F[ids[t]] += T[r][t] * f[r];
+              if (prior) continue;
               for (let v = 0; v < 6; v++)
-                for (let w = 0; w < 6; w++) K[ids[t]][ids[w]] += T[r][t] * k[r][v] * T[v][w];
+                for (let w = 0; w < 6; w++) {
+                  const value = T[r][t] * k[r][v] * T[v][w];
+                  if (value) {
+                    const row = K[ids[t]], col = ids[w];
+                    row.set(col, (row.get(col) || 0) + value);
+                  }
+                }
             }
           return { i, j, L, c, s, T, ids, k, f, q0, q1 };
         });
         const dot = (row, u) => row.reduce((sum, x, i) => sum + x * u[i], 0);
-        const u = positiveSolve(K, F, free),
-          R = K.map((row, i) => dot(row, u) - F[i]);
+        const factor = prior ? prior.factor : factorStructure(K, free);
+        lastStructure = {signature, K, factor};
+        const u = factor(F);
+        const R = K.map((row, i) => {
+          let value = -F[i];
+          for (const [j, k] of row) value += k * u[j];
+          return value;
+        });
         const balance = (values) =>
           nodes.reduce(
             ([a, b, t], [x, y], i) => {
@@ -923,14 +959,17 @@
             .map(at);
           return { i, j, L, c, s, samples, at, N };
         });
-        const all = members.flatMap((t) => t.samples);
-        const peaks = Object.fromEntries(
-          ["N", "V", "M", "D", "stress"].map((key) => [
-            key,
-            all.reduce((v, x) => Math.max(v, Math.abs(x[key])), 0),
-          ]),
-        );
-        return { R, u, members, applied, support, peaks };
+        const peaks = {N:0, V:0, M:0, D:0, stress:0};
+        for (const part of members) for (const p of part.samples) {
+          if (p.N > peaks.N || -p.N > peaks.N) peaks.N = p.N < 0 ? -p.N : p.N;
+          if (p.V > peaks.V || -p.V > peaks.V) peaks.V = p.V < 0 ? -p.V : p.V;
+          if (p.M > peaks.M || -p.M > peaks.M) peaks.M = p.M < 0 ? -p.M : p.M;
+          if (p.D > peaks.D) peaks.D = p.D;
+          if (p.stress > peaks.stress) peaks.stress = p.stress;
+        }
+        const stiffness = () => K.flatMap((row, i) =>
+          Array.from(row, ([j, k]) => [i, j, k]).filter(([, j, k]) => j >= i && k !== 0));
+        return { R, u, members, applied, support, peaks, stiffness, F, free };
       }
 
       const $ = (id) => document.getElementById(id);
@@ -994,7 +1033,7 @@
         tool = "select",
         start = null,
         view = "R",
-        historyStack = [],
+        historyStack = [], redoStack = [],
         saved,
         drag = null;
       let W, H, z, ox, oy;
@@ -1016,6 +1055,7 @@
       }
       function replace(data, blank = false) {
         validate(data);
+        window.draft?.validateRules(data);
         if (m && dirty() && !confirm("تغییرات ذخیره‌نشده کنار گذاشته شوند؟")) return;
         $("preset").value = examples.some((e) => e[1] === data)
           ? String(examples.findIndex((e) => e[1] === data))
@@ -1023,6 +1063,8 @@
         m = clone(data);
         saved = JSON.stringify(m);
         historyStack = [];
+        redoStack = [];
+        window.draft?.reset();
         view = "R";
         start = null;
         $("type").value = m.kind;
@@ -1044,6 +1086,7 @@
           oldSel = sel;
         try {
           fn();
+          window.draft?.constrain();
           // Frame elements have the same three global degrees of freedom.
           if (m.kind === "beam" && m.nodes.some((r) => r[1] !== 0)) {
             m.kind = "frame";
@@ -1057,6 +1100,8 @@
           if (JSON.stringify(old) !== JSON.stringify(m)) {
             $("preset").value = "";
             historyStack.push(old);
+            redoStack = [];
+            window.draft?.changed();
             if (historyStack.length > 80) historyStack.shift();
           }
           if (refit) fit();
@@ -1116,6 +1161,8 @@
       }
       function endpoint(p, axisLock) {
         const pos = world(p);
+        const target = window.draft?.snapAt(p, axisLock);
+        if (target) return target.pos;
         const anchor = start === null ? null : m.nodes[start];
         if (anchor) {
           const [x, y] = point(anchor),
@@ -1137,6 +1184,7 @@
         update(() => {
           let j = m.nodes.findIndex((r) => dist(r, pos) < 1e-8);
           if (j < 0) j = m.nodes.push(node(...pos)) - 1;
+          window.draft?.connectAt(j);
           if (start !== null && start !== j) m.edges.push(bar(start, j));
           sel = ["n", j];
           start = j;
@@ -1250,7 +1298,8 @@
       };
       svg.oncontextmenu = (e) => {
         e.preventDefault();
-        setTool("select");
+        if (tool === "select" && window.draft) window.draft.context(e);
+        else setTool("select");
       };
       svg.onwheel = (e) => {
         e.preventDefault();
@@ -1281,6 +1330,7 @@
         $("kind").textContent =
           kinds[m.kind] + " دو‌بعدی • " + m.nodes.length + " گره • " + m.edges.length + " عضو";
         $("undo").disabled = !historyStack.length;
+        window.draft?.sync();
         $("lesson").textContent = {
           beam: "برای تیر ساده، یک سر مفصلی و سر دیگر غلتکی بگذارید. روی عضو بزنید تا بار گسترده بدهید. برای بار متمرکز، عضو را تقسیم کنید.",
           truss:
@@ -1461,7 +1511,7 @@
           const l = Math.hypot(X - x, Y - y),
             c = (X - x) / l,
             s = (y - Y) / l;
-          const selected = sel && sel[0] === "e" && sel[1] === k;
+          const selected = (sel && sel[0] === "e" && sel[1] === k) || window.draft?.includes(k);
           if (selected) html += line(x, y, X, Y, "var(--selection, #b9e9e2)", 13);
           html += line(x, y, X, Y, diagram ? muted : "var(--member, #244460)", diagram ? 2 : 5, 'class="member"');
           if (diagram) {
@@ -1938,6 +1988,7 @@
         update(() => {
           if (t === "e") m.edges.splice(i, 1);
           else {
+            window.draft?.removeJoint(i);
             m.nodes.splice(i, 1);
             m.edges = m.edges
               .filter(([a, b]) => a !== i && b !== i)
@@ -1948,7 +1999,9 @@
       };
       $("undo").onclick = () => {
         if (historyStack.length) {
+          redoStack.push(m);
           m = historyStack.pop();
+          window.draft?.changed();
           $("type").value = m.kind;
           ans = null;
           sel = null;
@@ -1979,8 +2032,8 @@
       };
       $("print").onclick = () => window.print();
       window.onkeydown = (e) => {
-        if (e.key === "Escape") setTool("select");
-        if (e.ctrlKey && e.key.toLowerCase() === "z" && e.target.tagName !== "INPUT") {
+        if (e.key === "Escape") { window.draft?.reset(); setTool("select"); }
+        if (!e.defaultPrevented && e.ctrlKey && e.key.toLowerCase() === "z" && e.target.tagName !== "INPUT") {
           e.preventDefault();
           $("undo").click();
         }

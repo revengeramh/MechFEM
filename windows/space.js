@@ -96,6 +96,7 @@ function validateSpace(v) {
   function invalidate() {
     version++;
     dirty3 = true;
+    localDrafts.record("space",data);
     result = null;
     $("spaceOut").replaceChildren();
     $("spaceStatus").textContent = "";
@@ -122,6 +123,7 @@ function validateSpace(v) {
     remember();
     layout();
   }
+  let renderSolid, queued=false;
   function draw3() {
     const graph = $("spacePlot");
     const c = Math.cos(yaw),
@@ -144,6 +146,10 @@ function validateSpace(v) {
     const accent = "var(--curve,#118075)",
       cold = "var(--tension,#216bc4)",
       warm = "var(--load,#cc5918)";
+    const depth = data.nodes.map(([x,y,z])=>scale*(a*(s*x+c*y)+b*z));
+    const center = (Math.max(...depth)+Math.min(...depth))/2;
+    const active = $("solid").checked && renderSolid?.(data,result,pts,depth.map(v=>v-center),scale);
+    $("gpu").hidden = !active;
     let html = "";
     ["X", "Y", "Z"].forEach((v, i) => {
       const [x, y] = project([+(i === 0), +(i === 1), +(i === 2)]);
@@ -158,7 +164,7 @@ function validateSpace(v) {
           : result.axial[k] > 0
             ? cold
             : warm;
-      html += line(...pts[i], ...pts[j], color, 4);
+      html += line(...pts[i], ...pts[j], color, 4, active ? 'class="underlay"' : "");
     }
     if (result && $("showMoved").checked) {
       const mag = Math.max(...result.u.map((r) => Math.hypot(...r.slice(0, 3))));
@@ -270,8 +276,12 @@ function validateSpace(v) {
         .join("")}</div></details>
       <div class="row"><select id="first3"></select> ↔ <select id="second3"></select><button id="addEdge">+ ${T("عضو", "Member")}</button></div>
       <div class="row"><select id="edgeList" dir="ltr"></select><button id="removeEdge" class="danger">${T("حذف عضو", "Remove member")}</button></div></section>
-      <div><div class="row"><span class="tag" id="spaceCount"></span><span class="spacer"></span><button id="join3">${T("رسم عضو", "Draw member")}</button><button id="reset3">${T("نمای اولیه", "Reset view")}</button></div>
+      <div><div class="row"><span class="tag" id="spaceCount"></span><span class="spacer"></span><label><input type="checkbox" id="solid"> WebGL</label><button id="join3">${T("رسم عضو", "Draw member")}</button><button id="reset3">${T("نمای اولیه", "Reset view")}</button></div>
+      <div class="viewport"><canvas id="gpu" hidden width="1340" height="784"></canvas>
       <svg id="spacePlot" viewBox="0 0 670 392" aria-label="3D"></svg>
+      <div id="cube" dir="ltr">
+        <button data-face="xy">XY</button><button data-face="xz">XZ</button><button data-face="yz">YZ</button>
+      </div></div>
       <label><input id="showMoved" type="checkbox" checked> ${T("خط‌چین سبز، اتصال گره‌های جابه‌جا شده با بزرگ‌نمایی", "Green dashes join displaced nodes at exaggerated scale")}</label>
       <p class="sub" id="spaceTip"></p></div></div>
       <p role="status" class="error" id="spaceStatus"></p><div id="spaceOut"></div>`;
@@ -356,6 +366,21 @@ function validateSpace(v) {
       tip();
     };
     const g = $("spacePlot");
+    renderSolid=null;
+    $("solid").onchange=()=>{
+      if($("solid").checked&&!renderSolid)renderSolid=memberRenderer($("gpu"));
+      if(!renderSolid){
+        $("solid").checked=false;
+        message(T("WebGL در دسترس نیست. نمایش خطی فعال است.","WebGL is unavailable. Using wireframe."));
+      }
+      draw3();
+    };
+    $("gpu").onwebglcontextlost=()=>{$("solid").checked=false;draw3()};
+    $("cube").onclick=e=>{
+      if(!e.target.dataset.face)return;
+      [yaw,pitch]={xy:[0,-Math.PI/2],xz:[0,0],yz:[-Math.PI/2,0]}[e.target.dataset.face];
+      draw3();
+    };
     let drag = null;
     g.onpointerdown = (e) => {
       if (e.target.dataset.node !== undefined) {
@@ -379,7 +404,7 @@ function validateSpace(v) {
       if (drag) {
         yaw = drag[2] + (e.clientX - drag[0]) * 0.009;
         pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.009));
-        draw3();
+        if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw3()})}
       }
     };
     g.onlostpointercapture =
@@ -397,9 +422,13 @@ function validateSpace(v) {
     }
     $("export3").onclick = () => {
       if (valid()) {
-        downloadFile("MechFEM-3D.json", JSON.stringify(data, null, 2), "application/json");
-        dirty3 = false;
-        remember();
+        const snapshot = JSON.stringify(data);
+        downloadFile("MechFEM-3D.json", JSON.stringify(data, null, 2), "application/json", () => {
+          if (JSON.stringify(data) === snapshot) {
+            dirty3 = false;
+            remember();
+          }
+        });
       }
     };
     $("import3").onclick = () => $("read3").click();
@@ -472,7 +501,7 @@ function validateSpace(v) {
       T("نیروهای انتهایی محلی", "Local end actions"),
     ];
     $("spaceOut").innerHTML =
-      `<div class="row"><h3>${T("بیشترین جابه‌جایی گره", "Peak nodal movement")} · ${fmt(peak)} mm</h3><span class="spacer"></span><button id="csv3">CSV ↓</button></div>
+      `<div class="row"><h3>${T("بیشترین جابه‌جایی گره", "Peak nodal movement")} · ${fmt(peak)} mm</h3><span class="spacer"></span><button id="report3">${T("گزارش","Report")}</button><button id="csv3">CSV ↓</button></div>
       <p>${T("آبی برای کشش، نارنجی برای فشار. تنش محوری خمش را در بر نمی‌گیرد.", "Blue indicates tension and orange compression. Direct stress excludes bending.")}</p>` +
       tables
         .map(
@@ -480,6 +509,7 @@ function validateSpace(v) {
             `<details ${i === 0 ? "open" : ""}><summary>${labels[i]}</summary><div dir="ltr" class="scrollTable">${table(h, r)}</div></details>`,
         )
         .join("");
+    $("report3").onclick=()=>engineeringReport("space",{data,result,tables,labels});
     $("csv3").onclick = () =>
       downloadFile(
         "MechFEM-3D.csv",
@@ -491,6 +521,11 @@ function validateSpace(v) {
       );
     d.scrollTop = 0;
   }
+  window.recoverSpace = draft=>{
+    const next=validateSpace(draft);
+    switchModel(next);
+    if(data===next){dirty3=true;remember();d.showModal()}
+  };
   $("space3").onclick = () => {
     if (!d.children.length) layout();
     d.showModal();

@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## [0.5.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.5.0) · Windows
+
+- Reused a sparse planar factorization for load edits and added a persistent numerical worker with bounded caching. [Performance measurements](docs/performance.md)
+- Added dimension and direction constraints, midpoint and crossing snaps, group selection, array, mirror, move, trim, extend and redo.
+- Added local draft recovery, planar .mfem files, optional shaded WebGL members and principal 3D projections.
+- Added bilingual engineering reports with PDF, Word and Excel export and an optional planar stiffness appendix.
+
 ## [0.4.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.4.0) · Windows
 
 - Added editable 3D space trusses and frames, nodal loading, support reactions, local end actions and CSV export.

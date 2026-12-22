@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.4.0.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.5.0.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -13,7 +13,32 @@ external browser tab, network service or account is needed. Choose a writable in
 
 The welcome panel can open the bridge example or the main workspace. The star link opens GitHub in your browser. No account action is automated. To revisit the greeting or undo **Don’t show again**, choose **Support → Show welcome message**. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
 
+## Precision sketching
+
+- **L** opens **Length & angle**. Enter a start point in metres, a length and a counterclockwise angle from +X. Use 90° to draw upwards and −90° to draw downwards. Drawing off the beam axis changes a beam to a frame.
+- Enable **Snap** to find midpoints and interior intersections. Placing an endpoint there splits the member and interpolates its distributed load. Crossing two lines without placing a joint leaves them unconnected.
+- Double-click a member for **Dimension**. Its second joint follows the first. **Constraints** replaces the previous dimension or direction with a horizontal, vertical, parallel or perpendicular rule. Select **Release** to remove the rule. An inconsistent edit is rejected.
+- In selection mode, Ctrl-click members or drag from empty space around their endpoints. Use **Move** to translate all selected joints, including shared ones. **Mirror** about X = constant or Y = constant and **Array** copy geometry. Assign loads, restraints and constraints separately to new joints and members. Existing joints at matching coordinates are reused.
+- Right-click for the editing menu. **Trim** and **Extend** move one free, unloaded and unshared end to a reference member. Distributed loads follow their original linear slope. Inspect the resulting end values.
+- Use **F** to fit, **Esc** to exit drawing, **Ctrl+Z** to undo and **Ctrl+Y** or **Ctrl+Shift+Z** to redo.
+
+## Saving and recovery
+
+**Ctrl+S** saves 2D geometry, loads, supports, section and geometric rules as a JSON-based `.mfem` file. Use **Ctrl+O** for this format or older planar JSON files. Save the 3D model separately in its editor.
+
+Open **Recovery** for up to ten recent drafts across the 2D and 3D editors on this Windows profile. Edits in quick succession can share one entry. **Clear drafts** removes the local history after confirmation. Store permanent work separately. Removing profile data may erase recovery copies.
+
+## Engineering reports
+
+Select **Report** after a successful solution. Enter a project name and analyst, check the figures and units, and select PDF (A4), Word (.docx) or Excel (.xlsx). Office is optional. Numerical results are stored as numbers in the workbook. Each analysis includes its own output tables. Long response histories are easiest to filter in Excel.
+
+For planar statics the report shows the support reactions and a bending moment or axial force diagram. **Stiffness appendix** adds the load and displacement vectors and the nonzero upper triangle of the symmetric global stiffness matrix. Indices start at 1 with X, Y and rotation for each node. Truss rotations are unused. Mirror the off-diagonal entries to reconstruct K. Use metres, kN and radians with this appendix.
+
+See [benchmark results and reproduction steps](performance.md) for the solver and Windows worker.
+
 ## 3D analysis
+
+Use **XY**, **XZ** or **YZ** for a principal view, **Reset view** to return to the default orientation and **WebGL** for shaded members where supported. Member thickness is illustrative. Reports use line diagrams.
 
 Choose **3D analysis** to work independently of the planar sketch. Try the tripod and click **Solve 3D**. Drag the background to orbit. Select a joint to set coordinates in m, nodal forces in kN and frame moments in kN·m. Checked axes are restrained. **New model** starts with one restrained node in the selected structural type. Add nodes, then choose **Draw member** and pick two nodes. Use the node lists if two points overlap in projection.
 
@@ -93,12 +118,12 @@ An exit code of zero indicates success. The static interface is assembled
 from src/mechfem/studio.html and the localized resources in windows/.
 When editing Persian strings, keep windows/en.json in sync.
 
-To run the optional appearance test, install Edge and Node.js, then run the following from the repository root.
+To run the optional appearance, sketch and report tests, install Edge and Node.js, then run the following from the repository root.
 
 ```powershell
 python windows/compose.py
 npm install --no-save --package-lock=false playwright-core
-node --test tests/appearance.cjs
+node --test tests/appearance.cjs tests/draft.cjs
 ```
 
 ## Modeling assumptions and limits

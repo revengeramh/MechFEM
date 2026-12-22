@@ -31,7 +31,7 @@ const intro = panel("welcome", T("خوش آمدید", "Welcome"));
 const supportPanel = panel("supportPanel", T("پشتیبانی", "Support"));
 const maker = T("امیرمسعود هادی", "AmirMasouD Hadi");
 const emblem = `<div class="sky" dir="ltr">
-  <div class="brand">MechFEM <span>v0.4.0</span></div>
+  <div class="brand">MechFEM <span>v0.5.0</span></div>
   <svg viewBox="0 0 720 154" aria-hidden="true">
     <path class="draft" d="M0 120H720 M20 130H700 M235 0V154 M440 0V154 M645 0V154 M0 28H720"/>
     <g class="wire" fill="none" stroke-linejoin="round">
@@ -80,7 +80,7 @@ supportPanel.innerHTML =
   closeButton +
   `
   <h2>${T("پشتیبانی و ارتباط با سازنده", "Support & feedback")}</h2>
-  <p>${maker} · <bdi>MechFEM 0.4.0</bdi></p>
+  <p>${maker} · <bdi>MechFEM 0.5.0</bdi></p>
   <p class="sub">${T("برای گزارش خطا، نسخهٔ برنامه و مراحلی را که به خطا منتهی شد بنویسید. فایل شخصی را در گزارش عمومی قرار ندهید.", "Include the app version and steps to reproduce the issue. Keep private files out of public reports.")}</p>
   ${[
     ["email", T("ایمیل", "Email"), "amirmasoodhadi@gmail.com"],
@@ -115,9 +115,16 @@ function columnExample() {
   return example;
 }
 
-function downloadFile(name, text, type) {
+const pendingDownloads = new Map();
+window.projectFinished = (uri, ok) => {
+  const finish = pendingDownloads.get(uri);
+  pendingDownloads.delete(uri);
+  if (ok && finish) finish();
+};
+function downloadFile(name, text, type, finish) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type }));
+  if (finish && bridge) pendingDownloads.set(a.href, finish);
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -231,6 +238,11 @@ $("buckle").onclick = () => {
           )
           .join("");
       };
+      const report=document.createElement("button");
+      report.textContent=T("گزارش کمانش","Buckling report");
+      report.id="buckReport";
+      report.onclick=()=>engineeringReport("buckle",{data,axial,result,p,target});
+      out.prepend(report);
       $("buckMode").onchange = render;
       render();
     } catch (e) {

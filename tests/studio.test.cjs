@@ -88,3 +88,35 @@ test("Bridge example matches a section cut and virtual work at joint B", () => {
     close(1000 * u[4], -1000 * work / (15 * 1e6)); // mm, EA = 1e6 kN
   }
 });
+
+test("Sparse upper triangle reconstructs support and free DOF residuals", () => {
+  for (const [, m] of examples) {
+    const { stiffness, u, R, F, free } = solve(m);
+    const residual = F.map(x => -x);
+    for(const [i,j,x] of stiffness()){
+      assert.ok(i<=j && x!==0);
+      residual[i]+=x*u[j];
+      if(j!==i) residual[j]+=x*u[i];
+    }
+    residual.forEach((r,i)=>close(r,R[i]));
+    free.forEach(i=>close(residual[i],0));
+  }
+});
+test("Repeated solves refresh loads, geometry, section, and supports", () => {
+  const m = model("frame", [node(0,0,3),node(4,0,0,0,-1)], [bar(0,1)]);
+  const d = solve(m).u[4];
+  m.nodes[1][4] = -2;
+  close(solve(m).u[4],2*d);
+  m.edges[0] = bar(0,1,1);
+  close(solve(m).R[1],6);
+  m.edges[0] = bar(0,1);
+  m.nodes[1][0] = 2;
+  close(solve(m).u[4],d/4);
+  m.section[2] *= 2;
+  close(solve(m).u[4],d/8);
+  m.nodes[1][2] = 2;
+  close(solve(m).u[4],0);
+  m.nodes[1][2] = 0;
+  m.nodes[0][2] = 1;
+  assert.throws(()=>solve(m));
+});

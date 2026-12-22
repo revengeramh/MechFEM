@@ -2,10 +2,10 @@ Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
-VIProductVersion "0.4.0.0"
+VIProductVersion "0.5.0.0"
 VIAddVersionKey "ProductName" "MechFEM"
 VIAddVersionKey "FileDescription" "MechFEM installer"
-VIAddVersionKey "FileVersion" "0.4.0"
+VIAddVersionKey "FileVersion" "0.5.0"
 VIAddVersionKey "LegalCopyright" "AmirMasouD Hadi"
 Name "MechFEM"
 OutFile "..\dist\MechFEM-Setup.exe"
@@ -15,7 +15,7 @@ SetCompressor /SOLID lzma
 !define MUI_ICON "mark.ico"
 !define MUI_UNICON "mark.ico"
 !define MUI_WELCOMEPAGE_TITLE "MechFEM"
-!define MUI_WELCOMEPAGE_TEXT "2D structural analysis, vibration and dynamics.$\r$\n$\r$\nDesign and direction by AmirMasouD Hadi.$\r$\n$\r$\nRequires Windows x64 and Microsoft Edge WebView2 Runtime."
+!define MUI_WELCOMEPAGE_TEXT "2D and 3D structural analysis, buckling, dynamics and engineering reports.$\r$\n$\r$\nDesign and direction by AmirMasouD Hadi.$\r$\n$\r$\nRequires Windows x64 and Microsoft Edge WebView2 Runtime."
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckDestination
 !insertmacro MUI_PAGE_DIRECTORY
@@ -44,7 +44,7 @@ Section
   CreateShortcut "$SMPROGRAMS\MechFEM.lnk" "$INSTDIR\MechFEM.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayName" "MechFEM"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayVersion" "0.4.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayVersion" "0.5.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayIcon" "$INSTDIR\MechFEM.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "Publisher" "AmirMasouD Hadi"
 SectionEnd

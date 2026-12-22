@@ -109,16 +109,43 @@ def calculate(request):
             "v":result["velocity"][:,target].tolist(),"a":result["acceleration"][:,target].tolist()}
 
 
+# A process belongs to one Windows session. Never retain photos or failures.
+class Engine:
+    def __init__(self, limit=8 * 1024 * 1024):
+        self.cache = {}
+        self.limit = limit
+        self.used = 0
+
+    def respond(self, raw):
+        try:
+            data = json.loads(raw)
+            if data.get("action") == "vision":
+                from vision import read_image
+                return json.dumps(read_image(data), allow_nan=False)
+            key = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            if key in self.cache:
+                self.cache[key] = self.cache.pop(key)
+                return self.cache[key]
+            value = json.dumps(calculate(data), allow_nan=False, separators=(",", ":"))
+            size = len(key) + len(value)
+            if size <= self.limit:
+                while self.used + size > self.limit or len(self.cache) >= 12:
+                    first = next(iter(self.cache))
+                    self.used -= len(first) + len(self.cache.pop(first))
+                self.cache[key] = value
+                self.used += size
+            return value
+        except Exception as exc:
+            code = str(exc)
+            known = ("fixed", "steps", "parameters", "network", "key", "image",
+                     "geometry", "mechanism", "compression", "mesh")
+            return json.dumps({"error": code if code in known else "invalid"})
+
+
 if __name__ == "__main__":
-    try:
-        data = json.loads(sys.stdin.buffer.read(6000000))
-        if data.get("action") == "vision":
-            from vision import read_image
-            response = read_image(data)
-        else:
-            response = calculate(data)
-        print(json.dumps(response, allow_nan=False))
-    except Exception as exc:
-        code = str(exc)
-        print(json.dumps({"error":code if code in ("fixed","steps","parameters","network","key","image",
-                                                    "geometry","mechanism","compression","mesh") else "invalid"}))
+    engine = Engine()
+    if sys.argv[1:] == ["--worker"]:
+        for line in sys.stdin.buffer:
+            print(engine.respond(line) if len(line) <= 6000001 else '{"error":"invalid"}', flush=True)
+    else:
+        print(engine.respond(sys.stdin.buffer.read(6000000)))

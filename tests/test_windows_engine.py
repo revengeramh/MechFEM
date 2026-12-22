@@ -85,3 +85,45 @@ def test_space_interface_units():
                    edges=[[0,1]], fixed=[[1]*6,[0]*6], section=[200,50,8000,6000,77,9000])))
     assert r["u"][1][2] == pytest.approx(-.016)
     assert r["reactions"][0][3] == pytest.approx(-1000)
+
+
+def test_worker_reuses_only_successful_results(monkeypatch):
+    import json
+    calls = []
+
+    def solve(data):
+        calls.append(data["frequency"])
+        if data["frequency"] < 0:
+            raise ValueError("parameters")
+        return {"value": data["frequency"]}
+
+    monkeypatch.setattr(engine, "calculate", solve)
+    worker = engine.Engine()
+    for i in [5, 5, 6, -1, -1, 5]:
+        result = json.loads(worker.respond(json.dumps(dict(request(), frequency=i))))
+        assert result == ({"value": i} if i > 0 else {"error": "parameters"})
+    assert calls == [5, 6, -1, -1]
+    assert len(worker.cache) == 2
+    assert "error" in json.loads(worker.respond(b"{"))
+    assert len(worker.cache) == 2
+
+
+def test_worker_enforces_size_and_count_limits(monkeypatch):
+    import json
+    monkeypatch.setattr(engine, "calculate", lambda d: {"n": d["n"]})
+    for limit in [1, 47, 2048]:
+        worker = engine.Engine(limit=limit)
+        for n in range(30):
+            assert json.loads(worker.respond(json.dumps({"n": n}))) == {"n": n}
+            assert worker.used == sum(len(k) + len(v) for k, v in worker.cache.items())
+            assert worker.used <= limit
+        assert len(worker.cache) == {1: 0, 47: 2, 2048: 12}[limit]
+
+
+def test_worker_never_caches_vision(monkeypatch):
+    import sys
+    import types
+    monkeypatch.setitem(sys.modules, "vision", types.SimpleNamespace(read_image=lambda d: {}))
+    worker = engine.Engine()
+    assert worker.respond('{"action":"vision","image":"mock"}') == "{}"
+    assert not worker.cache
