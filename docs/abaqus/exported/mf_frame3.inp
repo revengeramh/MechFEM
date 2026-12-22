@@ -1,0 +1,35 @@
+*Heading
+MechFEM: Linear static model
+** SI: m, N, Pa; Abaqus/Standard, small-displacement static only.
+*Node, nset=ALLN
+1, 0, 0, 0
+2, 2, 0, 0
+*Element, type=B33, elset=ALLE
+1, 1, 2
+*Elset, elset=MEMBER_1
+1
+*Beam General Section, section=GENERAL, elset=MEMBER_1
+0.01, 2e-05, 0, 3e-05, 4e-05
+0, 1, 0
+200000000000, 80000000000
+*Boundary
+1, 1, 1
+1, 2, 2
+1, 3, 3
+1, 4, 4
+1, 5, 5
+1, 6, 6
+*Step, name=LINEAR_STATIC, nlgeom=NO
+*Static
+1., 1., 1.e-5, 1.
+*Cload
+2, 1, 1000
+2, 2, -2000
+2, 3, -3000
+2, 4, 1000
+*Output, field
+*Node Output, nset=ALLN
+U, RF, UR, RM
+*Element Output, elset=ALLE
+SF, SM
+*End Step

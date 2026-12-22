@@ -57,3 +57,9 @@ def test_invalid_export_does_not_drop_loads_or_geometry():
     with pytest.raises(ValueError):write_abaqus_inp([[0,0],[1,0]],[[0,1]],1e6,.1,[0,0,0,0],[0,1],distributed=[[1,1]])
     with pytest.raises(ValueError):write_abaqus_inp([[0,0],[1,0]],[[0,1]],1e6,.1,[0,0,0,0],[])
     with pytest.raises(ValueError):write_abaqus_inp([[0,0],[1,0],[3,0]],[[0,1]],1e6,.1,[0]*6,[0,1])
+
+
+def test_archived_real_abaqus_export_cases_are_reproducible():
+    from examples.abaqus_export_validation import decks,HERE,compare_reference
+    for name,deck in decks().items():assert (HERE/(name+'.inp')).read_text(encoding='ascii')==deck
+    count,error=compare_reference();assert count==20 and error<.00001

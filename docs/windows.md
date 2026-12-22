@@ -361,6 +361,7 @@ SI, converts the current sketch's loads and restraints, and uses T2D2/T3D2
 or Euler–Bernoulli B23/B33. Uniform planar line loads are actual Abaqus
 DLOADs. Varying line loads require an explicit checkbox because consistent
 nodal equivalents reproduce the nodal solution, not interior member
-stresses/forces. Such files contain the warning. The new exporter has not
-been run in proprietary Abaqus; validate the deck and results in Abaqus/Standard.
+stresses/forces. Such files contain the warning. Five generated benchmark decks were solved in Abaqus/Standard 2023 with
+analytical agreement; [see the validation archive](abaqus/exported/README.md).
+Verify each new deck and its results in Abaqus/Standard.
 No modal, transient, nonlinear, plate or shell analysis settings transfer.

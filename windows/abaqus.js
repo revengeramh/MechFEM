@@ -4,7 +4,7 @@
   window.showAbaqusExport=model=>{
     ++ticket;const data=structuredClone(model),spatial=["truss3","frame3"].includes(data.kind),beam=["beam","frame","frame3"].includes(data.kind),type=beam?(spatial?"B33":"B23"):(spatial?"T3D2":"T2D2"),varying=!spatial&&beam?data.edges.filter(e=>e[2]!==e[3]).length:0;
     d.innerHTML=closeButton+`<h2>${T("خروجی فایل ورودی Abaqus/Standard","Abaqus/Standard input file export")}</h2><p dir="ltr">${type} · ${T("تحلیل استاتیک خطی","Linear static")} · SI (m, N, Pa)</p>
-      <p>${T("مدل فعلی، مقطع مشترک، قیود صفر و بارهای استاتیک منتقل می‌شوند. این فایل در Abaqus اجرا نشده است؛ تحلیل و صحت نتایج را در آن نرم‌افزار بررسی کنید.","Transfers current model, shared section, zero restraints and static loads. The deck has not been run in Abaqus; verify analysis and results in that software.")}</p>
+      <p>${T("مدل فعلی، مقطع مشترک، قیود صفر و بارهای استاتیک منتقل می‌شوند. پنج نمونه مرجع در Abaqus 2023 اعتبارسنجی شده‌اند؛ مدل جدید را در آن نرم‌افزار بررسی کنید.","Transfers current model, shared section, zero restraints and static loads. Five reference decks have been validated in Abaqus 2023; verify each new model in that software.")}</p>
       <p>${T("مودال، غیرخطی، صفحات و پوسته‌ها در این خروجی پشتیبانی نمی‌شوند.","Modal, nonlinear, plate and shell models are not supported by this export.")}</p>
       <label>${T("نسبت پواسون (برای ماده الاستیک)","Poisson ratio (elastic material)")}<input id="abNu" type="number" step="any" value="0.3" ${spatial&&beam?"disabled":""}></label>
       ${spatial&&beam?`<p>${T("مدول برشی G از مدل سه‌بعدی استفاده می‌شود.","Shear modulus G is taken from the spatial frame model.")}</p>`:""}
