@@ -203,3 +203,29 @@ test("Deformation display scale and phase have physical units and zero-state lim
   close(deformationPhase(.5,1,true),-1);
   close(deformationPhase(0,1,true),1);
 });
+
+test("Nominal section meshes preserve dimension, voids and local frame axes",()=>{
+  const {matchingProfile,nominalProfileGeometry,sectionBasis}=require("../windows/profile.js");
+  const {sections}=require("../src/mechfem/catalog.json");
+  const area=tri=>Math.abs((tri[1][1]-tri[0][1])*(tri[2][2]-tri[0][2])-(tri[1][2]-tri[0][2])*(tri[2][1]-tri[0][1]))/2;
+  for(const s of sections){
+    const model={kind:"truss3",profile:s.name,section:[200,s.A_cm2,1,1,80,1]};
+    assert.equal(matchingProfile(model).name,s.name);
+    const mesh=nominalProfileGeometry(s),vertices=mesh.triangles.flat();
+    assert.ok(vertices.every(v=>v.length===3&&v.every(Number.isFinite)));
+    const bounds=j=>Math.max(...vertices.map(v=>v[j]))-Math.min(...vertices.map(v=>v[j]));
+    close(bounds(1),s.b_mm/1000);close(bounds(2),s.h_mm/1000);
+    const {b_mm:b,h_mm:h,tw_mm:w,tf_mm:f}=s;
+    const expected=(s.family==="SHS"?b*h-(b-2*w)*(h-2*f):s.family==="CHS"?Math.PI*((h/2)**2-(h/2-w)**2):2*b*f+w*(h-2*f))*1e-6;
+    const cap=mesh.triangles.filter(tri=>tri.every(v=>v[0]===0)).reduce((sum,t)=>sum+area(t),0);
+    assert.ok(Math.abs(cap/expected-1)<.002);
+    assert.equal(mesh.loops.length,["SHS","CHS"].includes(s.family)?2:1);
+    model.section[1]*=1.1;assert.equal(matchingProfile(model),null);
+  }
+  assert.deepEqual(sectionBasis([0,0,0],[1,0,0]),[[1,0,0],[0,1,0],[0,0,1]]);
+  assert.deepEqual(sectionBasis([0,0,0],[0,0,1]),[[0,0,1],[1,0,0],[0,1,0]]);
+  assert.equal(sectionBasis([0,0,0],[0,0,0]),null);
+  const frame={kind:"frame3",profile:"IPE 200",section:[200,28.5,1940,142,77,6.92]};
+  assert.equal(matchingProfile(frame).name,"IPE 200");
+  frame.section[2]=1941;assert.equal(matchingProfile(frame),null);
+});

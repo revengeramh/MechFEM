@@ -65,7 +65,9 @@ function validateSpace(v) {
     )
   )
     throw Error("Invalid model");
-  return { kind: v.kind, nodes: v.nodes, edges: v.edges, section: v.section, fixed: v.fixed };
+  const out={ kind: v.kind, nodes: v.nodes, edges: v.edges, section: v.section, fixed: v.fixed };
+  if(matchingProfile(v))out.profile=v.profile;
+  return out;
 }
 (() => {
   const d = panel("spaceDialog", T("تحلیل سه‌بعدی", "3D analysis"));
@@ -135,6 +137,14 @@ function validateSpace(v) {
     layout();
   }
   let renderSolid, queued=false;
+  function updateProfilePreview(profile) {
+    const box=$("profilePreview3");const name=profile?.name||"custom";
+    if(box.dataset.profile===name)return;box.dataset.profile=name;
+    if(!profile){box.textContent=T("مقطع دلخواه: هندسه مقطع مشخص نیست.","Custom properties: section geometry is unspecified.");return;}
+    const {loops}=nominalProfileGeometry(profile),scale=110000/Math.max(profile.h_mm,profile.b_mm);
+    const d=loops.map(loop=>"M"+loop.map(([y,z])=>[85+y*scale,70-z*scale].join(",")).join(" L")+" Z").join(" ");
+    box.innerHTML=`<svg viewBox="0 0 170 140" role="img" aria-label="Nominal section profile"><path d="${d}" fill-rule="evenodd" fill="var(--accent,#13837b)" stroke="currentColor" stroke-width="1"/></svg><small dir="ltr">${profile.name} · ${profile.h_mm} × ${profile.b_mm} mm</small><p class="sub">${T("ابعاد اسمی؛ گوشه‌ها و شیب نورد ساده‌سازی شده‌اند.","Nominal dimensions; rolled radii and taper are simplified.")}</p>`;
+  }
   function draw3() {
     if(!availableMotion3()&&playback3.running())stopMotion3();
     $("motionControls3").hidden=!(result||modalResult);
@@ -145,6 +155,7 @@ function validateSpace(v) {
     $("scale3").disabled=!modalResult&&$("scaleMode3").value!=="custom";
     $("stressMode3").disabled=!result;
     const stressView=Boolean(result&&$("stressMode3").value==="stress");
+    const profile=matchingProfile(data);updateProfilePreview(profile);
     $("solid").disabled=stressView;
     const graph = $("spacePlot");
     const c = Math.cos(yaw),
@@ -169,8 +180,11 @@ function validateSpace(v) {
       warm = "var(--load,#cc5918)";
     const depth = data.nodes.map(([x,y,z])=>scale*(a*(s*x+c*y)+b*z));
     const center = (Math.max(...depth)+Math.min(...depth))/2;
-    const active = !stressView && $("solid").checked && renderSolid?.(data,result,pts,depth.map(v=>v-center),scale);
+    const active = !stressView && $("solid").checked && renderSolid?.(data,result,pts,depth.map(v=>v-center),scale,{profile,project,signature:[yaw,pitch],depthProject:([x,y,z])=>a*(s*x+c*y)+b*z});
     $("gpu").hidden = !active;
+    $("profileView3").textContent=active==="profile"?T("هندسه اسمی مقطع با ابعاد واقعی؛ بدون جزئیات اتصال.","Nominal profile geometry at physical dimensions; connection details omitted."):
+      active?T("شکل گرد نمایشی است؛ هندسه مقطع معلوم نیست.","Illustrative round rendering; section geometry is not shown."):
+      profile?(stressView?T("نمای تنش خطی است؛ برای هندسه مقطع نمای علامت نیرو را انتخاب کنید.","Stress uses wireframe; choose force-sign view for profile rendering."):T("مقطع اسمی انتخاب شده؛ برای نمایش سه‌بعدی WebGL را فعال کنید.","Nominal profile selected; enable WebGL for 3D geometry.")):"";
     const stressPeak=result?Math.max(0,...result.stress.map(Math.abs))/1e6:0;
     const stressColor3=x=>"hsl("+(160-150*x/(stressPeak||1))+",75%,var(--stress-lightness,40%))";
     let html = "";
@@ -313,7 +327,7 @@ function validateSpace(v) {
           (l, i) =>
             `<label>${l}<input data-prop="${i}" type="number" min="0" step="any" value="${data.section[i]}"></label>`,
         )
-        .join("")}</div><button id="catalog3">${T("کتابخانه مقاطع و مواد","Section & material library")}</button><button id="units3">${T("واحدها","Units")}</button></details>
+        .join("")}</div><div id="profilePreview3"></div><button id="catalog3">${T("کتابخانه مقاطع و مواد","Section & material library")}</button><button id="units3">${T("واحدها","Units")}</button></details>
       <div class="row"><select id="first3"></select> ↔ <select id="second3"></select><button id="addEdge">+ ${T("عضو", "Member")}</button></div>
       <div class="row"><select id="edgeList" dir="ltr"></select><button id="removeEdge" class="danger">${T("حذف عضو", "Remove member")}</button></div></section>
       <div><div class="row"><span class="tag" id="spaceCount"></span><span class="spacer"></span><label><input type="checkbox" id="solid"> WebGL</label><button id="join3">${T("رسم عضو", "Draw member")}</button><button id="reset3">${T("نمای اولیه", "Reset view")}</button></div>
@@ -330,7 +344,7 @@ function validateSpace(v) {
       <button id="play3" aria-pressed="false">${T("پخش تغییرشکل","Play deformation")}</button><small id="motionScale3" dir="ltr"></small>
       <label>${T("رنگ اعضا","Member colors")} <select id="stressMode3"><option value="axial">${T("علامت نیروی محوری","Axial force sign")}</option><option value="stress">${T("بزرگی تنش محوری","Direct stress magnitude")}</option></select></label>
       <small>${T("نمایش، نه تحلیل زمانی؛ مقیاس مود فیزیکی نیست.","Display, not time analysis; modal scale is nonphysical.")}</small></div>
-      <p class="sub" id="spaceTip"></p></div></div>
+      <p class="sub" id="profileView3"></p><p class="sub" id="spaceTip"></p></div></div>
       <p role="status" class="error" id="spaceStatus"></p><div id="spaceOut"></div>`;
     $("blank3").onclick = () =>
       switchModel({
@@ -339,11 +353,12 @@ function validateSpace(v) {
         fixed: [Array(frame() ? 6 : 3).fill(1)],
         edges: [],
         section: data.section.slice(),
+        ...(data.profile?{profile:data.profile}:{})
       });
     $("abaqus3").onclick=()=>showAbaqusExport(data);
     $("units3").onclick=()=>showEngineeringUnits({model:data,density:density3,onApply:r=>{data=validateSpace(r.model);density3=r.density;invalidate();layout();}});
     $("catalog3").onclick=()=>showEngineeringCatalog({mode:data.kind,section:data.section,onApply:r=>{
-      data.section=r.section;if(r.density!==null)density3=r.density;invalidate();layout();
+      data.section=r.section;if(r.profile)data.profile=r.profile;if(r.density!==null)density3=r.density;invalidate();layout();
     }});
     $("tripod").onclick = () => switchModel(spaceExample("truss3"));
     $("portal").onclick = () => switchModel(spaceExample("frame3"));
@@ -383,7 +398,7 @@ function validateSpace(v) {
         el.setCustomValidity(valid ? "" : T("مقدار معتبر وارد کنید.", "Enter a valid value."));
         if (valid) {
           if (axis !== undefined) data.nodes[current][+axis] = el.valueAsNumber;
-          else data.section[+prop] = el.valueAsNumber;
+          else {data.section[+prop] = el.valueAsNumber;if(data.profile&&!matchingProfile(data))delete data.profile;}
         }
         invalidate();
       } else if (restraint !== undefined) {
@@ -579,7 +594,7 @@ function validateSpace(v) {
     $("spaceMode").onchange=selectMode;
     $("modalReport3").onclick=()=>{stopMotion3();draw3();return analysisReport("spatial-modes",{
       title:T("ارتعاش آزاد سه‌بعدی","3D free vibration"),model:data,
-      inputs:[["Density (kg/m³)",density3],["E (GPa)",data.section[0]],["A (cm²)",data.section[1]],...(frame()?[["Iy (cm⁴)",data.section[2]],["Iz (cm⁴)",data.section[3]],["G (GPa)",data.section[4]],["J (cm⁴)",data.section[5]]]:[])],
+      inputs:[["Density (kg/m³)",density3],["E (GPa)",data.section[0]],["A (cm²)",data.section[1]],...(data.profile?[["Nominal profile",data.profile]]:[]),...(frame()?[["Iy (cm⁴)",data.section[2]],["Iz (cm⁴)",data.section[3]],["G (GPa)",data.section[4]],["J (cm⁴)",data.section[5]]]:[])],
       steps:["K φ = ω² M φ   ·   φᵀ M φ = 1   ·   f = ω/(2π)",T("شکل مود نرمال‌شده نسبت به جرم است، نه جابه‌جایی فیزیکی.","Mode shapes are mass-normalized, not physical displacements.")],
       checks:[["Selected mode",modeIndex+1],["Selected frequency (Hz)",hz[modeIndex]],["Translation overlay",$("showMoved").checked?"Enabled":"Disabled"],["Display scale (relative to auto)",$("scale3").valueAsNumber]],
       sections:[["Geometry",T("هندسه و قیود","Geometry and restraints"),["Node","X (m)","Y (m)","Z (m)","Fixed"],data.nodes.map((p,i)=>[nameOf(i),...p.slice(0,3),["X","Y","Z","Rx","Ry","Rz"].filter((_,j)=>data.fixed[i][j]).join(" ")||"—"])],

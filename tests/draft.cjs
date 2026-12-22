@@ -515,7 +515,23 @@ test("Reference catalog applies chosen properties, protects unsupported axes and
     await page.click("#space3");await page.click("#portal");await page.locator("details").filter({has:page.locator("#catalog3")}).locator("summary").click();await page.click("#catalog3");
     await page.selectOption("#catSection","SHS 150x150x5");assert.equal(await page.locator("#catApply").isDisabled(),true);
     await page.selectOption("#catSection","IPE 200");await page.click("#catApply");
-    assert.equal(Number(await page.locator('input[data-prop="1"]').inputValue()),28.5);assert.equal(Number(await page.locator('input[data-prop="5"]').inputValue()),6.92);assert.deepEqual(errors,[]);
+    assert.equal(Number(await page.locator('input[data-prop="1"]').inputValue()),28.5);assert.equal(Number(await page.locator('input[data-prop="5"]').inputValue()),6.92);
+    assert.equal(await page.locator("#profilePreview3").getAttribute("data-profile"),"IPE 200");
+    assert.equal(await page.locator("#profilePreview3 svg path").count(),1);
+    assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("mechfem.space")).data.profile),"IPE 200");
+    const webgl=await page.evaluate(()=>Boolean(document.createElement("canvas").getContext("webgl2")));
+    await page.click("#solid");
+    if(webgl){assert.match(await page.locator("#profileView3").textContent(),/physical dimensions/);assert.equal(await page.locator("#gpu").isVisible(),true);assert.equal(await page.evaluate(()=>document.querySelector("#gpu").getContext("webgl2").getError()),0);await page.click("#solid");}
+    else assert.match(await page.locator("#spaceStatus").textContent(),/unavailable/);
+    const pending=page.waitForEvent("download");await page.click("#export3");const file=await pending;
+    const saved=await require("node:fs/promises").readFile(await file.path());assert.equal(JSON.parse(saved).profile,"IPE 200");
+    await page.click("#tripod");await page.locator("#read3").setInputFiles({name:"profile.mfem",mimeType:"application/json",buffer:saved});
+    await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem("mechfem.space")).data.profile==="IPE 200");
+    await page.locator("details").filter({has:page.locator("#catalog3")}).locator("summary").click();
+    await page.fill('input[data-prop="1"]',"30");
+    assert.equal(await page.locator("#profilePreview3").getAttribute("data-profile"),"custom");
+    assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("mechfem.space")).data.profile),undefined);
+    assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
 

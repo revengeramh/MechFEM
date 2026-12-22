@@ -22,7 +22,7 @@ function applyCatalogSelection(old,mode,s,mat,axis="major"){
       values[2]=axis==="major"?s.Iy_cm4:s.Iz_cm4;values[3]=(axis==="major"?s.h_mm:s.b_mm)/2;
     }
   }
-  return {section:values,density};
+  return {section:values,density,profile:s?.name??null};
 }
 if(typeof module!=="undefined")module.exports={catalogMaterial,catalogSection,applyCatalogSelection};
 else {

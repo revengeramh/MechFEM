@@ -135,7 +135,7 @@ See [benchmark results and reproduction steps](performance.md) for the solver an
 
 ## 3D analysis
 
-Use **XY**, **XZ** or **YZ** for a principal view, **Reset view** to return to the default orientation and **WebGL** for shaded members where supported. Member thickness is illustrative. Reports use line diagrams.
+Use **XY**, **XZ** or **YZ** for a principal view, **Reset view** to return to the default orientation and **WebGL** for shaded members where supported. When a matching catalog profile is assigned, WebGL extrudes its nominal physical dimensions around the same local member axes as the frame solver. IPE/HEB/UPN and SHS use sharp-corner idealizations (rolling radii and channel taper are omitted); CHS uses a 64-segment circular annulus. End connections are not modeled. A cross-section preview is available without WebGL. The chosen catalog identifier is saved in .mfem and recovery only while its section properties match; changing geometry properties clears it. Custom numeric section properties use illustrative round members rather than guessing geometry. Reports use line diagrams.
 
 Choose **3D analysis** to work independently of the planar sketch. Try the tripod and click **Solve 3D**. Drag the background to orbit. Select a joint to set coordinates in m, nodal forces in kN and frame moments in kN·m. Checked axes are restrained. **New model** starts with one restrained node in the selected structural type. Add nodes, then choose **Draw member** and pick two nodes. Use the node lists if two points overlap in projection.
 

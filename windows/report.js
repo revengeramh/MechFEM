@@ -37,6 +37,7 @@ function reportData(mode, source) {
   if (["truss", "truss3"].includes(model.kind)) unit.length = 2;
   add("Section", T("مشخصات مقطع مشترک", "Shared section"), unit, [model.section.slice(0, unit.length)]);
   if (space) {
+    if(model.profile)steps.push(T("مقطع اسمی مرجع","Nominal reference profile")+" · "+model.profile);
     const frame = model.kind === "frame3";
     add(
       "Joints",
