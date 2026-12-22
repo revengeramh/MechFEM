@@ -5,6 +5,33 @@ const { launchBrowser } = require("./browser.cjs");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
+// Verify actual Office exports against solved preview tables, not merely file names.
+async function checkAnalysisReport(page, button, figures, minTables, pdf=false) {
+  const {execFileSync}=require("node:child_process");
+  await page.click(button);
+  await page.waitForFunction(()=>!document.querySelector("#toWord").disabled);
+  assert.equal(await page.locator("#previewReport img").count(),figures);
+  assert.equal(await page.locator("#reportMsg").textContent(),"");
+  const tables=await page.locator("#previewReport table").evaluateAll(ts=>ts.map(t=>[...t.rows].map(r=>[...r.cells].map(c=>c.textContent))));
+  assert.ok(tables.length>=minTables);
+  const files=[];
+  for(const id of ["#toWord","#toBook"]){
+    const done=page.waitForEvent("download");await page.click(id);
+    const item=await done;assert.equal(await item.failure(),null);files.push(await item.path());
+  }
+  execFileSync(process.env.PYTHON||"python",[path.resolve(__dirname,"check_extended_reports.py"),...files,String(figures)],{input:JSON.stringify(tables),stdio:["pipe","inherit","inherit"],timeout:30000});
+  if(pdf){
+    await page.evaluate(()=>{window.print=()=>{};window.pdfFinished=()=>{};});
+    await page.click("#toPdf");
+    await page.waitForSelector("#printReport",{state:"attached"});
+    const bytes=await page.pdf({printBackground:true});
+    assert.ok(bytes.subarray(0,5).toString()==="%PDF-");
+    await page.evaluate(()=>document.querySelector("#printReport").remove());
+  }
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#reportDialog",{state:"hidden"});
+}
+
 test("Precision editing, load interpolation, recovery and report appendix", async () => {
   const browser = await launchBrowser();
   try {
@@ -240,6 +267,7 @@ test("3D vibration uses the real Python bridge, selects modes and clears stale r
     await page.selectOption("#spaceMode","1");
     assert.notEqual(await page.locator("#spaceShape").textContent(),before);
     assert.ok(await page.locator("#spacePlot [data-moved]").count()>0);
+    await checkAnalysisReport(page,"#modalReport3",1,5);
     await page.fill("#rho3","1000");
     assert.equal(await page.locator("#spaceHz").count(),0);
     await page.click("#modal3");
@@ -273,6 +301,7 @@ test("Load combinations edit independent load cases, preserve sketch and export 
     await page.click("#lcRun");
     await page.waitForSelector("#lcCsv");
     assert.equal(await page.locator("#lcOutput table").count(),4);
+    await checkAnalysisReport(page,"#lcReport",0,10);
     const pending=page.waitForEvent("download");
     await page.click("#lcCsv");
     const file=await pending;
@@ -301,6 +330,7 @@ test("Moving load dialogue shows exact governing moment and invalidates on edit"
     const rows=page.locator("#infEnvelope tbody tr");
     assert.equal(await rows.count(),4);
     assert.equal(Number(await rows.nth(3).locator("td").nth(4).textContent()),400);
+    await checkAnalysisReport(page,"#infReport",2,4);
     await page.fill("#infL","4");
     assert.equal(await page.locator("#infCsv").count(),0);
     await page.click("#infRun");
@@ -317,6 +347,7 @@ test("Fatigue dialog checks Miner estimate, enables Goodman and rejects extrapol
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.click("#fatigue");await page.waitForSelector("#fatCsv");
     assert.equal(Number(await page.locator("#fatTotal").textContent()),.3);
+    await checkAnalysisReport(page,"#fatReport",1,3,true);
     await page.fill("#fatBlocks","160,100,100000");assert.equal(await page.locator("#fatTotal").count(),0);
     await page.click("#fatRun");assert.ok(await page.locator("#fatError").textContent());
     await page.check("#fatGoodman");await page.click("#fatRun");await page.waitForSelector("#fatTotal");
@@ -345,6 +376,7 @@ test("Nonlinear truss dialog uses real engine and preserves sketch",async()=>{
     const final=Number(await page.locator("#nlNodes tbody tr").nth(1).locator("td").nth(1).textContent());
     assert.ok(Math.abs(final+3.5)<.001);assert.ok(Math.abs(Number(await page.locator("#nlMembers tbody tr td").nth(4).textContent())-.01)<1e-6);
     assert.equal(await page.locator("#nlMaterialPath svg").count(),1);
+    await checkAnalysisReport(page,"#nlReport",2,8);
     assert.deepEqual(errors,[]);await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
   }finally{await browser.close();}
 });
@@ -363,6 +395,7 @@ test("Plate dialog uses actual MITC4 engine and pressure/mesh inputs",async()=>{
     const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#plate");await page.click("#plRun");await page.waitForSelector("#plCsv");
     assert.ok(Math.abs(Number(await page.locator("#plCenter").textContent())-.14021)<.002);
     assert.equal(await page.locator("#plOut [data-plate-cell]").count(),64);assert.equal(await page.locator("#plAnalytic").count(),1);
+    await checkAnalysisReport(page,"#plReport",1,5);
     await page.selectOption("#plBoundary","clamped");assert.equal(await page.locator("#plCsv").count(),0);await page.click("#plRun");await page.waitForSelector("#plCsv");
     assert.equal(await page.locator("#plAnalytic").count(),0);assert.deepEqual(errors,[]);
     await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
@@ -383,6 +416,7 @@ test("Shell dialog uses native facet solver, cylinder benchmark and folded mesh"
     const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#shell");await page.click("#shRun");await page.waitForSelector("#shCsv");
     assert.ok(Math.abs(Number(await page.locator("#shRadial").textContent())-.0004903926)<1e-8);
     assert.equal(await page.locator("#shOut [data-shell-cell]").count(),32);
+    await checkAnalysisReport(page,"#shReport",1,8);
     await page.selectOption("#shKind","folded");assert.equal(await page.locator("#shCsv").count(),0);await page.click("#shRun");await page.waitForSelector("#shCsv");
     assert.equal(await page.locator("#shFacetRef").count(),0);assert.equal(await page.locator("#shOut [data-shell-cell]").count(),16);assert.deepEqual(errors,[]);
     await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);

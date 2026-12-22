@@ -196,7 +196,7 @@ function validateSpace(v) {
         );
       const load = data.nodes[i].slice(3, 6),
         f = Math.hypot(...load);
-      if (f > 0) {
+      if (f > 0 && !modalResult) {
         const [dx, dy] = project(load).map((q) => q / f);
         html +=
           arrow(x - 56 * dx, y - 56 * dy, x - 8 * dx, y - 8 * dy, warm) +
@@ -516,7 +516,7 @@ function validateSpace(v) {
     const {hz, shapes} = modalResult;
     $("spaceOut").innerHTML = `<div class="row"><h3>${T("فرکانس طبیعی (Hz)", "Natural frequencies (Hz)")}</h3>
       <label>${T("مود", "Mode")} <select id="spaceMode">${hz.map((v,i)=>`<option value="${i}">${i+1} · ${fmt(v)} Hz</option>`).join("")}</select></label>
-      <button id="modalCsv3">CSV ↓</button></div>
+      <button id="modalReport3">${T("گزارش","Report")}</button><button id="modalCsv3">CSV ↓</button></div>
       <div dir="ltr" class="scrollTable" id="spaceHz">${table(["Mode", "Hz"], hz.map((v,i)=>[i+1,v]))}</div>
       <p>${T("شکل مود نرمال‌شده نسبت به جرم است، نه جابه‌جایی واقعی. مود پیچشی ممکن است فقط مؤلفه دورانی داشته باشد.", "Modes are mass-normalized, not physical displacements. Pure torsional modes may have only rotational components.")}</p>
       <div dir="ltr" class="scrollTable" id="spaceShape"></div>`;
@@ -529,6 +529,19 @@ function validateSpace(v) {
     };
     $("spaceMode").value=modeIndex;
     $("spaceMode").onchange=selectMode;
+    $("modalReport3").onclick=()=>analysisReport("spatial-modes",{
+      title:T("ارتعاش آزاد سه‌بعدی","3D free vibration"),model:data,
+      inputs:[["Density (kg/m³)",density3],["E (GPa)",data.section[0]],["A (cm²)",data.section[1]],...(frame()?[["Iy (cm⁴)",data.section[2]],["Iz (cm⁴)",data.section[3]],["G (GPa)",data.section[4]],["J (cm⁴)",data.section[5]]]:[])],
+      steps:["K φ = ω² M φ   ·   φᵀ M φ = 1   ·   f = ω/(2π)",T("شکل مود نرمال‌شده نسبت به جرم است، نه جابه‌جایی فیزیکی.","Mode shapes are mass-normalized, not physical displacements.")],
+      checks:[["Selected mode",modeIndex+1],["Selected frequency (Hz)",hz[modeIndex]],["Translation overlay",$("showMoved").checked?"Enabled":"Disabled"]],
+      sections:[["Geometry",T("هندسه و قیود","Geometry and restraints"),["Node","X (m)","Y (m)","Z (m)","Fixed"],data.nodes.map((p,i)=>[nameOf(i),...p.slice(0,3),["X","Y","Z","Rx","Ry","Rz"].filter((_,j)=>data.fixed[i][j]).join(" ")||"—"])],
+        ["Connectivity",T("اتصال اعضا","Member connectivity"),["Member","From","To"],data.edges.map(([a,b],i)=>[i+1,nameOf(a),nameOf(b)])],
+        ["Frequencies",T("فرکانس طبیعی","Natural frequencies"),["Mode","Hz"],hz.map((v,i)=>[i+1,v])],
+        ["Selected mode",T("شکل مود انتخاب‌شده","Selected mode shape"),modeColumns,rows(modeIndex)],
+        ["All modes",T("مولفه‌های همه مودها","All mode components"),["Mode","Node","Component","Mass-normalized value"],shapes.flatMap((_,i)=>rows(i).flatMap(([node,...values])=>values.map((v,j)=>[i+1,node,modeColumns[j+1],v]))) ]],
+      note:T("ارتعاش آزاد حول وضعیت خطی؛ بدون پاسخ اجباری یا تأیید ایمنی.","Linear free vibration; no forced response or safety approval."),
+      figures:[["#spacePlot",T("هندسه و نمایش بزرگ‌نمایی‌شده مود در صورت فعال بودن","Geometry and magnified mode overlay if enabled")]]
+    });
     $("modalCsv3").onclick=()=>downloadFile("MechFEM-3D-modes.csv",
       "\ufeff"+[["Mode","Hz"],...hz.map((v,i)=>[i+1,v]),[],["Selected mode",modeIndex+1],modeColumns,...rows(modeIndex)].map(r=>r.join(",")).join("\n"),"text/csv");
     selectMode();

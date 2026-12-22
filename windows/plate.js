@@ -38,7 +38,20 @@
           <div dir="ltr" class="eq">max |w| = ${fmt(peak)} mm<br>ΣF = ${fmt(force)} kN · ΣR = ${fmt(sum)} kN${analytical?`<br><span id="plAnalytic">${T("حل تحلیلی","Analytical center")}: ${fmt(r.analytical_center*1000)} mm</span>${error===null?"":` · Δ = ${fmt(error)}%`}`:""}</div>
           ${peak>t*.2?`<p class="error">${T("نسبت تغییرشکل به ضخامت بزرگ است؛ اعتبار فرض تغییرشکل کوچک را بررسی کنید.","Deflection is large compared with thickness; verify the small-deflection assumption.")}</p>`:""}
           <h3>${T("نقشه تغییرشکل (میانگین گره‌های هر المان)","Deflection map (element nodal average)")}</h3><svg viewBox="0 0 680 365" role="img" aria-label="Plate displacement contour">${polys}<defs><linearGradient id="plateLegend"><stop offset="0%" stop-color="hsl(240,80%,48%)"/><stop offset="25%" stop-color="hsl(180,80%,48%)"/><stop offset="50%" stop-color="hsl(120,80%,48%)"/><stop offset="75%" stop-color="hsl(60,80%,48%)"/><stop offset="100%" stop-color="hsl(0,80%,48%)"/></linearGradient></defs><rect x="100" y="325" width="480" height="12" fill="url(#plateLegend)"/><text x="100" y="355" fill="currentColor">${fmt(lo)} mm</text><text x="520" y="355" fill="currentColor">${fmt(hi)} mm</text></svg>
-          <details><summary>${T("نتایج گره‌ها","Nodal results")}</summary><div dir="ltr" class="scrollTable">${table(nh,nr)}</div></details><details><summary>${T("برآیندهای مرکز المان","Element centroid resultants")}</summary><div dir="ltr" class="scrollTable">${table(eh,er)}</div></details><button id="plCsv">CSV ↓</button>`;
+          <details><summary>${T("نتایج گره‌ها","Nodal results")}</summary><div dir="ltr" class="scrollTable">${table(nh,nr)}</div></details><details><summary>${T("برآیندهای مرکز المان","Element centroid resultants")}</summary><div dir="ltr" class="scrollTable">${table(eh,er)}</div></details><button id="plReport">${T("گزارش","Report")}</button><button id="plCsv">CSV ↓</button>`;
+        $("plReport").onclick=()=>analysisReport("plate",{
+          title:T("صفحه Mindlin–Reissner (MITC4)","Mindlin–Reissner plate (MITC4)"),
+          model:{kind:"MITC4",nodes:r.nodes,edges:r.elements},
+          inputs:[["a (m)",a],["b (m)",b],["t (mm)",t],["E (GPa)",E],["ν",nu],["q (kPa)",q],["nx",nx],["ny",ny],["Boundary",$("plBoundary").selectedOptions[0].textContent],["Pressure distribution",$("plLoading").selectedOptions[0].textContent]],
+          steps:[T("خمش و برش عرضی با المان چهارگرهی؛ تغییرشکل کوچک.","Four-node bending and transverse shear element; small deflection."),"Kff uf = Ff"],
+          checks:[["ΣF (kN)",force],["ΣR (kN)",sum],["ΣF + ΣR (kN)",force+sum],["Center w (mm)",r.center_displacement*1000],["max |w| / t",peak/t],...(analytical?[["Analytical center (mm)",r.analytical_center*1000],...(error===null?[]:[["Relative error (%)",error]])]:[])],
+          note:T("فقط خمش خطی صفحه؛ بدون غشا، کمانش یا کنترل ایمنی. اعتبار تغییرشکل کوچک باید بررسی شود.","Linear plate bending only; no membrane, buckling or safety check. Verify small-deflection validity."),
+          sections:[["Motion",T("هندسه و جابه‌جایی گره‌ها","Geometry and nodal motion"),nh.slice(0,6),nr.map(v=>v.slice(0,6))],
+            ["Reactions",T("واکنش‌ها","Reactions"),[nh[0],...nh.slice(6)],nr.map(v=>[v[0],...v.slice(6)])],
+            ["Connectivity",T("اتصال المان‌ها","Element connectivity"),["Element","Node 1","Node 2","Node 3","Node 4"],r.elements.map((e,i)=>[i+1,...e.map(v=>v+1)])],
+            ["Resultants",T("برآیندهای مرکز المان","Element centroid resultants"),eh,er]],
+          figures:[["#plOut svg",T("نقشه تغییرشکل؛ میانگین المان","Deflection map; element averages")]]
+        });
         $("plCsv").onclick=()=>downloadFile("MechFEM-plate.csv","\ufeff"+[nh,...nr,[],eh,...er,["Center deflection (mm)",r.center_displacement*1000],...(analytical?[["Analytical center (mm)",r.analytical_center*1000]]:[])].map(row=>row.join(",")).join("\n"),"text/csv");
       }catch(e){if(id===ticket&&d.open)$("plError").textContent=e.message;}
       finally{if(id===ticket&&d.open)$("plRun").disabled=false;}

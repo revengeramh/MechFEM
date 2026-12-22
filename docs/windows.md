@@ -84,6 +84,21 @@ Open **Recovery** for up to ten recent drafts across the 2D and 3D editors on th
 
 Select **Report** after a successful solution. Enter a project name and analyst, check the figures and units, and select PDF (A4), Word (.docx) or Excel (.xlsx). Office is optional. Numerical results are stored as numbers in the workbook. Each analysis includes its own output tables. Long response histories are easiest to filter in Excel.
 
+The same three export formats are available after solving 3D free vibration,
+load combinations, moving loads, fatigue, nonlinear truss, plate and shell.
+Reports record input dimensions, load and material parameters, method and scope,
+governing results and computed checks without changing the open sketch.
+The 3D modal workbook includes every mode component; a rotational-only mode may
+not have a translational overlay. Nonlinear reports retain each converged step
+and its displacement and member-state history in separate long-form tables.
+Plate and shell reports include connectivity, nodal motion/reactions and
+element centroid resultants (shell axes are explicit). The report diagrams
+capture the selected mode or path, S-N curve, shear/moment influence lines,
+or displacement contour; load combinations use tabulated envelopes.
+Checks are numerical diagnostics, not design approval. The GUI invalidates
+solved reports when relevant inputs change. Large histories can be lengthy in
+Word/PDF; use Excel for filtering.
+
 For planar statics the report shows the support reactions and a bending moment or axial force diagram. **Stiffness appendix** adds the load and displacement vectors and the nonzero upper triangle of the symmetric global stiffness matrix. Indices start at 1 with X, Y and rotation for each node. Truss rotations are unused. Mirror the off-diagonal entries to reconstruct K. Use metres, kN and radians with this appendix.
 
 See [benchmark results and reproduction steps](performance.md) for the solver and Windows worker.

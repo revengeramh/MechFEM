@@ -43,7 +43,7 @@
           <h3>${T("مسیر پاسخ","Equilibrium path")}</h3><label>${T("درجه آزادی","Degree of freedom")} <select id="nlDof">${nr.flatMap((row,i)=>["X","Y"].map((a,j)=>`<option value="${2*i+j}">${row[0]} · ${a}</option>`)).join("")}</select></label><div id="nlPath" dir="ltr"></div>
           <h3>${T("مسیر تنش-کرنش عضو","Member stress-strain path")}</h3><label>${T("عضو","Member")} <select id="nlMember">${er.map((row,i)=>`<option value="${i}">${row[0]}</option>`).join("")}</select></label><div id="nlMaterialPath" dir="ltr"></div>
           <p>${T("بیشترین باقیمانده‌ی تعادل در گام‌ها","Maximum equilibrium residual across increments")} = ${fmt(Math.max(...r.residual_norms))} N</p>
-          <div class="scrollTable" dir="ltr" id="nlNodes">${table(nh,nr)}</div><div class="scrollTable" dir="ltr" id="nlMembers">${table(eh,er)}</div><button id="nlCsv">CSV ↓</button>`;
+          <div class="scrollTable" dir="ltr" id="nlNodes">${table(nh,nr)}</div><div class="scrollTable" dir="ltr" id="nlMembers">${table(eh,er)}</div><button id="nlReport">${T("گزارش","Report")}</button><button id="nlCsv">CSV ↓</button>`;
         const plot=(xx,yy,xLabel,yLabel)=>{
           const xlo=Math.min(0,...xx),xhi=Math.max(0,...xx),ylo=Math.min(0,...yy),yhi=Math.max(0,...yy),X=x=>60+560*(x-xlo)/Math.max(xhi-xlo,1e-12),Y=y=>200-170*(y-ylo)/Math.max(yhi-ylo,1e-12);
           const points=xx.map((x,k)=>`${X(x)},${Y(yy[k])}`).join(" ");
@@ -54,6 +54,21 @@
         $("nlMember").onchange=materialChart;materialChart();
         let peak=0;for(let i=1;i<r.displacements.length;i++)if(Math.abs(r.displacements[i])>Math.abs(r.displacements[peak]))peak=i;
         $("nlDof").value=peak;$("nlDof").onchange=chart;chart();
+        $("nlReport").onclick=()=>analysisReport("nonlinear",{
+          title:T("تحلیل غیرخطی خرپا","Nonlinear truss analysis"),model,
+          inputs:[["E (GPa)",model.section[0]],["A (cm²)",model.section[1]],["Material",req.yield_stress===undefined?"Elastic":"Isotropic elastoplastic"],...(req.yield_stress===undefined?[]:[["Yield stress (MPa)",req.yield_stress],["Hardening H (MPa)",req.hardening]])],
+          steps:[T("عضو هم‌چرخان و حل تعادل افزایشی نیوتن؛ تاریخچه بار و وضعیت ماده به ازای هر گام.","Corotational bar and incremental Newton equilibrium; load history and material state at each converged step."),"ε = (l − L)/L"],
+          checks:[["Max residual (N)",Math.max(...r.residual_norms)],["Final load factor",r.load_factors.at(-1)],["Selected displacement DOF",$("nlDof").selectedOptions[0].textContent],["Selected member",$("nlMember").selectedOptions[0].textContent]],
+          sections:[["Geometry",T("هندسه، قیود و بار مرجع","Geometry, restraints and reference loads"),["Node","x (m)","y (m)","Fixed","Fx (kN)","Fy (kN)"],model.nodes.map(([x,y,k,fx,fy],i)=>[nameOf(i),x,y,["—","X Y","Y","X Y","X"][k],fx,fy])],
+            ["Connectivity",T("اتصال اعضا","Connectivity"),["Member","From","To"],model.edges.map(([a,b],i)=>[i+1,nameOf(a),nameOf(b)])],
+            ["Motion",T("پاسخ نهایی گره‌ها","Final nodal response"),nh,nr],
+            ["Members",T("پاسخ نهایی اعضا","Final member response"),eh,er],
+            ["Increments",T("گام‌ها و همگرایی","Increments and convergence"),["Step","Load factor","Residual (N)","Iterations"],r.load_factors.map((v,k)=>[k,v,r.residual_norms[k],r.iterations[k]])],
+            ["Nodal history",T("تاریخچه جابه‌جایی گره‌ها","Nodal displacement history"),["Step","Node","Ux (m)","Uy (m)"],r.displacement_path.flatMap((v,k)=>nr.map((row,i)=>[k,row[0],v[2*i],v[2*i+1]]))],
+            ["Member history",T("تاریخچه پاسخ اعضا","Member response history"),["Step","Member","N (N)","Strain","Plastic strain","Cum. plastic strain"],r.load_factors.flatMap((_,k)=>er.map((row,i)=>[k,row[0],r.axial_force_path[k][i],r.axial_strain_path[k][i],r.plastic_strain_path[k][i],r.accumulated_plastic_strain_path[k][i]]))]],
+          note:T("مسیر پایدار، کرنش کوچک؛ عبور از نقطه حدی، کمانش موضعی و تأیید ایمنی خارج از دامنه مدل.","Stable path, small axial strains; no limit-point crossing, member buckling or safety approval."),
+          figures:[["#nlPath svg",T("مسیر تعادل انتخاب‌شده","Selected equilibrium path")],["#nlMaterialPath svg",T("مسیر تنش-کرنش عضو انتخاب‌شده","Selected member stress-strain path")]]
+        });
         $("nlCsv").onclick=()=>downloadFile("MechFEM-nonlinear-truss.csv","\ufeff"+[nh,...nr,[],eh,...er,[],["Load factor","Residual (N)","Iterations",...nr.flatMap(row=>[row[0]+" Ux (m)",row[0]+" Uy (m)"]),...er.flatMap(row=>[row[0]+" N (N)",row[0]+" strain",row[0]+" plastic strain",row[0]+" cumulative plastic strain"])],...r.load_factors.map((a,k)=>[a,r.residual_norms[k],r.iterations[k],...r.displacement_path[k],...er.flatMap((_,i)=>[r.axial_force_path[k][i],r.axial_strain_path[k][i],r.plastic_strain_path[k][i],r.accumulated_plastic_strain_path[k][i]])])].map(row=>row.join(",")).join("\n"),"text/csv");
       }catch(e){if(id===ticket&&d.open)$("nlError").textContent=e.message;}
       finally{if(id===ticket&&d.open)$("nlRun").disabled=false;}

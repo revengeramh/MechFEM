@@ -242,8 +242,17 @@ function reportData(mode, source) {
   return { title, sections, steps, checks, note, model };
 }
 
-function reportFigure(mode, source) {
-  const el = $(
+// New analysis modules provide their solved snapshot directly. Never re-run a model
+// or consult the editable sketch when exporting a report.
+function analysisReport(mode, {title,model,inputs=[],sections=[],steps=[],checks=[],note,figures=[]}) {
+  const clean = v => typeof v === "number" && !Number.isFinite(v) ? String(v) : v;
+  const section = ([name,title,head,rows]) => ({name,title,head,rows:rows.map(row=>row.map(clean))});
+  const all = inputs.length ? [["Inputs",T("ورودی‌ها","Inputs"),["Quantity","Value"],inputs],...sections] : sections;
+  return engineeringReport(mode,{report:{title,model,steps,checks:checks.map(row=>row.map(clean)),note,sections:all.map(section)},figures,noFigure:!figures.length});
+}
+
+function reportFigure(mode, source, selector) {
+  const el = selector ? document.querySelector(selector) : $(
     mode === "lesson" ? "studyPlot" : mode === "strength" ? "sPlot" : mode === "space"
       ? "spacePlot"
       : mode === "buckle"
@@ -254,7 +263,20 @@ function reportFigure(mode, source) {
             ? "board"
             : "trace",
   );
+  if (!el || !(el instanceof SVGElement)) throw Error("Report diagram not found");
   const copy = el.cloneNode(true);
+  if (selector) {
+    // The exported SVG has no application stylesheet. Preserve legend gradients,
+    // use a white-paper palette and resolve CSS-dependent SVG paints.
+    copy.setAttribute("color","#183648");
+    copy.querySelectorAll("*").forEach(node=>{
+      for (const attr of ["stroke","fill"]) {
+        const val=node.getAttribute(attr);
+        if (val==="currentColor") node.setAttribute(attr,"#183648");
+        else if (val?.startsWith("var(")) node.setAttribute(attr,val.match(/^var\(--[^,]+,\s*(.+)\)$/)?.[1] || "#13837b");
+      }
+    });
+  }
   const box = el.viewBox.baseVal;
   const width = box.width || W,
     height = box.height || H;
@@ -262,7 +284,7 @@ function reportFigure(mode, source) {
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("width", width);
   copy.setAttribute("height", height);
-  copy.querySelectorAll(".flow,#preview,#dots,rect[fill^='url'],#marker").forEach((v) => v.remove());
+  if (!selector) copy.querySelectorAll(".flow,#preview,#dots,rect[fill^='url'],#marker").forEach((v) => v.remove());
   copy
     .querySelectorAll("text")
     .forEach((t) =>
@@ -324,6 +346,13 @@ async function engineeringReport(mode, source = {}) {
         [z, ox, oy, view, sel] = prev;
         draw();
       }
+    } else if (source.figures?.length) {
+      r.figure = await reportFigure(mode,source,source.figures[0][0]);
+      r.figureName = source.figures[0][1];
+      if (source.figures[1]) {
+        r.diagram = await reportFigure(mode,source,source.figures[1][0]);
+        r.diagramName = source.figures[1][1];
+      }
     } else if (!source.noFigure) r.figure = await reportFigure(mode, source);
   } catch (e) {
     $("reportMsg").textContent = T("تصویر آماده نشد.", "Diagram unavailable.");
@@ -346,12 +375,12 @@ async function engineeringReport(mode, source = {}) {
       .filter(Boolean)
       .join("   ·   ");
     r.sections = rows.filter((s) => !["Stiffness", "DOF"].includes(s.name) || $("withMatrix")?.checked);
-    const fig = (v, title) => (v ? `<figure><figcaption>${title}</figcaption><img src="${v.url}"></figure>` : "");
+    const fig = (v, title) => (v ? `<figure><figcaption>${safeText(title)}</figcaption><img src="${v.url}"></figure>` : "");
     const pretty = (x) => (typeof x === "number" ? String(+x.toPrecision(7)) : safeText(x));
     $("previewReport").innerHTML =
       `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; ${APP_VERSION} <span>${today}</span></div>
     <h1>${safeText(r.project)}</h1><b>${r.title}</b><p>${safeText(r.meta)}</p>
-    ${fig(r.figure, r.title)}${fig(r.diagram, r.diagramName)}
+    ${fig(r.figure, r.figureName || r.title)}${fig(r.diagram, r.diagramName)}
     <div class="method">${r.steps.map((s) => '<p dir="auto">' + safeText(s) + "</p>").join("")}
     ${r.checks.map(([k, x]) => '<p dir="ltr">' + safeText(k) + " &nbsp; " + safeText(x) + "</p>").join("")}</div>
     ${r.sections
@@ -463,7 +492,7 @@ function officeExport(r, excel) {
     const extent = `cx="${cx}" cy="${cy}"`;
     const body = `<${p}:pic><${p}:nvPicPr><${p}:cNvPr id="${i + 1}" name="Model ${i + 1}"/><${p}:cNvPicPr/></${p}:nvPicPr><${p}:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></${p}:blipFill><${p}:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${extent}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></${p}:spPr></${p}:pic>`;
     if (excel)
-      return `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${20 + 12 * i}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext ${extent}/>${body}<xdr:clientData/></xdr:oneCellAnchor>`;
+      return `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${Math.max(20, r.steps.length+r.checks.length+6) + 12 * i}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext ${extent}/>${body}<xdr:clientData/></xdr:oneCellAnchor>`;
     return `<w:p><w:r><w:drawing><wp:inline><wp:extent ${extent}/><wp:docPr id="${i + 1}" name="Diagram ${i + 1}"/><a:graphic><a:graphicData uri="${drawings}picture">${body}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
   }
   if (excel) {
@@ -531,7 +560,7 @@ function officeExport(r, excel) {
       para(r.project, 40, "102F41", true) +
       para(r.title, 28) +
       para(r.meta);
-    images.forEach((_, i) => (content += (i ? para(r.diagramName) : "") + picture(i, "pic")));
+    images.forEach((_, i) => (content += (i ? para(r.diagramName) : r.figureName ? para(r.figureName) : "") + picture(i, "pic")));
     for (const line of [...r.steps, ...r.checks.map((v) => v.join("    "))]) content += para(line);
     for (const s of r.sections) {
       const width = j=>s.head[0]==="#"?(j?8500:900):Math.floor(9400 / s.head.length);

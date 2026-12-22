@@ -81,7 +81,20 @@ else (() => {
           [T("جابه‌جایی (m, rad)","Displacement (m, rad)"),headings,displacement],
           [T("واکنش (kN, kN·m)","Reaction (kN, kN·m)"),headings,reaction],
           [T("انتهای اعضا (kN, kN·m)","Member ends (kN, kN·m)"),headings,members]];
-        $("lcOutput").innerHTML='<div class="row"><button id="lcCsv">CSV ↓</button></div>'+sections.map(([label,h,r],i)=>`<details ${i===0?"open":""}><summary>${label}</summary><div dir="ltr" class="scrollTable">${table(h,r)}</div></details>`).join("");
+        $("lcOutput").innerHTML='<div class="row"><button id="lcReport">'+T("گزارش","Report")+'</button><button id="lcCsv">CSV ↓</button></div>'+sections.map(([label,h,r],i)=>`<details ${i===0?"open":""}><summary>${label}</summary><div dir="ltr" class="scrollTable">${table(h,r)}</div></details>`).join("");
+        $("lcReport").onclick=()=>analysisReport("combinations",{
+          title:T("حالات بار و ترکیب خطی","Load cases and linear combinations"),model:base,
+          inputs:[["E (GPa)",base.section[0]],["A (cm²)",base.section[1]],...(base.kind==="truss"?[]:[["I (cm⁴)",base.section[2]],["c (mm)",base.section[3]]])],
+          steps:["Fcomb = Σ γi Fi   ·   Kff uf = Ff",T("کمینه و بیشینه علامت‌دار و شماره ترکیب حاکم در هر مؤلفه ثبت شده است.","Signed minima/maxima and governing combination indices are reported per component.")],
+          checks:[["Load cases",cases.length],["Combinations",combos.length]],
+          sections:[["Geometry",T("هندسه و قیود","Geometry and restraints"),["Node","x (m)","y (m)","Fixed"],base.nodes.map(([x,y,k],i)=>[nameOf(i),x,y,["—","X Y","Y","X Y Rz","X"][k]])],
+            ["Connectivity",T("اتصال اعضا","Member connectivity"),["Member","From","To"],base.edges.map(([a,b],i)=>[i+1,nameOf(a),nameOf(b)])],
+            ["Nodal loads",T("حالات بار گره‌ای","Nodal load cases"),["Case","Node","Fx (kN)","Fy (kN)","Mz (kN·m)"],cases.flatMap((c,k)=>c.nodal.map((row,i)=>["C"+(k+1),nameOf(i),...row]))],
+            ["Member loads",T("حالات بار گسترده","Distributed load cases"),["Case","Member","q0 (kN/m)","q1 (kN/m)"],cases.flatMap((c,k)=>c.distributed.map((row,i)=>["C"+(k+1),memberName(base.edges[i]),...row]))],
+            ["Factors",T("ضرایب ترکیب","Combination factors"),["Combination","Case","Factor"],combos.flatMap((row,i)=>row.map((v,j)=>["K"+(i+1),"C"+(j+1),v]))],
+            ...sections.map(([title,h,r],i)=>[["Peaks","Displacements","Reactions","Member ends"][i],title,h,r])],
+          note:T("برهم‌نهی فقط برای مدل خطی با هندسه و قیود یکسان؛ ضرایب کاربر هستند و کنترل آیین‌نامه انجام نمی‌شود.","Superposition applies only to a linear model with unchanged geometry/restraints; user factors, no design-code check.")
+        });
         $("lcCsv").onclick=()=>downloadFile("MechFEM-load-combinations.csv","\ufeff"+sections.map(([label,h,r])=>[label,h.join(","),...r.map(x=>x.join(","))].join("\n")).join("\n\n"),"text/csv");
       }catch(e){$("lcError").textContent=e.message;}
     };

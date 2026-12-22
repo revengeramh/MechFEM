@@ -77,9 +77,20 @@ else (()=>{
         }).join("");
         $("infOut").innerHTML=`<h3>${T("خطوط تأثیر برای بار واحد","Unit-load influence lines")}</h3><div dir="ltr">${charts}</div>
           <h3>${T("کمینه و بیشینه‌ی دقیق در کل عبور","Exact extrema over full crossing")}</h3><p>${T("Before و After حد چپ و راست در رویداد عبور بار هستند.","Before/after denote the one-sided limits at load events.")}</p><div dir="ltr" class="scrollTable" id="infEnvelope">${table(headers,rows)}</div>
-          <label>${T("موقعیت محور پیشرو","Leading axle position")} (m)<input id="infPosition" type="range" min="0" max="${end}" step="any" value="${x}"></label><p id="infReading" dir="ltr"></p><button id="infCsv">CSV ↓</button>`;
+          <label>${T("موقعیت محور پیشرو","Leading axle position")} (m)<input id="infPosition" type="range" min="0" max="${end}" step="any" value="${x}"></label><p id="infReading" dir="ltr"></p><button id="infReport">${T("گزارش","Report")}</button><button id="infCsv">CSV ↓</button>`;
         const read=()=>{const s=$("infPosition").valueAsNumber,v=trainValues(g,s,"at");$("infReading").textContent=fmt(s)+" m · "+v.map((a,j)=>labels[j]+" = "+fmt(a)+" "+units[j]).join(" · ");};
         $("infPosition").oninput=read;read();
+        $("infReport").onclick=()=>analysisReport("influence",{
+          title:T("خطوط تأثیر و بار متحرک","Influence lines and moving loads"),model:{kind:T("تیر دو سر ساده","Simply supported beam")},
+          inputs:[["Span (m)",L],["Section from left (m)",x]],
+          steps:[T("رویدادهای ورود/خروج و عبور از مقطع شامل هر دو حد یک‌طرفه بررسی می‌شوند.","Entry, exit and section-crossing events include both one-sided limits."),"RA = (L − z)/L; RB = z/L"],
+          checks:[["Leading axle (m)",$("infPosition").valueAsNumber],...trainValues(g,$("infPosition").valueAsNumber,"at").map((v,j)=>[labels[j]+" ("+units[j]+")",v])],
+          sections:[["Axles",T("بار محورها","Axles"),["Axle","Load (kN)","Offset (m)"],loads.map((v,i)=>[i+1,v,offsets[i]])],
+            ["Influence",T("رویدادهای خط تأثیر واحد","Unit-load influence events"),["z (m)","Side","RA","RB","V","M (m)"],sample.map((v,i)=>[v,i===1?"before":"after",...values[i]])],
+            ["Envelope",T("پوش دقیق پاسخ","Exact response envelope"),headers,rows]],
+          note:T("بارهای نقطه‌ای شبه‌استاتیکی؛ دینامیک، ضربه و کنترل آیین‌نامه مستثنی.","Quasi-static point loads; dynamics, impact and design-code checks are excluded."),
+          figures:[["#infOut svg[aria-label='V influence line']","V"],["#infOut svg[aria-label='M influence line']","M"]]
+        });
         $("infCsv").onclick=()=>downloadFile("MechFEM-moving-load.csv","\ufeff"+[headers,...rows].map(r=>r.join(",")).join("\n"),"text/csv");
       }catch(e){$("infError").textContent=e.message;}
     };

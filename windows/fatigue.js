@@ -65,7 +65,17 @@ else (()=>{
         $("fatOut").innerHTML=`<h3>${T("منحنی تنش-عمر (لگاریتمی)","S-N curve (log-log)")}</h3><svg viewBox="0 0 680 230" role="img" aria-label="S-N curve, log-log" dir="ltr"><path d="M70 20V185H610" stroke="currentColor" fill="none"/><polyline points="${points}" stroke="var(--accent,#13837b)" stroke-width="3" fill="none"/>${markers}<text x="70" y="210" fill="currentColor">${fmt(n[0])}</text><text x="565" y="210" fill="currentColor">${fmt(n.at(-1))}</text><text x="6" y="40" fill="currentColor">${fmt(s[0])}</text><text x="6" y="185" fill="currentColor">${fmt(s.at(-1))}</text><text x="280" y="225" fill="currentColor">N (cycles)</text><text x="6" y="13" fill="currentColor">S (MPa)</text></svg>
           <h3>${T("آسیب تجمعی ماینر","Miner cumulative damage")} · <span id="fatTotal" dir="ltr">${fmt(out.total_damage)}</span></h3>
           <p>${T("تکرار تخمینی همین طیف تا آسیب واحد","Estimated repeats of this spectrum to D=1")}: <b id="fatRepeats" dir="ltr">${fmt(out.spectrum_repeats_to_unity)}</b>. ${T("حد آسیب واحد یک فرض مدل است، نه تضمین ایمنی یا عمر واقعی.","Unity damage is a model assumption, not a safety guarantee or actual lifespan.")}</p>
-          <div class="scrollTable" dir="ltr">${table(headers,rows)}</div><button id="fatCsv">CSV ↓</button>`;
+          <div class="scrollTable" dir="ltr">${table(headers,rows)}</div><button id="fatReport">${T("گزارش","Report")}</button><button id="fatCsv">CSV ↓</button>`;
+        $("fatReport").onclick=()=>analysisReport("fatigue",{
+          title:T("خستگی؛ روش تنش-عمر","Fatigue: stress-life method"),model:{kind:"S-N / Miner"},
+          inputs:[["Goodman",$("fatGoodman").checked?"Enabled":"Disabled"],...($("fatGoodman").checked?[["Ultimate tensile strength (MPa)",$("fatSu").valueAsNumber]]:[])],
+          sections:[["SN curve",T("داده‌های منحنی تنش-عمر","S-N curve data"),["Cycles to failure","Amplitude (MPa)"],sn],
+          ["Blocks",T("بلوک‌های بار و آسیب","Load blocks and damage"),headers,rows]],
+          steps:[T("درون‌یابی لگاریتمی منحنی؛ بدون برون‌یابی.","Log-log interpolation of S-N data; no extrapolation."),"Sa,eq = Sa / (1 − max(Sm,0)/Su)  (Goodman enabled)","D = Σ ni/Ni"],
+          checks:[["Miner D",out.total_damage],["Repeats to D=1",out.spectrum_repeats_to_unity]],
+          note:T("حد آسیب واحد فرض مدل است؛ کنترل تسلیم، ایمنی، شمارش چرخه یا تضمین عمر وجود ندارد.","Unity damage is a model assumption; no yield, safety, cycle counting, or lifetime guarantee."),
+          figures:[["#fatOut svg",T("منحنی تنش-عمر لگاریتمی","Log-log S-N curve")]]
+        });
         $("fatCsv").onclick=()=>downloadFile("MechFEM-fatigue.csv","\ufeff"+[["S-N cycles","S-N amplitude (MPa)"],...sn,[],["Goodman ultimate strength (MPa)",$("fatGoodman").checked?$("fatSu").value:"disabled"],headers,...rows,["Total damage",out.total_damage],["Spectrum repeats",out.spectrum_repeats_to_unity]].map(r=>r.join(",")).join("\n"),"text/csv");
       }catch(e){$("fatError").textContent=e.message;}
     };
