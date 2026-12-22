@@ -6,6 +6,7 @@ function launchBrowser() {
   return chromium.launch({
     ...(executablePath ? { executablePath } : { channel: process.env.BROWSER_CHANNEL || "msedge" }),
     headless: true,
+    args: ["--disable-gpu"],
   });
 }
 

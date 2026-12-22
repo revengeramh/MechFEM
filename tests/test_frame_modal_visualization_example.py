@@ -6,7 +6,7 @@ import runpy
 from pathlib import Path
 
 
-def test_frame_modal_visualization_example():
+def test_frame_modal_visualization_example(example_display):
     example_path = (
         Path(__file__).resolve().parents[1]
         / "examples"

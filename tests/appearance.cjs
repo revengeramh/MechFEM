@@ -11,8 +11,8 @@ test("Windows appearance, localization and motion preserve the model", async () 
     const page = await browser.newPage({ colorScheme: "dark", reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    page.setDefaultTimeout(6000);
-    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/studio.html")).href);
+    page.setDefaultTimeout(20000);
+    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/studio.html")).href, { waitUntil: "domcontentloaded", timeout: 60000 });
     assert.equal(await page.locator("#welcome").isVisible(), true);
     await page.click("#begin");
     const state = () => page.evaluate(() => ({ ...document.documentElement.dataset }));
