@@ -179,3 +179,14 @@ def test_space_modal_frame_bridge_rotations():
     assert result["hz"] == pytest.approx([expect])
     assert result["shapes"][0][1][:3] == [0,0,0]
     assert abs(result["shapes"][0][1][3]) > 0
+
+
+def test_nonlinear_truss_bridge_units_and_failure():
+    model=dict(kind="truss",nodes=[[0,0,1,0,0,0],[2,0,2,20,0,0]],edges=[[0,1,0,0]],section=[200,10,1,1])
+    req=dict(action="nonlinear_truss",model=model,steps=4)
+    r=engine.calculate(req)
+    assert r['displacements'][2]==pytest.approx(.0002)
+    assert r['reactions'][0]==pytest.approx(-20000)
+    assert len(r['displacement_path'])==5
+    model['nodes'][1][2]=0
+    with pytest.raises(ValueError,match="nonlinear"):engine.calculate(req)

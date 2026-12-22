@@ -325,3 +325,21 @@ test("Fatigue dialog checks Miner estimate, enables Goodman and rejects extrapol
     assert.equal(await page.locator("#fatCsv").count(),0);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Nonlinear truss dialog uses real engine and preserves sketch",async()=>{
+  const {spawnSync}=require("node:child_process"),browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(20000);
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.exposeFunction("realNonlinearEngine",payload=>{
+      const p=spawnSync(process.env.PYTHON||"python",[path.resolve(__dirname,"../windows/engine.py")],{input:JSON.stringify(payload),encoding:"utf8",timeout:20000});
+      if(p.status!==0)throw Error(p.stderr||"Python failed");const r=JSON.parse(p.stdout);if(r.error)throw Error(r.error);return r;
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>{engine=window.realNonlinearEngine;replace(examples[0][1]);});
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#nonlinear");await page.click("#nlRun");await page.waitForSelector("#nlCsv");
+    const rows=page.locator("#nlNodes tbody tr");assert.equal(await rows.count(),3);assert.ok(Number(await rows.nth(2).locator("td").nth(2).textContent())<0);
+    await page.fill("#nlSteps","40");assert.equal(await page.locator("#nlCsv").count(),0);await page.click("#nlRun");await page.waitForSelector("#nlCsv");
+    assert.deepEqual(errors,[]);await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
+  }finally{await browser.close();}
+});

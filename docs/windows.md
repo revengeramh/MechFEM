@@ -248,3 +248,16 @@ damage, reports the estimated repeats of the same spectrum to D=1, and
 exports the input curve and result table as CSV. Edit any input to clear old
 results. This standalone tool is for uniaxial elastic stress-life estimates;
 no rainflow counting, fatigue strength guarantee or design-code check.
+
+### Geometrically nonlinear elastic truss (0.9 development)
+
+Open **Nonlinear**, select the two-bar example or the current planar truss
+sketch, choose 1–100 proportional load increments, then **Solve nonlinear**.
+This uses the native Python solver. The example is synthetic; verify elastic
+strain applicability for real structures. Reference and true-scale deformed
+geometry, load-displacement path for a selectable translation, residual norm,
+nodal results and member axial forces/strains are displayed. CSV includes
+all load increments. The sketch is unchanged and editing inputs invalidates
+old results. A failed or unstable step produces an error, not a purported
+solution. No snap-through tracing, bending, yielding or member buckling
+is included in this solver. Repeat using more increments to assess convergence.

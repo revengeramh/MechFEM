@@ -439,3 +439,38 @@ strain-life, multiaxial fatigue, crack growth or reliability assessment.
 References for the Goodman equation and linear damage accumulation:
 [NASA report 19800004812, p. 17](https://ntrs.nasa.gov/api/citations/19800004812/downloads/19800004812.pdf)
 and [NACA TN 3293 (experimental examination of cumulative damage)](https://ntrs.nasa.gov/api/citations/19930084130/downloads/19930084130.pdf).
+
+### Geometrically nonlinear elastic trusses (0.9 development)
+
+`solve_nonlinear_truss(nodes, elements, E, A, loads, fixed_dofs, steps=20)`
+accepts planar or spatial pin-jointed bars with zero constrained translations,
+scalar or elementwise elastic modulus and area, and proportional static loads
+of fixed direction. With reference length L and current length l, its axial
+law is N = EA(l-L)/L (tension positive) and its spatial internal force is
+N[-n,n], where n is the current unit direction. The consistent tangent has
+material EA/L times n⊗n and geometric N/l times (I-n⊗n) terms. The
+formulation permits arbitrary rigid rotations but assumes small elastic axial
+strains; it excludes material yielding, member buckling and bending.
+
+```python
+from mechfem import solve_nonlinear_truss
+r = solve_nonlinear_truss([[-1,0],[1,0],[0,.3]], [[0,2],[1,2]],
+                          10e9, 1e-4, [0,0,0,0,0,-5000],
+                          [0,1,2,3], steps=20)
+print(r['displacements'], r['axial_forces'])
+```
+
+The solver runs proportional load increments with consistent Newton tangent,
+residual backtracking and scaled positive-definite tangent checks. It returns
+displacements, residual reactions, axial forces/strains, full displacement
+history, each load factor, free-degree residual norm and iteration count.
+`NonlinearConvergenceError` indicates that a stable path could not be resolved;
+no unconverged result is returned. Load control cannot trace unstable paths,
+snap-through or post-limit-point behavior; use finer increments to check branch
+and solution convergence. No follower loads or prescribed nonzero displacement.
+The comparison tests cover exact axial response, rigid rotation, finite-difference
+tangent, symmetric two-bar equilibrium at finite displacement, and rejected
+initial mechanism and beyond-limit-point loading.
+
+Reference: [L. L. Yaw, 2D Co-rotational Truss Formulation](https://gab.wallawalla.edu/~louie.yaw/Co-rotational_docs/2Dcorot_truss.pdf),
+and [OpenSees corotational truss documentation](https://opensees.berkeley.edu/OpenSees/manuals/comparisonManual/632.htm).

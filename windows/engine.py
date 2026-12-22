@@ -12,6 +12,7 @@ from mechfem.truss import assemble_truss_matrices
 from mechfem.modal import modal_analysis
 from mechfem.advanced import solve_space, buckling_2d
 from mechfem.space_modal import analyze_space_modal
+from mechfem.nonlinear import solve_nonlinear_truss, NonlinearConvergenceError
 
 
 def advanced(request):
@@ -76,7 +77,10 @@ def calculate(request):
     if model["kind"] == "beam" and np.any(rows[:, 1]):
         raise ValueError("geometry")
     E, A, I, _ = np.asarray(model["section"], float)
-    rho = float(request["rho"])
+    nonlinear = request["action"] == "nonlinear_truss"
+    if nonlinear and not truss:
+        raise ValueError("geometry")
+    rho = 1.0 if nonlinear else float(request["rho"])
     props = [E*1e9, A*1e-4, I*1e-8, rho]
     if not np.isfinite(props).all() or min(props) <= 0:
         raise ValueError("properties")
@@ -87,6 +91,16 @@ def calculate(request):
     n = 2 if truss else 3
     locks = [[], [0,1], [1], [0,1,2], [0]]
     fixed = [n*i+j for i, row in enumerate(rows) for j in locks[int(row[2])] if j<n]
+    if nonlinear:
+        steps = request["steps"]
+        if type(steps) is not int or not 1 <= steps <= 100:
+            raise ValueError("parameters")
+        try:
+            result = solve_nonlinear_truss(xy, edges, props[0], props[1], rows[:, 3:5]*1000,
+                                          fixed, steps=steps)
+        except NonlinearConvergenceError as exc:
+            raise ValueError("nonlinear") from exc
+        return {k: v.tolist() for k,v in result.items()}
     if truss:
         K, M = assemble_truss_matrices(xy, edges, props[0], props[1], rho)
     else:
@@ -164,7 +178,7 @@ class Engine:
         except Exception as exc:
             code = str(exc)
             known = ("fixed", "steps", "parameters", "network", "key", "image",
-                     "geometry", "mechanism", "compression", "mesh")
+                     "geometry", "mechanism", "compression", "mesh", "nonlinear")
             return json.dumps({"error": code if code in known else "invalid"})
 
 

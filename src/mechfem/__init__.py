@@ -3,6 +3,7 @@ from .advanced import solve_space, buckling_2d
 from .load_cases import solve_load_combinations
 from .influence import beam_influence, moving_load_response, moving_load_envelope
 from .fatigue import stress_life, fatigue_damage
+from .nonlinear import corotational_truss_element, solve_nonlinear_truss, NonlinearConvergenceError
 from .space_modal import assemble_space_matrices, analyze_space_modal
 from .beam import (
     solve_beam,
@@ -55,6 +56,9 @@ __all__ = [
     "moving_load_envelope",
     "stress_life",
     "fatigue_damage",
+    "corotational_truss_element",
+    "solve_nonlinear_truss",
+    "NonlinearConvergenceError",
     "assemble_space_matrices",
     "analyze_space_modal",
     "buckling_2d",
