@@ -52,3 +52,12 @@ test("Windows appearance, localization and motion preserve the model", async () 
     await browser.close();
   }
 });
+
+test("Persian UI uses half-space and Persian yeh for ezafe after heh", () => {
+  const fs = require("node:fs");
+  const ui = path.resolve(__dirname, "../dist/Windows/ui");
+  for (const file of fs.readdirSync(ui).filter((name) => /\.(js|html)$/.test(name))) {
+    const content = fs.readFileSync(path.join(ui, file), "utf8");
+    assert.doesNotMatch(content, /\u0647\u0654|\u06c0|\u0647\u200c\u064a/u, file);
+  }
+});

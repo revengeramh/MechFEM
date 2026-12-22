@@ -107,7 +107,7 @@ function validateSpace(v) {
     $("spaceStatus").textContent = s;
   }
   function switchModel(next) {
-    if (dirty3 && !confirm(T("تغییرات ذخیره‌نشدهٔ مدل سه‌بعدی کنار گذاشته شود؟", "Discard unsaved 3D changes?")))
+    if (dirty3 && !confirm(T("تغییرات ذخیره‌نشده‌ی مدل سه‌بعدی کنار گذاشته شود؟", "Discard unsaved 3D changes?")))
       return;
     data = next;
     current = Math.max(

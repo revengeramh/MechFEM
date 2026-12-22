@@ -49,7 +49,7 @@ const guide = [
   [
     "ذخیره و گزارش",
     "Save and report",
-    "با Ctrl+S مدل دوبعدی را ذخیره کنید. در «بازیابی» ده نسخهٔ اخیر مدل‌ها را می‌بینید. بعد از حل، «گزارش» را بزنید، نام پروژه و تحلیلگر را وارد کنید و فایل PDF، Word یا Excel بگیرید.",
+    "با Ctrl+S مدل دوبعدی را ذخیره کنید. در «بازیابی» ده نسخه‌ی اخیر مدل‌ها را می‌بینید. بعد از حل، «گزارش» را بزنید، نام پروژه و تحلیلگر را وارد کنید و فایل PDF، Word یا Excel بگیرید.",
     "Use Ctrl+S to save the planar model. Recovery keeps up to ten recent drafts locally. After solving, open Report, enter a project and analyst and export PDF, Word or Excel.",
   ],
   [

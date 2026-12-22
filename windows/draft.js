@@ -18,7 +18,7 @@ const localDrafts = (() => {
       if (list[0]?.kind === kind && now - list[0].time < 1500) list.shift();
       localStorage.setItem(key, JSON.stringify([item, ...list].slice(0, 10)));
       $("recovery").title =
-        T("ذخیرهٔ خودکار در همین دستگاه", "Autosaved on this device") + " · " + new Date(now).toLocaleTimeString();
+        T("ذخیره‌ی خودکار در همین دستگاه", "Autosaved on this device") + " · " + new Date(now).toLocaleTimeString();
     } catch {
       $("recovery").textContent = T("خطا در ذخیره", "Backup failed");
     }
@@ -32,7 +32,7 @@ const localDrafts = (() => {
       T("بازیابی پروژه", "Recover a project") +
       '</h2><p class="sub">' +
       T(
-        "۱۰ نسخهٔ آخر روی این دستگاه ذخیره می‌شوند. برای نگهداری دائمی، فایل پروژه را ذخیره کنید.",
+        "۱۰ نسخه‌ی آخر روی این دستگاه ذخیره می‌شوند. برای نگهداری دائمی، فایل پروژه را ذخیره کنید.",
         "Up to ten recent drafts on this device. Save a project file for permanent storage.",
       ) +
       "</p>";
@@ -61,7 +61,7 @@ const localDrafts = (() => {
       const clear = document.createElement("button");
       clear.textContent = T("پاک کردن نسخه‌ها", "Clear drafts");
       clear.onclick = () => {
-        if (confirm(T("همهٔ نسخه‌های بازیابی پاک شوند؟", "Delete all local recovery drafts?"))) {
+        if (confirm(T("همه‌ی نسخه‌های بازیابی پاک شوند؟", "Delete all local recovery drafts?"))) {
           localStorage.removeItem(key);
           shelf.close();
         }

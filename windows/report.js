@@ -69,7 +69,7 @@ function reportData(mode, source) {
     steps.push(
       "Kff uf = Ff   ·   R = Ku − F   ·   σ = N/A",
       T(
-        "بارها و واکنش‌ها سراسری و نیروهای انتهایی محلی هستند. خط‌چین، جابه‌جایی بزرگ‌نمایی‌شدهٔ گره‌هاست.",
+        "بارها و واکنش‌ها سراسری و نیروهای انتهایی محلی هستند. خط‌چین، جابه‌جایی بزرگ‌نمایی‌شده‌ی گره‌هاست.",
         "Reactions use global axes. End actions use member axes. Dashed chords show magnified joint movements.",
       ),
     );
@@ -166,7 +166,7 @@ function reportData(mode, source) {
       add(
         "Stiffness",
         T(
-          "ماتریس سختی سراسری، نیمهٔ بالایی، به ترتیب X و Y و دوران برای هر گره",
+          "ماتریس سختی سراسری، نیمه‌ی بالایی، به ترتیب X و Y و دوران برای هر گره",
           "Global K, upper triangle, X / Y / rotation per node (kN, m, rad)",
         ),
         ["Row", "Column", "Kij"],
@@ -232,7 +232,7 @@ function reportData(mode, source) {
         );
         add(
           "Response",
-          T("تاریخچهٔ پاسخ", "Response history"),
+          T("تاریخچه‌ی پاسخ", "Response history"),
           r.phase ? ["f (Hz)", "u (mm)", "φ (°)"] : ["t (s)", "u (mm)", "v (m/s)", "a (m/s²)"],
           r.x.map((x, i) => [x, r.y[i], ...(r.phase ? [r.phase[i]] : [r.v[i], r.a[i]])]),
         );
@@ -349,7 +349,7 @@ async function engineeringReport(mode, source = {}) {
     const fig = (v, title) => (v ? `<figure><figcaption>${title}</figcaption><img src="${v.url}"></figure>` : "");
     const pretty = (x) => (typeof x === "number" ? String(+x.toPrecision(7)) : safeText(x));
     $("previewReport").innerHTML =
-      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.7.0 <span>${today}</span></div>
+      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.7.1 <span>${today}</span></div>
     <h1>${safeText(r.project)}</h1><b>${r.title}</b><p>${safeText(r.meta)}</p>
     ${fig(r.figure, r.title)}${fig(r.diagram, r.diagramName)}
     <div class="method">${r.steps.map((s) => '<p dir="auto">' + safeText(s) + "</p>").join("")}
@@ -471,7 +471,7 @@ function officeExport(r, excel) {
     const sheets = [
       {
         name: "Report",
-        head: ["MechFEM 0.7.0", r.title],
+        head: ["MechFEM 0.7.1", r.title],
         rows: [[r.project], [r.meta], ...r.steps.map((s) => [s]), ...r.checks, [r.note]],
       },
       ...r.sections,
@@ -527,7 +527,7 @@ function officeExport(r, excel) {
     const para = (x, size = 21, color = "183648", bold = false) =>
       `<w:p><w:pPr>${/[\u0600-\u06ff]/.test(x) ? "<w:bidi/>" : ""}<w:spacing w:after="70"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:cs="B Nazanin"/>${bold ? "<w:b/>" : ""}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size + 3}"/></w:rPr><w:t xml:space="preserve">${safeText(x)}</w:t></w:r></w:p>`;
     let content =
-      para("MechFEM    /    0.7.0", 26, "13756C", true) +
+      para("MechFEM    /    0.7.1", 26, "13756C", true) +
       para(r.project, 40, "102F41", true) +
       para(r.title, 28) +
       para(r.meta);

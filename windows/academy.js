@@ -19,7 +19,7 @@ const Academy = (() => {
     T("پیچش", "Torsion"),
     T("تنش حرارتی", "Thermal stress"),
     T("مخزن", "Cylinder"),
-    T("دایرهٔ مور", "Mohr circle"),
+    T("دایره‌ی مور", "Mohr circle"),
     T("تسلیم", "Yield"),
     T("شفت مرکب", "Combined shaft"),
   ];
@@ -161,13 +161,13 @@ const Academy = (() => {
         (bridge ? "−" : "") + P + " × " + L + " / " + 4 * H,
         bridge
           ? T("سه عضو AB و DB و DE را قطع کنید و حول B لنگر بگیرید.", "Cut AB, DB and DE. Take moments about B.")
-          : T("مؤلفهٔ افقی عضو مایل را متعادل کنید.", "Balance the horizontal component of the diagonal."),
+          : T("مؤلفه‌ی افقی عضو مایل را متعادل کنید.", "Balance the horizontal component of the diagonal."),
       );
       check = (r) => [r.members[bridge ? 6 : 0].N, answers.at(-1).value];
     } else if (id === 7) {
       text =
         T(
-          "تیر پیوسته با دو دهانهٔ مساوی و سختی ثابت، بار یکنواخت رو به پایین روی هر دو دهانه",
+          "تیر پیوسته با دو دهانه‌ی مساوی و سختی ثابت، بار یکنواخت رو به پایین روی هر دو دهانه",
           "Two equal continuous spans, constant EI, uniform downward load on both spans",
         ) +
         " · AB = BC = " +
@@ -183,7 +183,7 @@ const Academy = (() => {
         "M B = −qL²/8",
         "−" + w + " × " + L + "² / 8",
         T(
-          "در تکیه‌گاه وسط به دلیل تقارن شیب صفر است. از قضیهٔ سه لنگر استفاده کنید.",
+          "در تکیه‌گاه وسط به دلیل تقارن شیب صفر است. از قضیه‌ی سه لنگر استفاده کنید.",
           "The central slope vanishes by symmetry. Apply the three-moment theorem.",
         ),
       );
@@ -254,7 +254,7 @@ const Academy = (() => {
       }
     } else if (id === 14) {
       text =
-        T("استوانهٔ جدارنازک با دو سر بسته", "Thin closed cylinder") +
+        T("استوانه‌ی جدارنازک با دو سر بسته", "Thin closed cylinder") +
         " · p = " +
         w +
         " MPa · R = " +
@@ -315,7 +315,7 @@ const Academy = (() => {
           r.p,
           "σ₁ = C + R",
           f(r.c) + " + " + f(r.r),
-          T("نقطهٔ راست دایره را بخوانید.", "Read the right intercept."),
+          T("نقطه‌ی راست دایره را بخوانید.", "Read the right intercept."),
         );
       } else {
         add(
@@ -639,7 +639,7 @@ const Academy = (() => {
           ? "δ = Σ ∫ (Nn/EA + Mm/EI) dx"
           : "U(Q) = Σ ∫ [(N+Qn)²/EA + (M+Qm)²/EI] dx/2   ·   δ = ∂U/∂Q |₀",
         T(
-          "بار واحد را در راستای انتخابی بگذارید. انتگرال خمش با سه نقطهٔ گاوس محاسبه می‌شود.",
+          "بار واحد را در راستای انتخابی بگذارید. انتگرال خمش با سه نقطه‌ی گاوس محاسبه می‌شود.",
           "Apply a unit force in the selected direction. Use three-point Gauss integration for bending.",
         ),
       );

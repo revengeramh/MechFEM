@@ -5,10 +5,10 @@
   $("buckle").insertAdjacentHTML("beforebegin", '<button id="strength">' + title + "</button>");
   const modes = {
     stress: [
-      T("دایرهٔ مور", "Mohr circle"),
+      T("دایره‌ی مور", "Mohr circle"),
       "x y t E nu",
       T(
-        "تنش‌های صفحه‌ای را وارد کنید. زاویهٔ مثبت، چرخش پادساعت‌گرد محورهاست. نقطهٔ طلایی تنش روی صفحهٔ جدید است.",
+        "تنش‌های صفحه‌ای را وارد کنید. زاویه‌ی مثبت، چرخش پادساعت‌گرد محورهاست. نقطه‌ی طلایی تنش روی صفحه‌ی جدید است.",
         "Enter plane stresses. Rotate the axes counterclockwise for positive angles. Gold marks the transformed x face.",
       ),
       "C = (σx + σy)/2   ·   R = hypot((σx − σy)/2, τxy)",
@@ -18,7 +18,7 @@
       T("کرنش و قانون هوک", "Strain & Hooke"),
       "ex ey gxy E nu",
       T(
-        "کرنش برشی مهندسی و کرنش‌های نرمال را بر حسب میکروکرنش وارد کنید. فرض تنش صفحه‌ای و مادهٔ همسانگرد است.",
+        "کرنش برشی مهندسی و کرنش‌های نرمال را بر حسب میکروکرنش وارد کنید. فرض تنش صفحه‌ای و ماده‌ی همسانگرد است.",
         "Use engineering shear strain and normal strains in microstrain. Isotropic plane stress is assumed.",
       ),
       "σx = E(εx + νεy)/(1 − ν²)   ·   τxy = Eγxy/[2(1 + ν)]",
@@ -57,7 +57,7 @@
       T("مخزن جدارنازک", "Pressure vessel"),
       "pressure R wall L E nu",
       T(
-        "استوانهٔ دوسربسته با فشار داخلی نسبی، دور از انتها. شعاع میانگین حداقل ده برابر ضخامت باشد. تنش شعاعی نادیده گرفته می‌شود.",
+        "استوانه‌ی دوسربسته با فشار داخلی نسبی، دور از انتها. شعاع میانگین حداقل ده برابر ضخامت باشد. تنش شعاعی نادیده گرفته می‌شود.",
         "Closed cylinder under gauge pressure away from ends. Mean radius must be at least ten wall thicknesses. Radial stress is neglected.",
       ),
       "σx = pR/t   ·   σy = pR/(2t)",
@@ -67,7 +67,7 @@
       T("طراحی مقطع", "Section designer"),
       "",
       T(
-        "مبدأ در گوشهٔ پایین چپ مستطیل محیطی است. ممان‌ها حول محورهای مرکزی هستند. انتقال به اسکچ، خواص مشترک همهٔ اعضا را تغییر می‌دهد.",
+        "مبدأ در گوشه‌ی پایین چپ مستطیل محیطی است. ممان‌ها حول محورهای مرکزی هستند. انتقال به اسکچ، خواص مشترک همه‌ی اعضا را تغییر می‌دهد.",
         "Origin at bottom left of the bounding box. Moments refer to centroidal axes. Apply changes the shared properties of all sketch members.",
       ),
       "A = ΣAi   ·   ȳ = ΣAi yi / A",
@@ -391,7 +391,7 @@
         "σVM = √(C² + 3R²)   ·   σTr = max(σ₁,0) − min(σ₂,0)",
         "n = Sy / σeq",
         T(
-          "آبی صفحهٔ اولیه و طلایی صفحهٔ چرخیده است. ضریب کمتر از یک یعنی عبور از حد تسلیم در نقطهٔ بررسی‌شده.",
+          "آبی صفحه‌ی اولیه و طلایی صفحه‌ی چرخیده است. ضریب کمتر از یک یعنی عبور از حد تسلیم در نقطه‌ی بررسی‌شده.",
           "Blue marks the original face and gold the rotated face. A ratio below one exceeds yield at this point.",
         ),
       );
@@ -427,7 +427,7 @@
       model: { kind: title },
       checks: [],
       note: T(
-        "این محاسبهٔ آموزشی جایگزین کنترل آیین‌نامه‌ای نیست.",
+        "این محاسبه‌ی آموزشی جایگزین کنترل آیین‌نامه‌ای نیست.",
         "Educational calculation. Design-code checks are excluded.",
       ),
       sections: [

@@ -2,6 +2,10 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## [0.7.1](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.7.1) · Windows
+
+- Standardized Persian ezafe after final heh in the interface, reports and Persian guide. Added a regression test for the packaged UI.
+
 ## [0.7.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.7.0) · Windows
 
 - Added bilingual, eight-step lessons from planar sketches, built-in examples and supported word problems.

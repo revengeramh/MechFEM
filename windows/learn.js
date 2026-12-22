@@ -10,7 +10,7 @@
   const choose = (id, opts) => '<select id="' + id + '" aria-label="' + id + '">' + opts + "</select>";
   const row = (x) => '<div class="row">' + x + "</div>";
   const words = [T("حل تشریحی", "Worked solution"), T("بانک سؤال", "Question bank"), T("آزمون", "Exam")],
-    parts = [T("همهٔ مباحث", "All topics"), T("استاتیک", "Statics"), T("مقاومت مصالح", "Strength of Materials")];
+    parts = [T("همه‌ی مباحث", "All topics"), T("استاتیک", "Statics"), T("مقاومت مصالح", "Strength of Materials")];
   const num = (x) => String(+x.toPrecision(7)),
     random = (n) => Math.floor(Math.random() * n);
   const heading = (label, content) => "<h3>" + label + "</h3>" + content;
@@ -192,7 +192,7 @@
         ) +
         row(
           B("aPrev", T("قبلی", "Back")) +
-            B("aNext", index === 7 ? T("تمرین کن", "Practice") : T("مرحلهٔ بعد", "Next step"), true),
+            B("aNext", index === 7 ? T("تمرین کن", "Practice") : T("مرحله‌ی بعد", "Next step"), true),
         );
       $("aLines").scrollTop = 0;
       $("aPrev").disabled = !index;
@@ -242,7 +242,7 @@
     $("aBody").innerHTML =
       row(
         choose("aTopic", parts.map((s, i) => opt(i, s)).join("")) +
-          choose("aLevel", [T("همهٔ سطوح", "All levels"), ...A.levels].map((s, i) => opt(i, s)).join("")) +
+          choose("aLevel", [T("همه‌ی سطوح", "All levels"), ...A.levels].map((s, i) => opt(i, s)).join("")) +
           (test ? "" : B("aRandom", T("تمرین تصادفی", "Random practice"), true)),
       ) + '<div id="aList"></div>';
     $("aLevel").value = level;
@@ -274,7 +274,7 @@
               B("aStart", T("شروع آزمون", "Start exam"), true),
           ) +
           heading(
-            T("ده نتیجهٔ اخیر روی این دستگاه", "Last ten local results"),
+            T("ده نتیجه‌ی اخیر روی این دستگاه", "Last ten local results"),
             history.map((s) => '<p dir="ltr">' + safeText(s) + "</p>").join("") || "—",
           ) +
           (history.length ? B("aClear", T("پاک کردن سابقه", "Clear history")) : "");

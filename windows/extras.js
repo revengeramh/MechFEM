@@ -31,7 +31,7 @@ const intro = panel("welcome", T("خوش آمدید", "Welcome"));
 const supportPanel = panel("supportPanel", T("پشتیبانی", "Support"));
 const maker = T("امیرمسعود هادی", "AmirMasouD Hadi");
 const emblem = `<div class="sky" dir="ltr">
-  <div class="brand">MechFEM <span>v0.7.0</span></div>
+  <div class="brand">MechFEM <span>v0.7.1</span></div>
   <svg viewBox="0 0 720 154" aria-hidden="true">
     <path class="draft" d="M0 120H720 M20 130H700 M235 0V154 M440 0V154 M645 0V154 M0 28H720"/>
     <g class="wire" fill="none" stroke-linejoin="round">
@@ -80,8 +80,8 @@ supportPanel.innerHTML =
   closeButton +
   `
   <h2>${T("پشتیبانی و ارتباط با سازنده", "Support & feedback")}</h2>
-  <p>${maker} · <bdi>MechFEM 0.7.0</bdi></p>
-  <p class="sub">${T("برای گزارش خطا، نسخهٔ برنامه و مراحلی را که به خطا منتهی شد بنویسید. فایل شخصی را در گزارش عمومی قرار ندهید.", "Include the app version and steps to reproduce the issue. Keep private files out of public reports.")}</p>
+  <p>${maker} · <bdi>MechFEM 0.7.1</bdi></p>
+  <p class="sub">${T("برای گزارش خطا، نسخه‌ی برنامه و مراحلی را که به خطا منتهی شد بنویسید. فایل شخصی را در گزارش عمومی قرار ندهید.", "Include the app version and steps to reproduce the issue. Keep private files out of public reports.")}</p>
   ${[
     ["email", T("ایمیل", "Email"), "amirmasoodhadi@gmail.com"],
     ["telegram", T("تلگرام", "Telegram"), "@masterofanything"],
@@ -136,11 +136,11 @@ $("buckle").onclick = () => {
     closeButton +
     `
     <h2>${T("کمانش خطی درون صفحه", "In-plane eigenvalue buckling")}</h2>
-    <p class="sub">${T("همهٔ بارهای مرجع با ضریب λ تغییر می‌کنند. شکل مود بزرگ‌نمایی شده و بار بحرانی به معنی ظرفیت مجاز نیست.", "All reference loads scale together by λ. The mode is exaggerated. The critical load is not an allowable capacity.")}</p>
+    <p class="sub">${T("همه‌ی بارهای مرجع با ضریب λ تغییر می‌کنند. شکل مود بزرگ‌نمایی شده و بار بحرانی به معنی ظرفیت مجاز نیست.", "All reference loads scale together by λ. The mode is exaggerated. The critical load is not an allowable capacity.")}</p>
     <div class="row"><select id="buckCase"><option value="model" ${ready ? "" : "disabled"}>${T("مدل فعلی", "Current sketch")}</option>
     <option value="example" ${ready ? "" : "selected"}>${T("مثال ستون مفصلی", "Pinned column example")}</option></select>
     <label>${T("تقسیم هر عضو", "Divisions per member")} <select id="subdiv">${[2, 4, 8, 16, 24, 32].map((n) => `<option ${n === 16 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-    <button class="action" id="buckRun">${T("محاسبهٔ کمانش", "Solve buckling")}</button></div>
+    <button class="action" id="buckRun">${T("محاسبه‌ی کمانش", "Solve buckling")}</button></div>
     <div id="buckInputs"></div><div id="buckOut" aria-live="polite"></div>`;
   const describe = () => {
     $("buckOut").replaceChildren();
