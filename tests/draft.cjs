@@ -308,3 +308,20 @@ test("Moving load dialogue shows exact governing moment and invalidates on edit"
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Fatigue dialog checks Miner estimate, enables Goodman and rejects extrapolation",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.click("#fatigue");await page.waitForSelector("#fatCsv");
+    assert.equal(Number(await page.locator("#fatTotal").textContent()),.3);
+    await page.fill("#fatBlocks","160,100,100000");assert.equal(await page.locator("#fatTotal").count(),0);
+    await page.click("#fatRun");assert.ok(await page.locator("#fatError").textContent());
+    await page.check("#fatGoodman");await page.click("#fatRun");await page.waitForSelector("#fatTotal");
+    assert.equal(Number(await page.locator("#fatTotal").textContent()),1);
+    await page.fill("#fatBlocks","10,0,100");await page.click("#fatRun");assert.ok(await page.locator("#fatError").textContent());
+    assert.equal(await page.locator("#fatCsv").count(),0);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

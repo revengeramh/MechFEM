@@ -158,3 +158,13 @@ test("Simply supported influence ordinates and exact moving train envelope",()=>
   assert.deepEqual(movingLoadResponse(10,5,10,[1,1],[0,10]).slice(0,2),[1,1]);
   assert.throws(()=>movingLoadEnvelope(10,5,[100],[1]));
 });
+
+test("Stress-life log-log interpolation, Goodman and Miner damage",()=>{
+  const {fatigueCurve,fatigueLife,fatigueDamage}=require("../windows/fatigue.js");
+  const n=[1e4,1e5,1e6],s=[400,200,100],c=fatigueCurve(n,s),close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+  assert.equal(fatigueLife(c,200),1e5);close(fatigueLife(c,Math.sqrt(400*200)),Math.sqrt(1e4*1e5));
+  assert.equal(fatigueLife(c,0),Infinity);
+  const r=fatigueDamage(n,s,[[200,0,20000],[100,0,100000]]);close(r.total_damage,.3);close(r.spectrum_repeats_to_unity,10/3);
+  const g=fatigueDamage(n,s,[[160,100,50000],[200,-100,50000]],500);close(g.rows[0].equivalent_amplitude,200);close(g.total_damage,1);
+  assert.throws(()=>fatigueLife(c,99));assert.throws(()=>fatigueDamage(n,s,[[100,1,1]]));assert.throws(()=>fatigueDamage(n,s,[[100,400,1]],500));
+});

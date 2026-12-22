@@ -405,3 +405,37 @@ extrema are exact for this model (not a sampling-grid estimate). It returns
 the governing leading position and side for every extremum. This tool is not
 a general influence-line method for continuous or indeterminate structures;
 it excludes dynamic impact, distributed loads and design-code factors.
+
+### Uniaxial fatigue: stress-life and Miner damage
+
+Use `stress_life(sn_cycles, sn_amplitude, equivalent_amplitude)` for
+piecewise linear interpolation in log-life versus log-amplitude coordinates.
+Supply at least two increasing positive lives (cycles >= 1) and strictly
+decreasing positive stress amplitudes for fully reversed loading. No
+extrapolation beyond the measured curve is allowed. A zero amplitude causes
+no cyclic damage in this elastic model, but is not a static safety check.
+
+```python
+from mechfem import fatigue_damage
+
+r = fatigue_damage([1e4, 1e5, 1e6], [400, 200, 100],
+                   [200, 100], [20000, 100000])
+print(r['total_damage'])  # 0.3 = 20000/100000 + 100000/1000000
+```
+
+All stresses must use a consistent unit. The input stress amplitudes are half
+ranges, and cycle counts must already be known. Nonzero mean stresses require
+explicit `mean_stresses` and `ultimate_strength` to enable the modified Goodman
+correction for tensile means, `S_eq = S_a / (1 - max(S_m, 0)/S_u)`; compressive
+means receive no beneficial credit. Positive ultimate strength must exceed
+all tensile maxima. Use applicable measured S-N data including surface,
+geometry, environment, material and notch effects; the example is synthetic.
+The returned `block_damage` is `count/life_cycles`, `total_damage` is the
+linear sum, and `spectrum_repeats_to_unity` is `1/total_damage` if nonzero.
+A unity threshold is a model assumption, not a safety factor or guaranteed
+service life. This does not perform rainflow counting, yield checks, plastic
+strain-life, multiaxial fatigue, crack growth or reliability assessment.
+
+References for the Goodman equation and linear damage accumulation:
+[NASA report 19800004812, p. 17](https://ntrs.nasa.gov/api/citations/19800004812/downloads/19800004812.pdf)
+and [NACA TN 3293 (experimental examination of cumulative damage)](https://ntrs.nasa.gov/api/citations/19930084130/downloads/19930084130.pdf).

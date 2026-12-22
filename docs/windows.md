@@ -233,3 +233,18 @@ slider for the instantaneous response, or export the governing envelope to
 CSV. The open sketch is not modified. This is an analytical straight simply
 supported beam tool, not a continuous-beam or general frame moving-load solver;
 no dynamic impact or code checks are included.
+
+### Fatigue analysis (0.8 development)
+
+Open **Fatigue**. Supply measured S-N pairs (cycles to failure, stress
+amplitude in MPa) in increasing life order, and counted load blocks
+(amplitude in MPa, mean in MPa, number of cycles), comma-separated per row.
+The example data are synthetic, not a material specification. For nonzero
+mean stress explicitly enable the tensile Goodman correction and enter the
+ultimate tensile strength. The solver refuses to extrapolate beyond the
+curve and applies no beneficial compressive mean correction. It plots the
+log-log curve and equivalent loading points, gives block lives and Miner
+damage, reports the estimated repeats of the same spectrum to D=1, and
+exports the input curve and result table as CSV. Edit any input to clear old
+results. This standalone tool is for uniaxial elastic stress-life estimates;
+no rainflow counting, fatigue strength guarantee or design-code check.
