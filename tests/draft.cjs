@@ -254,3 +254,36 @@ test("3D vibration uses the real Python bridge, selects modes and clears stale r
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });
+
+test("Load combinations edit independent load cases, preserve sketch and export envelopes", async () => {
+  const browser=await launchBrowser();
+  try {
+    const page=await browser.newPage({reducedMotion:"reduce"});
+    page.setDefaultTimeout(20000);
+    page.on("dialog", d=>d.accept());
+    const errors=[];
+    page.on("pageerror", e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    await page.evaluate(()=>replace(examples[0][1]));
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    await page.click("#loadCases");
+    await page.selectOption("#lcCase","1");
+    await page.fill('#lcLoads input[data-field="nodal"][data-row="1"][data-col="1"]',"5");
+    await page.click("#lcRun");
+    await page.waitForSelector("#lcCsv");
+    assert.equal(await page.locator("#lcOutput table").count(),4);
+    const pending=page.waitForEvent("download");
+    await page.click("#lcCsv");
+    const file=await pending;
+    assert.equal(file.suggestedFilename(),"MechFEM-load-combinations.csv");
+    assert.equal(await file.failure(),null);
+    await page.fill('#lcFactors input[data-row="0"][data-col="0"]',"2");
+    assert.equal(await page.locator("#lcCsv").count(),0);
+    await page.click("#lcRun");
+    await page.waitForSelector("#lcCsv");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
+  } finally {await browser.close();}
+});

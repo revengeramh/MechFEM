@@ -1,5 +1,6 @@
 
 from .advanced import solve_space, buckling_2d
+from .load_cases import solve_load_combinations
 from .space_modal import assemble_space_matrices, analyze_space_modal
 from .beam import (
     solve_beam,
@@ -46,6 +47,7 @@ from .damping import (
 
 __all__ = [
     "solve_space",
+    "solve_load_combinations",
     "assemble_space_matrices",
     "analyze_space_modal",
     "buckling_2d",

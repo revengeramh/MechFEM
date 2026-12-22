@@ -120,3 +120,29 @@ test("Repeated solves refresh loads, geometry, section, and supports", () => {
   m.nodes[0][2] = 1;
   assert.throws(()=>solve(m));
 });
+
+test("Load combinations preserve source and compute signed governing load cases",()=>{
+  const {loadCaseOf,combinePlanarModel,loadComboResults}=require("../windows/loadcases.js");
+  const base=structuredClone(examples[0][1]),original=JSON.stringify(base);
+  const a=loadCaseOf(base),b=loadCaseOf(base);
+  b.nodal=b.nodal.map(row=>row.map(x=>-x/2));
+  const result=loadComboResults(base,[a,b],[[1,0],[1.2,1.6],[0,2]],solve);
+  close(result.solutions[0].R[1],5);
+  close(result.solutions[1].R[1],2);
+  close(result.solutions[2].R[1],-5);
+  assert.equal(result.reaction[1][1],3);
+  close(result.reaction[1][2],5);
+  assert.equal(result.reaction[1][3],1);
+  assert.equal(JSON.stringify(base),original);
+  assert.throws(()=>combinePlanarModel(base,[a,b],[1,NaN]));
+  assert.throws(()=>combinePlanarModel(base,[a,b],[1]));
+});
+test("Distributed load combinations preserve exact resultant and bending",()=>{
+  const {loadCaseOf,loadComboResults}=require("../windows/loadcases.js");
+  const base=model("beam",[node(0,0,1),node(6,0,2)],[bar(0,1,2,2)]);
+  const a=loadCaseOf(base),b=loadCaseOf(base);b.distributed=[[4,4]];
+  const r=loadComboResults(base,[a,b],[[1,1],[-1,0]],solve);
+  close(r.solutions[0].R[1],18);
+  close(r.solutions[0].peaks.M,27);
+  close(r.solutions[1].R[1],-6);
+});

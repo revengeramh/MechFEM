@@ -207,3 +207,15 @@ mode as CSV. Use **Solve 3D** to return to the static result. Static loads
 are not included as prestress; consistent-mass Euler–Bernoulli assumptions
 apply, so refine the mesh and check convergence. Density and mode settings
 are session inputs; modal results are not saved in model files.
+
+### Load combinations (0.8 development)
+
+Open **Load combinations** from a stable planar sketch. Case C1 captures
+the current loads; C2 starts empty. Edit each case's nodal and member-end
+distributed-load intensities, add cases (up to 8) and enter explicit factors
+for combinations K1, K2, etc. (up to 12). Select **Solve combinations** to
+see absolute response peaks for each combination and signed nodal displacement,
+reaction and member-end envelopes with governing combination numbers. CSV
+exports those tables. The sketch is unchanged; cases and results are not
+retained when reopening this dialog. This is linear superposition, not an
+automatic design-code load generator; no factors are implied to be safe.

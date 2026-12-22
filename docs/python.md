@@ -365,3 +365,14 @@ for thick beams or high-frequency modes where these are significant.
 Use finer member subdivisions and demonstrate convergence. The API does
 not accept free bodies or mechanisms. This is a Python API; the desktop
 editor does not yet expose these 3D vibration results.
+
+### Linear load combinations
+
+`solve_load_combinations(K, F, C, fixed_dofs)` accepts one linear stiffness
+matrix, a row of global equivalent nodal loads per load case, and a row of
+user-specified coefficients per combination. It returns combined forces,
+displacements and reactions, plus signed componentwise minima/maxima and
+zero-based governing combination indices. No automatic design-code factors,
+nonlinear interaction, imposed displacement or moving-load effects are
+included. Reconstruct distributed-load member end actions with the correct
+equivalent loads if postprocessing a combination.
