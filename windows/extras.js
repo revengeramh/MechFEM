@@ -31,7 +31,7 @@ const intro = panel("welcome", T("خوش آمدید", "Welcome"));
 const supportPanel = panel("supportPanel", T("پشتیبانی", "Support"));
 const maker = T("امیرمسعود هادی", "AmirMasouD Hadi");
 const emblem = `<div class="sky" dir="ltr">
-  <div class="brand">MechFEM <span>v0.6.0</span></div>
+  <div class="brand">MechFEM <span>v0.7.0</span></div>
   <svg viewBox="0 0 720 154" aria-hidden="true">
     <path class="draft" d="M0 120H720 M20 130H700 M235 0V154 M440 0V154 M645 0V154 M0 28H720"/>
     <g class="wire" fill="none" stroke-linejoin="round">
@@ -80,7 +80,7 @@ supportPanel.innerHTML =
   closeButton +
   `
   <h2>${T("پشتیبانی و ارتباط با سازنده", "Support & feedback")}</h2>
-  <p>${maker} · <bdi>MechFEM 0.6.0</bdi></p>
+  <p>${maker} · <bdi>MechFEM 0.7.0</bdi></p>
   <p class="sub">${T("برای گزارش خطا، نسخهٔ برنامه و مراحلی را که به خطا منتهی شد بنویسید. فایل شخصی را در گزارش عمومی قرار ندهید.", "Include the app version and steps to reproduce the issue. Keep private files out of public reports.")}</p>
   ${[
     ["email", T("ایمیل", "Email"), "amirmasoodhadi@gmail.com"],

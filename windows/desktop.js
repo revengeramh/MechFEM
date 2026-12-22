@@ -310,6 +310,10 @@ $("ask").onclick = () => {
           d.close();
           replace(r.data);
         };
+        const teach = document.createElement("button");
+        teach.textContent = T("حل تشریحی", "Worked solution");
+        teach.onclick = () => window.teachSketch(r.data,r.description,r.inverse?r:null);
+        $("solution").append(teach);
         $("solution").scrollIntoView({ block: "nearest" });
       };
     } catch (e) {

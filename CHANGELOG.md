@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## [0.7.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.7.0) · Windows
+
+- Added bilingual, eight-step lessons from planar sketches, built-in examples and supported word problems.
+- Added six model-dependent solution methods, free-body diagrams and worked reports.
+- Added 90 fixed exercises, randomized practice, timed self-assessments, progressive hints and per-step grading in statics and strength of materials.
+- Added numerical regression tests and an optional Edge test for lesson isolation, hints and timeout submission.
+
 ## [0.6.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.6.0) · Windows
 
 - Added a bilingual Strength of Materials panel with an interactive Mohr circle, stress transformations and strain calculations, von Mises and Tresca comparisons and yield ratios.

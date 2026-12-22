@@ -244,7 +244,7 @@ function reportData(mode, source) {
 
 function reportFigure(mode, source) {
   const el = $(
-    mode === "strength" ? "sPlot" : mode === "space"
+    mode === "lesson" ? "studyPlot" : mode === "strength" ? "sPlot" : mode === "space"
       ? "spacePlot"
       : mode === "buckle"
         ? "buckPlot"
@@ -324,7 +324,7 @@ async function engineeringReport(mode, source = {}) {
         [z, ox, oy, view, sel] = prev;
         draw();
       }
-    } else r.figure = await reportFigure(mode, source);
+    } else if (!source.noFigure) r.figure = await reportFigure(mode, source);
   } catch (e) {
     $("reportMsg").textContent = T("تصویر آماده نشد.", "Diagram unavailable.");
     console.error(e);
@@ -349,7 +349,7 @@ async function engineeringReport(mode, source = {}) {
     const fig = (v, title) => (v ? `<figure><figcaption>${title}</figcaption><img src="${v.url}"></figure>` : "");
     const pretty = (x) => (typeof x === "number" ? String(+x.toPrecision(7)) : safeText(x));
     $("previewReport").innerHTML =
-      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.6.0 <span>${today}</span></div>
+      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.7.0 <span>${today}</span></div>
     <h1>${safeText(r.project)}</h1><b>${r.title}</b><p>${safeText(r.meta)}</p>
     ${fig(r.figure, r.title)}${fig(r.diagram, r.diagramName)}
     <div class="method">${r.steps.map((s) => '<p dir="auto">' + safeText(s) + "</p>").join("")}
@@ -358,7 +358,7 @@ async function engineeringReport(mode, source = {}) {
       .map(
         (
           s,
-        ) => `<h3>${s.title}</h3><table dir="ltr"><thead><tr>${s.head.map((x) => "<th>" + safeText(x) + "</th>").join("")}</tr></thead>
+        ) => `<h3>${s.title}</h3><table dir="ltr">${s.head[0]==="#"?'<colgroup><col style="width:9%"><col></colgroup>':""}<thead><tr>${s.head.map((x) => "<th>" + safeText(x) + "</th>").join("")}</tr></thead>
     <tbody>${s.rows.map((row) => "<tr>" + row.map((x) => "<td>" + pretty(x) + "</td>").join("") + "</tr>").join("")}</tbody></table>`,
       )
       .join("")}
@@ -471,7 +471,7 @@ function officeExport(r, excel) {
     const sheets = [
       {
         name: "Report",
-        head: ["MechFEM 0.6.0", r.title],
+        head: ["MechFEM 0.7.0", r.title],
         rows: [[r.project], [r.meta], ...r.steps.map((s) => [s]), ...r.checks, [r.note]],
       },
       ...r.sections,
@@ -519,7 +519,7 @@ function officeExport(r, excel) {
       entry(
         rel[i][1],
         "spreadsheetml.worksheet",
-        `<worksheet xmlns="${ns}" xmlns:r="${office}"><sheetViews><sheetView workbookViewId="0" showGridLines="${i ? 1 : 0}"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${s.head.length}" width="${i ? 21 : 64}" customWidth="1"/></cols><sheetData>${rows}</sheetData>${filter}${!i && images.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`,
+        `<worksheet xmlns="${ns}" xmlns:r="${office}"><sheetViews><sheetView workbookViewId="0" showGridLines="${i ? 1 : 0}"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${s.head[0]==="#"?1:s.head.length}" width="${i ? 21 : 64}" customWidth="1"/>${s.head[0]==="#"?'<col min="2" max="2" width="90" customWidth="1"/>':""}</cols><sheetData>${rows}</sheetData>${filter}${!i && images.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`,
       );
     });
   } else {
@@ -527,18 +527,18 @@ function officeExport(r, excel) {
     const para = (x, size = 21, color = "183648", bold = false) =>
       `<w:p><w:pPr>${/[\u0600-\u06ff]/.test(x) ? "<w:bidi/>" : ""}<w:spacing w:after="70"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:cs="B Nazanin"/>${bold ? "<w:b/>" : ""}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size + 3}"/></w:rPr><w:t xml:space="preserve">${safeText(x)}</w:t></w:r></w:p>`;
     let content =
-      para("MechFEM    /    0.6.0", 26, "13756C", true) +
+      para("MechFEM    /    0.7.0", 26, "13756C", true) +
       para(r.project, 40, "102F41", true) +
       para(r.title, 28) +
       para(r.meta);
     images.forEach((_, i) => (content += (i ? para(r.diagramName) : "") + picture(i, "pic")));
     for (const line of [...r.steps, ...r.checks.map((v) => v.join("    "))]) content += para(line);
     for (const s of r.sections) {
-      const width = Math.floor(9400 / s.head.length);
+      const width = j=>s.head[0]==="#"?(j?8500:900):Math.floor(9400 / s.head.length);
       content +=
         para(s.title, 25, "12655C", true) +
         '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>' +
-        s.head.map(() => `<w:gridCol w:w="${width}"/>`).join("") +
+        s.head.map((_,j) => `<w:gridCol w:w="${width(j)}"/>`).join("") +
         "</w:tblGrid>";
       [s.head, ...s.rows].forEach((row, i) => {
         content +=
@@ -547,8 +547,8 @@ function officeExport(r, excel) {
           "</w:trPr>" +
           row
             .map(
-              (x) =>
-                `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/><w:shd w:fill="${i ? (i % 2 ? "ECF3F3" : "F8FAFA") : "193A4B"}"/></w:tcPr>${para(typeof x === "number" ? +x.toPrecision(7) : x, 17, i ? "163846" : "FFFFFF", !i)}</w:tc>`,
+              (x,j) =>
+                `<w:tc><w:tcPr><w:tcW w:w="${width(j)}" w:type="dxa"/><w:shd w:fill="${i ? (i % 2 ? "ECF3F3" : "F8FAFA") : "193A4B"}"/></w:tcPr>${para(typeof x === "number" ? +x.toPrecision(7) : x, 17, i ? "163846" : "FFFFFF", !i)}</w:tc>`,
             )
             .join("") +
           "</w:tr>";

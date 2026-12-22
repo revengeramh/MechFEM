@@ -3,7 +3,7 @@
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/badge/Windows-v0.6.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/badge/Windows-v0.7.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
@@ -19,7 +19,15 @@
 
 [Four comparisons with Abaqus/Standard 2023](docs/abaqus/) cover 28 values from a bridge, a space truss, a 3D cantilever and a pinned column. The input decks, numerical excerpts and Python checks are included.
 
-## Strength of Materials · 0.6.0
+## Learn & test · 0.7.0
+
+[Follow a worked solution](docs/windows.md#learn--test) from a free-body diagram to an equilibrium check. Try the bridge with **Joints** and **Sections**, or choose **Virtual work** to calculate a joint displacement. The original sketch stays intact.
+
+![Bridge truss with joint equilibrium and reaction forces](docs/images/learning.png)
+
+**Question bank** offers 90 fixed exercises across 18 templates and three difficulty levels. **Exam** generates new numerical variants, gives progressive hints and grades each answer field. Export lessons and score reports to PDF, Word or Excel.
+
+## Strength of Materials
 
 [Explore the new tools](docs/windows.md#strength-of-materials) for plane stress, strain, shaft torsion, thermal restraint, rectangular beams, pressure vessels and section properties. Rotate the axes on an interactive Mohr circle and compare von Mises and Tresca yield ratios at a point.
 

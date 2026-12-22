@@ -1487,6 +1487,10 @@
         );
       }
       function draw() {
+        svg.innerHTML = sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start);
+      }
+      function sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, teaching = false) {
+        const point = ([x, y]) => [ox + x * z, oy - y * z];
         const teal = "var(--reaction, #008578)",
           orange = "var(--load, #cf5a24)",
           muted = "var(--muted-line, #93a7bc)";
@@ -1511,7 +1515,7 @@
           const l = Math.hypot(X - x, Y - y),
             c = (X - x) / l,
             s = (y - Y) / l;
-          const selected = (sel && sel[0] === "e" && sel[1] === k) || window.draft?.includes(k);
+          const selected = (sel && sel[0] === "e" && sel[1] === k) || (!teaching && window.draft?.includes(k));
           if (selected) html += line(x, y, X, Y, "var(--selection, #b9e9e2)", 13);
           html += line(x, y, X, Y, diagram ? muted : "var(--member, #244460)", diagram ? 2 : 5, 'class="member"');
           if (diagram) {
@@ -1592,7 +1596,11 @@
         m.nodes.forEach((row, i) => {
           const [x, y] = point(row),
             [, , lock, fx, fy, mz] = row;
-          if (lock) {
+          if (lock && view === "FBD") {
+            if (lock !== 2) html += arrow(x - 55, y, x - 9, y, teal) + txt(x - 40, y - 11, "Rx", "middle", "reaction");
+            if (lock !== 4) html += arrow(x, y + 55, x, y + 9, teal) + txt(x + 19, y + 46, "Ry", "middle", "reaction");
+            if (lock === 3) html += txt(x - 22, y - 35, "↺ Mz", "middle", "reaction");
+          } else if (lock) {
             let g =
               lock === 3
                 ? line(-6, -18, -6, 18, teal, 5)
@@ -1636,7 +1644,7 @@
                 "start",
                 "load",
               );
-            if (ans && lock) {
+            if (ans && lock && view !== "FBD") {
               const [rx, ry, rm] = ans.R.slice(3 * i, 3 * i + 3);
               if (Math.abs(ry) > 1e-7)
                 html +=
@@ -1690,7 +1698,7 @@
             : "m   ·   kN   ·   kN·m",
           "start",
         );
-        svg.innerHTML = html + '<g id="preview"></g>';
+        return teaching ? html.replace(/<defs>.*?<\/defs><rect.*?\/>/, "") : html + '<g id="preview"></g>';
       }
 
       const units = { N: "kN", V: "kN", M: "kN·m", D: "mm", stress: "MPa" };
