@@ -448,3 +448,22 @@ test("DXF import previews and applies geometry atomically; export produces real 
     await page.keyboard.press("Escape");await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Abaqus export creates B23 and B33 decks and requires explicit varying-load approval",async()=>{
+  const {spawnSync}=require("node:child_process"),fs=require("node:fs"),browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(30000);
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.exposeFunction("realAbaqusEngine",payload=>{
+      const p=spawnSync(process.env.PYTHON||"python",[path.resolve(__dirname,"../windows/engine.py")],{input:JSON.stringify(payload),encoding:"utf8",timeout:30000});
+      if(p.status!==0)throw Error(p.stderr||"Python failed");const r=JSON.parse(p.stdout);if(r.error)throw Error(r.detail||r.error);return r;
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>{engine=window.realAbaqusEngine;replace(examples[3][1]);});
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#exchange");await page.click("#abaqusExport");
+    await page.click("#abWrite");assert.match(await page.locator("#abStatus").textContent(),/explicit/);await page.check("#abEquivalent");
+    let pending=page.waitForEvent("download");await page.click("#abWrite");let file=await pending;assert.equal(file.suggestedFilename(),"MechFEM-B23.inp");let content=fs.readFileSync(await file.path(),"utf8");assert.match(content,/type=B23/);assert.match(content,/WARNING: varying line loads/);assert.match(content,/\*Cload/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);await page.keyboard.press("Escape");await page.keyboard.press("Escape");
+    await page.click("#space3");await page.click("#portal");await page.click("#abaqus3");pending=page.waitForEvent("download");await page.click("#abWrite");file=await pending;content=fs.readFileSync(await file.path(),"utf8");assert.match(content,/type=B33/);assert.match(content,/MEMBER_1/);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

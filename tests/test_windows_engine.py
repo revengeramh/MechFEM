@@ -231,3 +231,13 @@ def test_dxf_bridge_roundtrip_and_explicit_error():
     assert result['nodes']==[[0.,0.],[2.,3.]]
     error=json.loads(engine.Engine().respond(json.dumps(dict(action="dxf_read",text="invalid"))))
     assert error['error']=="dxf" and error['detail']
+
+
+def test_abaqus_bridge_planar_and_spatial_units():
+    req=request();req['action']='abaqus_write';r=engine.calculate(req);assert '*Element, type=B23' in r['text'] and '2, 2, -10000' in r['text']
+    model=dict(kind='frame3',nodes=[[0,0,0,0,0,0,0,0,0],[2,0,0,1,2,3,4,5,6]],edges=[[0,1]],fixed=[[1]*6,[0]*6],section=[200,50,8000,6000,77,9000])
+    r=engine.calculate(dict(action='abaqus_write',model=model));assert '*Element, type=B33' in r['text'] and '2, 6, 6000' in r['text']
+    req['model']['edges'][0][2:]=[0,5]
+    import json
+    r=json.loads(engine.Engine().respond(json.dumps(req)));assert r['error']=='abaqus' and 'Varying' in r['detail']
+    req['allow_equivalent']=True;assert engine.calculate(req)['equivalent_members']==1

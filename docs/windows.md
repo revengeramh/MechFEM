@@ -352,3 +352,15 @@ Export current sketch centerlines as an R2000 DXF with chosen units, without
 loads, materials, supports or isolated nodes. The native local engine reads
 and writes the file; no upload or account is needed. The source CAD text is
 not retained in the engine calculation cache.
+
+### Abaqus input deck
+
+In **Exchange** choose **Export current model INP**, or use **Abaqus INP**
+in the spatial editor. The static truss or beam/frame model is exported in
+SI, converts the current sketch's loads and restraints, and uses T2D2/T3D2
+or Euler–Bernoulli B23/B33. Uniform planar line loads are actual Abaqus
+DLOADs. Varying line loads require an explicit checkbox because consistent
+nodal equivalents reproduce the nodal solution, not interior member
+stresses/forces. Such files contain the warning. The new exporter has not
+been run in proprietary Abaqus; validate the deck and results in Abaqus/Standard.
+No modal, transient, nonlinear, plate or shell analysis settings transfer.

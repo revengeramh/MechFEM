@@ -265,7 +265,7 @@ function validateSpace(v) {
     <div class="row"><button id="tripod" class="${frame() ? "" : "active"}">${T("خرپای فضایی", "Space truss")}</button>
     <button id="portal" class="${frame() ? "active" : ""}">${T("قاب فضایی", "Space frame")}</button>
     <span class="spacer"></span><button id="blank3">${T("مدل خالی", "New model")}</button><button id="import3">${T("باز کردن", "Open")}</button><input type="file" accept=".json" id="read3" hidden>
-    <button id="export3">${T("ذخیره", "Save")} JSON</button>
+    <button id="export3">${T("ذخیره", "Save")} JSON</button><button id="abaqus3">Abaqus INP</button>
     <button id="run3" class="action">${T("حل سه‌بعدی", "Solve 3D")}</button></div>
     <div class="row"><label>${T("چگالی (kg/m³)", "Density (kg/m³)")} <input id="rho3" type="number" min="0.000001" step="any" required value="${density3}"></label>
     <label>${T("حداکثر مود", "Maximum modes")} <input id="count3" type="number" min="1" max="12" step="1" required value="${count3}"></label>
@@ -302,6 +302,7 @@ function validateSpace(v) {
         edges: [],
         section: data.section.slice(),
       });
+    $("abaqus3").onclick=()=>showAbaqusExport(data);
     $("units3").onclick=()=>showEngineeringUnits({model:data,density:density3,onApply:r=>{data=validateSpace(r.model);density3=r.density;invalidate();layout();}});
     $("catalog3").onclick=()=>showEngineeringCatalog({mode:data.kind,section:data.section,onApply:r=>{
       data.section=r.section;if(r.density!==null)density3=r.density;invalidate();layout();

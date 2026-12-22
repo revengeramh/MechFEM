@@ -8,7 +8,7 @@
       <h3>${T("ورود هندسه","Import geometry")}</h3><label>${T("فایل DXF متنی","ASCII DXF file")}<input id="dxfFile" type="file" accept=".dxf,text/plain"></label>
       <div class="row"><label>${T("واحد ترسیم","Drawing unit")}<select id="dxfInUnit">${options(true)}</select></label><label>${T("نوع مدل جدید","New model type")}<select id="dxfKind"><option value="frame">${T("قاب دوبعدی","Planar frame")}</option><option value="truss">${T("خرپا","Truss")}</option></select></label><label><input type="checkbox" id="dxfIgnore"> ${T("نادیده گرفتن انواع ناشناخته (با گزارش)","Ignore unknown entity types (reported)")}</label></div>
       <button id="dxfRead" class="action">${T("خواندن و پیش‌نمایش","Read & preview")}</button><p id="dxfError" class="error" role="status"></p><div id="dxfPreview"></div>
-      <h3>${T("خروج هندسه مدل جاری","Export current sketch geometry")}</h3><label>${T("واحد فایل خروجی","Output drawing unit")}<select id="dxfOutUnit">${options()}</select></label><button id="dxfWrite">DXF ↓</button><p id="dxfOutStatus" role="status"></p>`;
+      <h3>${T("خروج هندسه مدل جاری","Export current sketch geometry")}</h3><label>${T("واحد فایل خروجی","Output drawing unit")}<select id="dxfOutUnit">${options()}</select></label><button id="dxfWrite">DXF ↓</button><p id="dxfOutStatus" role="status"></p><h3>${T("فایل ورودی Abaqus","Abaqus input deck")}</h3><button id="abaqusExport">${T("خروجی مدل جاری","Export current model")} INP</button>`;
     const invalidate=()=>{++ticket;$("dxfPreview").replaceChildren();$("dxfError").textContent="";$("dxfRead").disabled=false;};
     for(const k of ["dxfFile","dxfInUnit","dxfKind","dxfIgnore"])$(k).onchange=invalidate;
     $("dxfRead").onclick=async()=>{
@@ -33,6 +33,7 @@
       }catch(e){if(id===ticket&&d.open)$("dxfError").textContent=e.message;}
       finally{if(id===ticket&&d.open)$("dxfRead").disabled=false;}
     };
+    $("abaqusExport").onclick=()=>showAbaqusExport(m);
     $("dxfWrite").onclick=async()=>{
       const out=$("dxfOutStatus"),button=$("dxfWrite"),unit=$("dxfOutUnit").value;button.disabled=true;out.textContent=T("در حال ساخت فایل…","Preparing file…");
       try{const r=await engine({action:"dxf_write",unit,nodes:m.nodes.map(row=>row.slice(0,2)),elements:m.edges.map(row=>row.slice(0,2))});if(!out.isConnected||!d.open)return;downloadFile("MechFEM-geometry.dxf",r.text,"text/plain");out.textContent="";}

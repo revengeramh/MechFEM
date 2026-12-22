@@ -454,6 +454,7 @@ bridge?.addEventListener("message", (e) => {
   const errors = {
     geometry: T("مختصات، اعضای تکراری، مقطع و قیود را بررسی کنید.", "Check coordinates, duplicate members, section and restraints."),
     mechanism: T("مدل ناپایدار است. مهارها و اتصال اعضا را بررسی کنید.", "Unstable model. Check restraints and connectivity."),
+    abaqus: T("مدل برای خروجی Abaqus مناسب نیست.", "The model is not suitable for this Abaqus export."),
     dxf: T("فایل DXF یا واحد آن را بررسی کنید.", "Check the DXF file or drawing units."),
     shell: T("مشخصات پوسته، شبکه و قیود را بررسی کنید؛ حل به تعادل نرسید.", "Check shell geometry, material, mesh and restraints; equilibrium could not be resolved."),
     plate: T("مشخصات صفحه، شبکه و قیود را بررسی کنید؛ حل به تعادل نرسید.", "Check plate properties, mesh and restraints; equilibrium could not be resolved."),
@@ -478,7 +479,7 @@ bridge?.addEventListener("message", (e) => {
       "Check stability, restraints, mass and damping. Use positive damping at resonance.",
     ),
   };
-  if (e.data.error) request.reject(Error((errors[e.data.error] || errors.invalid)+(e.data.error==="dxf"&&typeof e.data.detail==="string"?" "+e.data.detail:"")));
+  if (e.data.error) request.reject(Error((errors[e.data.error] || errors.invalid)+(["dxf","abaqus"].includes(e.data.error)&&typeof e.data.detail==="string"?" "+e.data.detail:"")));
   else request.resolve(e.data);
 });
 function modeShape(data) {

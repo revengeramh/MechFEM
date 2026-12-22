@@ -16,6 +16,7 @@ from mechfem.nonlinear import solve_nonlinear_truss, NonlinearConvergenceError
 from mechfem.plate import rectangular_plate
 from mechfem.shell import cylindrical_shell, folded_shell
 from mechfem.dxf import read_dxf, write_dxf
+from mechfem.abaqus_export import write_abaqus_inp
 
 
 def advanced(request):
@@ -110,7 +111,44 @@ def dxf_exchange(request):
         raise DxfBridgeError(str(exc)) from exc
 
 
+class AbaqusBridgeError(ValueError):
+    pass
+
+
+def abaqus_exchange(request):
+    try:
+        model=request["model"];kind=model["kind"]
+        if kind not in ("truss","beam","frame","truss3","frame3"):raise ValueError("Unsupported model type.")
+        spatial=kind in ("truss3","frame3");beam=kind in ("beam","frame","frame3")
+        rows=np.asarray(model["nodes"],float);edges=np.asarray(model["edges"],float);section=np.asarray(model["section"],float)
+        if (rows.ndim!=2 or rows.shape[1]!=(9 if spatial else 6) or not 2<=len(rows)<=100 or
+                edges.ndim!=2 or edges.shape[1]!=(2 if spatial else 4) or not 1<=len(edges)<=300 or
+                section.shape!=((6,) if spatial else (4,)) or not np.isfinite(rows).all() or not np.isfinite(edges).all() or
+                not np.isfinite(section).all() or np.any(section<=0) or not np.isin(edges[:,:2],np.arange(len(rows))).all()):
+            raise ValueError("Invalid desktop model data.")
+        d=(6 if beam else 3) if spatial else (3 if beam else 2)
+        E,A=section[0]*1e9,section[1]*1e-4;frame=None;q=None
+        if spatial:
+            mask=np.asarray(model["fixed"])
+            if mask.shape!=(len(rows),d) or not np.isin(mask,(0,1)).all() or (not beam and np.any(rows[:,6:])):
+                raise ValueError("Invalid spatial restraints or truss rotations.")
+            x=rows[:,:3];F=rows[:,3:3+d]*1000;fixed=np.flatnonzero(mask.ravel())
+            if beam:frame=(section[2]*1e-8,section[3]*1e-8,section[4]*1e9,section[5]*1e-8)
+        else:
+            if not np.isin(rows[:,2],np.arange(5)).all() or (not beam and (np.any(rows[:,2]==3) or np.any(rows[:,5]) or np.any(edges[:,2:]))) or (kind=="beam" and np.any(rows[:,1])):
+                raise ValueError("Invalid planar restraints or truss loads.")
+            x=rows[:,:2];F=rows[:,3:3+d]*1000;locks=[[],[0,1],[1],[0,1,2],[0]]
+            fixed=[d*i+j for i,row in enumerate(rows) for j in locks[int(row[2])] if j<d]
+            if beam:frame=section[2]*1e-8;q=edges[:,2:]*1000
+        deck=write_abaqus_inp(x,edges[:,:2].astype(int),E,A,F,fixed,frame=frame,
+            poisson=request.get("poisson",.3),distributed=q,allow_equivalent=request.get("allow_equivalent",False))
+        return {"text":deck,"equivalent_members":int(np.count_nonzero(q[:,0]!=q[:,1])) if q is not None else 0}
+    except (ValueError,TypeError,KeyError,IndexError,OverflowError) as exc:raise AbaqusBridgeError(str(exc)) from exc
+
+
 def calculate(request):
+    if request["action"]=="abaqus_write":
+        return abaqus_exchange(request)
     if request["action"] in ("dxf_read","dxf_write"):
         return dxf_exchange(request)
     if request["action"] == "shell":
@@ -234,8 +272,8 @@ class Engine:
                 from vision import read_image
                 return json.dumps(read_image(data), allow_nan=False)
             # File exchange is session-local but not memoized; avoid retaining source CAD text.
-            if data.get("action") in ("dxf_read","dxf_write"):
-                return json.dumps(dxf_exchange(data),allow_nan=False)
+            if data.get("action") in ("dxf_read","dxf_write","abaqus_write"):
+                return json.dumps(calculate(data),allow_nan=False)
             key = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
             if key in self.cache:
                 self.cache[key] = self.cache.pop(key)
@@ -251,6 +289,8 @@ class Engine:
             return value
         except DxfBridgeError as exc:
             return json.dumps({"error":"dxf","detail":str(exc)[:250]})
+        except AbaqusBridgeError as exc:
+            return json.dumps({"error":"abaqus","detail":str(exc)[:250]})
         except Exception as exc:
             code = str(exc)
             known = ("fixed", "steps", "parameters", "network", "key", "image",

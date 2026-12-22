@@ -10,6 +10,7 @@ from .shell import shell_element, solve_shell, cylindrical_shell, folded_shell
 from .catalog import section_catalog, section_properties, material_catalog, material_properties
 from .units import unit_catalog, convert_units
 from .dxf import read_dxf, write_dxf
+from .abaqus_export import write_abaqus_inp
 from .space_modal import assemble_space_matrices, analyze_space_modal
 from .beam import (
     solve_beam,
@@ -82,6 +83,7 @@ __all__ = [
     "convert_units",
     "read_dxf",
     "write_dxf",
+    "write_abaqus_inp",
     "assemble_space_matrices",
     "analyze_space_modal",
     "buckling_2d",

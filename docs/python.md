@@ -683,3 +683,45 @@ Documentation: [Autodesk LINE group codes](https://help.autodesk.com/cloudhelp/2
 [LWPOLYLINE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm),
 [POLYLINE](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-DXF/files/GUID-ABF6B778-BE20-4B49-9B58-A94E64CEFFF3.htm)
 and [HEADER unit code](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-A85E8E67-27CD-4C59-BE61-4DC9FADBE74A.htm).
+
+### Abaqus/Standard input-file export
+
+`write_abaqus_inp(nodes,elements,E,A,loads,fixed_dofs,frame=None)` produces
+an SI metre/newton/pascal small-displacement static deck. Pin-jointed
+planar/spatial trusses use T2D2/T3D2 with a solid axial section. For a planar
+Euler–Bernoulli beam/frame set `frame=I` (m⁴); the deck uses B23, planar
+DOFs 1/2/6 and first section axis (0,0,-1). The required unused I22 and J
+values of the planar general-section record are explicitly labelled as
+placeholders, not real properties. For a spatial beam/frame set
+`frame=(Iy,Iz,G,J)`; B33 sections use per-member local axes identical to
+MechFEM's cross-product orientation, with the vertical fallback. Geometry,
+common elastic section, nodal forces/moments and zero restraints transfer.
+The output requests field displacement, reactions and section results.
+
+```python
+from mechfem import write_abaqus_inp
+text = write_abaqus_inp([[0,0],[2,0]], [[0,1]], 200e9, .01,
+    [0,0,0,0,-1000,0], [0,1,2], frame=8e-6)
+with open('cantilever.inp', 'w') as f:
+    f.write(text)
+```
+
+Uniform planar transverse line loads (`distributed` pairs in N/m,
+positive in MechFEM's local downward direction) are exported as actual
+uniform global PX/PY DLOADs. Varying line loads require explicit
+`allow_equivalent=True`: the linear beam's consistent nodal loads preserve
+nodal displacements and reactions but not interior section-load/stress
+recovery. Such decks carry a clear warning. Tests inspect the generated
+node/element/constraint/force cards, spatial local axes, line-load
+components and the independent triangular cantilever tip-deflection
+and resultant benchmark. The new decks have not been executed in a
+licensed Abaqus solver; run and check them there before relying on results.
+An independent meshio 5.3.5 parser read the T2D2/T3D2 geometries correctly;
+its Abaqus reader does not support B23, so that is not a beam solver check.
+No modal/dynamic/nonlinear/plate/shell export or automatic mesh refinement.
+
+References: [Abaqus beam selection including B23/B33](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEELMRefMap/simaelm-c-beamelem.htm),
+[beam general section cards](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-beamgeneralsection.htm),
+[beam section behavior](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEELMRefMap/simaelm-c-beamsectionbehavior.htm),
+[orientation](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEELMRefMap/simaelm-c-beamcrosssection.htm),
+[beam line loads](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEPRCRefMap/simaprc-c-loaddistributed.htm).
