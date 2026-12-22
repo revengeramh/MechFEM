@@ -80,6 +80,25 @@ The two displayed principal values describe the plane. For absolute shear and Tr
 
 Open **Recovery** for up to ten recent drafts across the 2D and 3D editors on this Windows profile. Edits in quick succession can share one entry. **Clear drafts** removes the local history after confirmation. Store permanent work separately. Removing profile data may erase recovery copies.
 
+## Deformation and stress visualization
+
+In the planar **Deformation** view and in solved 3D models, choose Auto
+(screen-fit displacement), Actual ×1, or Custom (physical magnification).
+Changing scale/zoom never changes the computed solution. The displayed
+multiplication factor is relative to physical coordinates, not arbitrary
+pixels. **Play deformation** animates a smooth transition from the undeformed
+state to the selected displacement and back. Playback frequency controls
+visualization only; it is not a dynamic or time-history solution. Playback
+stops on model changes, leaving the view or closing the 3D dialog.
+
+The planar stress legend displays sampled peak absolute normal stress
+(including axial/bending where applicable). The 3D **Member colors** selector
+can show sign of axial force or magnitude of direct axial stress (MPa),
+excluding bending. The latter uses a color-calibrated line diagram, not WebGL
+shading. 3D modal overlays are mass-normalized and nonphysical: their scale is
+relative to the automatic overlay and playback oscillates in both directions.
+A torsional-only mode may have no translational overlay.
+
 ## Engineering reports
 
 Select **Report** after a successful solution. Enter a project name and analyst, check the figures and units, and select PDF (A4), Word (.docx) or Excel (.xlsx). Office is optional. Numerical results are stored as numbers in the workbook. Each analysis includes its own output tables. Long response histories are easiest to filter in Excel.

@@ -32,6 +32,37 @@ async function checkAnalysisReport(page, button, figures, minTables, pdf=false) 
   await page.waitForSelector("#reportDialog",{state:"hidden"});
 }
 
+test("Planar deformation playback uses physical scale without changing the solved model",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(20000);
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    await page.click('[data-view="D"]');await page.selectOption("#deformScaleMode","real");
+    const error=await page.evaluate(()=>{
+      const k=0,r=ans.members[k],end=r.at(r.L),[x,y]=point(m.nodes[r.j]);
+      const vertices=document.querySelector("#board [data-deformed]").points;
+      const actual=vertices.getItem(vertices.numberOfItems-1);
+      return Math.hypot(actual.x-(x+end.ux*z),actual.y-(y-end.uy*z));
+    });
+    assert.ok(error<.001);
+    const poly=page.locator("#board [data-deformed]").first();
+    const actual=await poly.getAttribute("points");
+    await page.selectOption("#deformScaleMode","custom");await page.fill("#deformScale","20");
+    const custom=await poly.getAttribute("points");assert.notEqual(custom,actual);
+    await page.click("#deformPlay");
+    await page.waitForFunction(v=>document.querySelector("#board [data-deformed]").getAttribute("points")!==v,custom);
+    await page.click("#deformPlay");
+    assert.equal(await poly.getAttribute("points"),custom);
+    await page.click('[data-view="stress"]');assert.equal(await page.locator("#stressLegend").count(),1);
+    assert.equal(await page.locator("#deformControls").isVisible(),false);
+    assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
 test("Precision editing, load interpolation, recovery and report appendix", async () => {
   const browser = await launchBrowser();
   try {
@@ -267,6 +298,9 @@ test("3D vibration uses the real Python bridge, selects modes and clears stale r
     await page.selectOption("#spaceMode","1");
     assert.notEqual(await page.locator("#spaceShape").textContent(),before);
     assert.ok(await page.locator("#spacePlot [data-moved]").count()>0);
+    await page.click("#play3");
+    await page.waitForFunction(()=>document.querySelector("#play3").getAttribute("aria-pressed")==="true");
+    await page.click("#play3");assert.equal(await page.locator("#play3").getAttribute("aria-pressed"),"false");
     await checkAnalysisReport(page,"#modalReport3",1,5);
     await page.fill("#rho3","1000");
     assert.equal(await page.locator("#spaceHz").count(),0);
@@ -279,6 +313,15 @@ test("3D vibration uses the real Python bridge, selects modes and clears stale r
     await page.click("#run3");
     await page.waitForSelector("#report3");
     assert.equal(await page.locator("#spaceHz").count(),0);
+    await page.selectOption("#scaleMode3","real");assert.ok((await page.locator("#motionScale3").textContent()).startsWith("×1"));
+    const endpoints=()=>page.locator("#spacePlot [data-moved]").evaluateAll(lines=>lines.map(l=>["x1","y1","x2","y2"].map(k=>l.getAttribute(k))));
+    const real=await endpoints();
+    await page.selectOption("#scaleMode3","custom");await page.fill("#scale3","25");
+    assert.notDeepEqual(await endpoints(),real);
+    await page.selectOption("#stressMode3","stress");assert.equal(await page.locator("#stressLegend3").count(),1);
+    assert.equal(await page.locator("#solid").isDisabled(),true);
+    await page.click("#play3");await page.keyboard.press("Escape");
+    await page.waitForFunction(()=>document.querySelector("#play3").getAttribute("aria-pressed")==="false");
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });

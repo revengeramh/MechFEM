@@ -97,7 +97,13 @@ function validateSpace(v) {
       e.returnValue = "";
     }
   });
+  const availableMotion3=()=>Boolean(d.open&&!document.hidden&&(result||modalResult)&&$("showMoved")?.checked);
+  const playback3=createDeformationPlayback(()=>draw3(),availableMotion3,()=>+$("speed3").value,()=>Boolean(modalResult));
+  const stopMotion3=()=>playback3.stop();
+  d.addEventListener("close",()=>{stopMotion3();if($("spacePlot"))draw3();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&playback3.running()){stopMotion3();draw3();}});
   function invalidate() {
+    stopMotion3();
     version++;
     dirty3 = true;
     localDrafts.record("space",data);
@@ -113,6 +119,7 @@ function validateSpace(v) {
   function switchModel(next) {
     if (dirty3 && !confirm(T("تغییرات ذخیره‌نشده‌ی مدل سه‌بعدی کنار گذاشته شود؟", "Discard unsaved 3D changes?")))
       return;
+    stopMotion3();
     data = next;
     current = Math.max(
       0,
@@ -129,6 +136,16 @@ function validateSpace(v) {
   }
   let renderSolid, queued=false;
   function draw3() {
+    if(!availableMotion3()&&playback3.running())stopMotion3();
+    $("motionControls3").hidden=!(result||modalResult);
+    $("play3").disabled=!$("showMoved").checked;
+    $("play3").setAttribute("aria-pressed",playback3.running());
+    $("play3").textContent=playback3.running()?T("توقف پخش","Stop playback"):T("پخش تغییرشکل","Play deformation");
+    $("scaleMode3").disabled=Boolean(modalResult);
+    $("scale3").disabled=!modalResult&&$("scaleMode3").value!=="custom";
+    $("stressMode3").disabled=!result;
+    const stressView=Boolean(result&&$("stressMode3").value==="stress");
+    $("solid").disabled=stressView;
     const graph = $("spacePlot");
     const c = Math.cos(yaw),
       s = Math.sin(yaw),
@@ -152,8 +169,10 @@ function validateSpace(v) {
       warm = "var(--load,#cc5918)";
     const depth = data.nodes.map(([x,y,z])=>scale*(a*(s*x+c*y)+b*z));
     const center = (Math.max(...depth)+Math.min(...depth))/2;
-    const active = $("solid").checked && renderSolid?.(data,result,pts,depth.map(v=>v-center),scale);
+    const active = !stressView && $("solid").checked && renderSolid?.(data,result,pts,depth.map(v=>v-center),scale);
     $("gpu").hidden = !active;
+    const stressPeak=result?Math.max(0,...result.stress.map(Math.abs))/1e6:0;
+    const stressColor3=x=>"hsl("+(160-150*x/(stressPeak||1))+",75%,var(--stress-lightness,40%))";
     let html = "";
     ["X", "Y", "Z"].forEach((v, i) => {
       const [x, y] = project([+(i === 0), +(i === 1), +(i === 2)]);
@@ -161,7 +180,7 @@ function validateSpace(v) {
         arrow(47, 338, 47 + x * 34, 338 + y * 34, [warm, accent, cold][i]) + txt(47 + x * 48, 342 + y * 48, v);
     });
     for (const [k, [i, j]] of data.edges.entries()) {
-      const color = !result
+      const color = stressView ? stressColor3(Math.abs(result.stress[k])/1e6) : !result
         ? "var(--member,#23405b)"
         : Math.abs(result.axial[k]) < 1e-5
           ? "#8795a7"
@@ -170,11 +189,18 @@ function validateSpace(v) {
             : warm;
       html += line(...pts[i], ...pts[j], color, 4, active ? 'class="underlay"' : "");
     }
+    $("motionScale3").textContent="";
     const moved = modalResult ? modalResult.shapes[modeIndex] : result?.u;
     if (moved && $("showMoved").checked) {
       const mag = Math.max(...moved.map((r) => Math.hypot(...r.slice(0, 3))));
+      const custom=$("scale3").valueAsNumber,phase=playback3.phase();
+      const magnification=modalResult
+        ? (Number.isFinite(custom)&&custom>=0&&custom<=1000000?custom:1)
+        : deformationMagnification(mag,scale,29,$("scaleMode3").value,custom);
+      $("motionScale3").textContent=modalResult?"×"+fmt(magnification)+" auto · "+fmt(100*phase)+"%":"×"+fmt(magnification)+" · "+fmt(100*phase)+"%";
       if (mag > 1e-16) {
-        const shifted = moved.map((v, i) => project(v).map((x, j) => pts[i][j] + (x * 29) / mag));
+        const pxFactor=modalResult?29*magnification/mag:scale*magnification;
+        const shifted = moved.map((v, i) => project(v).map((x, j) => pts[i][j] + x*pxFactor*phase));
         for (const [i, j] of data.edges)
           html += line(...shifted[i], ...shifted[j], accent, 2, 'stroke-dasharray="5 4" data-moved="true"');
       }
@@ -208,6 +234,11 @@ function validateSpace(v) {
         `<circle cx="${x}" cy="${y}" r="7" fill="var(--joint,white)" stroke="${i === current ? warm : accent}" stroke-width="3" data-node="${i}"/>` +
         txt(x + 13, y - 9, nameOf(i), "start");
     });
+    if(stressView){
+      html+='<g id="stressLegend3"><rect x="454" y="12" width="211" height="57" rx="4" fill="var(--joint,white)" opacity=".93"/>'+txt(460,25,"|σ axial| (MPa)","start");
+      for(let k=0;k<5;k++)html+='<rect x="'+(460+40*k)+'" y="32" width="40" height="10" fill="'+stressColor3(stressPeak*k/4)+'"/>';
+      html+=txt(460,57,"0","start")+txt(660,57,fmt(stressPeak),"end")+"</g>";
+    }
     graph.innerHTML = html;
     $("spaceCount").textContent =
       data.nodes.length + T(" گره • ", " nodes • ") + data.edges.length + T(" عضو", " members");
@@ -291,7 +322,14 @@ function validateSpace(v) {
       <div id="cube" dir="ltr">
         <button data-face="xy">XY</button><button data-face="xz">XZ</button><button data-face="yz">YZ</button>
       </div></div>
-      <label><input id="showMoved" type="checkbox" checked> ${T("خط‌چین سبز، اتصال گره‌های جابه‌جا شده با بزرگ‌نمایی", "Green dashes join displaced nodes at exaggerated scale")}</label>
+      <label><input id="showMoved" type="checkbox" checked> ${T("خط‌چین سبز، اتصال گره‌های جابه‌جا شده", "Green dashes join displaced nodes")}</label>
+      <div class="row" id="motionControls3" hidden>
+      <label>${T("مقیاس تغییرشکل","Deformation scale")} <select id="scaleMode3"><option value="auto">${T("خودکار","Auto")}</option><option value="real">${T("واقعی","Actual")} ×1</option><option value="custom">${T("دلخواه","Custom")}</option></select></label>
+      <label>× <input id="scale3" type="number" min="0" max="1000000" step="any" value="10" disabled></label>
+      <label>${T("سرعت پخش","Playback speed")} <select id="speed3"><option value="0.25">0.25</option><option value="0.5" selected>0.5</option><option value="1">1</option><option value="2">2</option></select> Hz</label>
+      <button id="play3" aria-pressed="false">${T("پخش تغییرشکل","Play deformation")}</button><small id="motionScale3" dir="ltr"></small>
+      <label>${T("رنگ اعضا","Member colors")} <select id="stressMode3"><option value="axial">${T("علامت نیروی محوری","Axial force sign")}</option><option value="stress">${T("بزرگی تنش محوری","Direct stress magnitude")}</option></select></label>
+      <small>${T("نمایش، نه تحلیل زمانی؛ مقیاس مود فیزیکی نیست.","Display, not time analysis; modal scale is nonphysical.")}</small></div>
       <p class="sub" id="spaceTip"></p></div></div>
       <p role="status" class="error" id="spaceStatus"></p><div id="spaceOut"></div>`;
     $("blank3").onclick = () =>
@@ -363,6 +401,10 @@ function validateSpace(v) {
       message("");
     };
     $("showMoved").onchange = draw3;
+    $("scaleMode3").onchange=draw3;
+    $("scale3").oninput=draw3;
+    $("stressMode3").onchange=draw3;
+    $("play3").onclick=()=>playback3.toggle();
     $("addEdge").onclick = () => connect(+$("first3").value, +$("second3").value);
     $("removeEdge").onclick = () => {
       data.edges.splice(+$("edgeList").value, 1);
@@ -472,6 +514,7 @@ function validateSpace(v) {
         message(T("حداقل یک عضو اضافه کنید.", "Add a member first."));
         return;
       }
+      stopMotion3();
       const id = ++version;
       message(T("در حال حل…", "Solving…"));
       try {
@@ -480,8 +523,8 @@ function validateSpace(v) {
         modalResult = null;
         result = r;
         message("");
-        draw3();
         results3();
+        draw3();
       } catch (e) {
         if (id === version) message(e.message);
       }
@@ -501,6 +544,7 @@ function validateSpace(v) {
         const r = await engine({action:"space_modal", model:data, rho:density3, count:count3});
         if (id !== version) return;
         modalResult = r;
+        $("scale3").value=1;
         modeIndex = 0;
         message("");
         modalResults3();
@@ -523,17 +567,18 @@ function validateSpace(v) {
     const modeColumns = ["Node","Ux","Uy","Uz",...(frame()?["Rx","Ry","Rz"]:[])];
     const rows = i => shapes[i].map((r,j)=>[nameOf(j),...r]);
     const selectMode = () => {
+      stopMotion3();
       modeIndex = +$("spaceMode").value;
       $("spaceShape").innerHTML = table(modeColumns,rows(modeIndex));
       draw3();
     };
     $("spaceMode").value=modeIndex;
     $("spaceMode").onchange=selectMode;
-    $("modalReport3").onclick=()=>analysisReport("spatial-modes",{
+    $("modalReport3").onclick=()=>{stopMotion3();draw3();return analysisReport("spatial-modes",{
       title:T("ارتعاش آزاد سه‌بعدی","3D free vibration"),model:data,
       inputs:[["Density (kg/m³)",density3],["E (GPa)",data.section[0]],["A (cm²)",data.section[1]],...(frame()?[["Iy (cm⁴)",data.section[2]],["Iz (cm⁴)",data.section[3]],["G (GPa)",data.section[4]],["J (cm⁴)",data.section[5]]]:[])],
       steps:["K φ = ω² M φ   ·   φᵀ M φ = 1   ·   f = ω/(2π)",T("شکل مود نرمال‌شده نسبت به جرم است، نه جابه‌جایی فیزیکی.","Mode shapes are mass-normalized, not physical displacements.")],
-      checks:[["Selected mode",modeIndex+1],["Selected frequency (Hz)",hz[modeIndex]],["Translation overlay",$("showMoved").checked?"Enabled":"Disabled"]],
+      checks:[["Selected mode",modeIndex+1],["Selected frequency (Hz)",hz[modeIndex]],["Translation overlay",$("showMoved").checked?"Enabled":"Disabled"],["Display scale (relative to auto)",$("scale3").valueAsNumber]],
       sections:[["Geometry",T("هندسه و قیود","Geometry and restraints"),["Node","X (m)","Y (m)","Z (m)","Fixed"],data.nodes.map((p,i)=>[nameOf(i),...p.slice(0,3),["X","Y","Z","Rx","Ry","Rz"].filter((_,j)=>data.fixed[i][j]).join(" ")||"—"])],
         ["Connectivity",T("اتصال اعضا","Member connectivity"),["Member","From","To"],data.edges.map(([a,b],i)=>[i+1,nameOf(a),nameOf(b)])],
         ["Frequencies",T("فرکانس طبیعی","Natural frequencies"),["Mode","Hz"],hz.map((v,i)=>[i+1,v])],
@@ -541,12 +586,14 @@ function validateSpace(v) {
         ["All modes",T("مولفه‌های همه مودها","All mode components"),["Mode","Node","Component","Mass-normalized value"],shapes.flatMap((_,i)=>rows(i).flatMap(([node,...values])=>values.map((v,j)=>[i+1,node,modeColumns[j+1],v]))) ]],
       note:T("ارتعاش آزاد حول وضعیت خطی؛ بدون پاسخ اجباری یا تأیید ایمنی.","Linear free vibration; no forced response or safety approval."),
       figures:[["#spacePlot",T("هندسه و نمایش بزرگ‌نمایی‌شده مود در صورت فعال بودن","Geometry and magnified mode overlay if enabled")]]
-    });
+    });};
     $("modalCsv3").onclick=()=>downloadFile("MechFEM-3D-modes.csv",
       "\ufeff"+[["Mode","Hz"],...hz.map((v,i)=>[i+1,v]),[],["Selected mode",modeIndex+1],modeColumns,...rows(modeIndex)].map(r=>r.join(",")).join("\n"),"text/csv");
     selectMode();
   }
   function results3() {
+    stopMotion3();
+    $("scale3").value=10;
     const { u, reactions, axial, stress, ends } = result;
     const peak = Math.max(...u.map((row) => Math.hypot(...row.slice(0, 3)))) * 1000;
     const tables = [
@@ -582,14 +629,14 @@ function validateSpace(v) {
     ];
     $("spaceOut").innerHTML =
       `<div class="row"><h3>${T("بیشترین جابه‌جایی گره", "Peak nodal movement")} · ${fmt(peak)} mm</h3><span class="spacer"></span><button id="report3">${T("گزارش","Report")}</button><button id="csv3">CSV ↓</button></div>
-      <p>${T("آبی برای کشش، نارنجی برای فشار. تنش محوری خمش را در بر نمی‌گیرد.", "Blue indicates tension and orange compression. Direct stress excludes bending.")}</p>` +
+      <p>${T("در نمایش علامت نیرو، آبی برای کشش و نارنجی برای فشار است. تنش محوری خمش را در بر نمی‌گیرد.", "In force-sign view, blue indicates tension and orange compression. Direct stress excludes bending.")}</p>` +
       tables
         .map(
           ([h, r], i) =>
             `<details ${i === 0 ? "open" : ""}><summary>${labels[i]}</summary><div dir="ltr" class="scrollTable">${table(h, r)}</div></details>`,
         )
         .join("");
-    $("report3").onclick=()=>engineeringReport("space",{data,result,tables,labels});
+    $("report3").onclick=()=>{stopMotion3();draw3();return engineeringReport("space",{data,result,tables,labels});};
     $("csv3").onclick = () =>
       downloadFile(
         "MechFEM-3D.csv",

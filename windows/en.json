@@ -129,5 +129,12 @@
   "نوار را حرکت دهید تا مقدار را از ابتدای عضو بخوانید. نمودار جابه‌جایی اندازه‌ی برآیند دو مؤلفه است": "Drag the slider to read from the start. Displacement is the resultant of both components",
   "معادله‌های این عضو از سمت": "Member equations measured from",
   "دوران": "Rotation",
-  "فایل پروژه‌ی این برنامه معتبر نیست": "Invalid MechFEM project file"
+  "فایل پروژه‌ی این برنامه معتبر نیست": "Invalid MechFEM project file",
+  "مقیاس تغییرشکل": "Deformation scale",
+  "خودکار": "Auto",
+  "واقعی": "Actual",
+  "سرعت پخش": "Playback speed",
+  "پخش تغییرشکل": "Play deformation",
+  "نمایش، نه تحلیل زمانی": "Display only, not time analysis",
+  "توقف پخش": "Stop playback"
 }

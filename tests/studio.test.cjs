@@ -6,8 +6,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 const html = fs.readFileSync(path.join(__dirname, "../src/mechfem/studio.html"), "utf8");
 const source = html.split("<script>")[1].split("let m,")[0];
-const { solve, examples, node, bar, model } = vm.runInNewContext(
-  source + "\n({solve, examples, node, bar, model})",
+const { solve, examples, node, bar, model, deformationMagnification, deformationPhase } = vm.runInNewContext(
+  source + "\n({solve, examples, node, bar, model, deformationMagnification, deformationPhase})",
   {document: {getElementById: () => null}}
 );
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " differs from " + y);
@@ -189,4 +189,17 @@ test("SI and US customary unit conversion is dimension checked; model conversion
   assert.throws(()=>c(1,"lbm","lbf"));assert.throws(()=>c(1,"°C","Δ°C"));assert.throws(()=>c(-1,"K","°C"));
   for(const key of ["length","force","moment","line","E","A","I","outer","density"])close(m(m(123.45,key,true),key,true,true),123.45);
   close(m(-2,"force",true,true),-8.896443230521);
+});
+
+test("Deformation display scale and phase have physical units and zero-state limits",()=>{
+  close(deformationMagnification(.002,100,46,"auto",1),230);
+  close(deformationMagnification(.002,100,46,"real",99),1);
+  close(deformationMagnification(.002,100,46,"custom",25),25);
+  close(deformationMagnification(0,100,46,"auto",1),1);
+  close(deformationMagnification(.002,100,46,"custom",NaN),230);
+  close(deformationPhase(0,1),0);
+  close(deformationPhase(.5,1),1);
+  close(deformationPhase(1,1),0);
+  close(deformationPhase(.5,1,true),-1);
+  close(deformationPhase(0,1,true),1);
 });
