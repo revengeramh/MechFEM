@@ -71,3 +71,20 @@ test("Unstable or malformed models do not return results", () => {
   assert.throws(()=>solve(model("truss",[node(0,0,1),node(3)],[bar(0,1)])));
   assert.throws(()=>solve(model("frame",[node(0,0,3),node(1)],[bar(0,1),bar(1,0)])));
 });
+
+test("Bridge example matches a section cut and virtual work at joint B", () => {
+  const reference = examples.find(([title]) => title === "خرپای پل")[1];
+  for (const h of [1, 1.5, 2]) {
+    const input = structuredClone(reference);
+    input.nodes[3][1] = input.nodes[4][1] = h;
+    const { R, u, members } = solve(input);
+    const diagonal = Math.hypot(1.5, h);
+    const top = -15 * 6 / (4 * h); // kN
+    const web = 15 * diagonal / (2 * h);
+    const work = 3 * top ** 2 + 6 * (top / 2) ** 2 + 4 * web ** 2 * diagonal;
+    close(R[1], 7.5);
+    close(R[7], 7.5);
+    close(members[6].N, top);
+    close(1000 * u[4], -1000 * work / (15 * 1e6)); // mm, EA = 1e6 kN
+  }
+});

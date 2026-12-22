@@ -1,4 +1,3 @@
-
 # MechFEM - Numerical Verification and Validation
 
 ## 1. Introduction
@@ -42,6 +41,8 @@ $$
 The numerical results are compared with these analytical expressions.
 
 ## 3. Two-Dimensional Truss Validation
+
+The [bridge depth study](docs/bridge-depth.md) compares three geometries with equilibrium and virtual work. Reproduce it with `python -m examples.bridge_depth`. Both the [Python example](examples/bridge_depth.py) and [Windows static solver test](tests/studio.test.cjs) check the top chord force and the vertical displacement at joint B.
 
 The two-dimensional truss element stiffness matrix is checked for symmetry.
 
@@ -344,7 +345,7 @@ The damping matrix is subsequently used by the transient dynamic analysis functi
 
 The project uses pytest for automated unit and numerical verification.
 
-GitHub Actions automatically executes the test suite when changes are pushed to the repository.
+GitHub Actions runs Python and JavaScript tests on pushes and pull requests to the main branch.
 
 The automated tests cover:
 

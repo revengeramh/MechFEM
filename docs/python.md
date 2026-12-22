@@ -1,0 +1,304 @@
+# MechFEM for Python
+
+Install with `python -m pip install .` in a checkout and run `python -m examples.bridge_depth` to [verify a bridge truss](bridge-depth.md). Use SI units throughout the examples.
+
+## Solve a cantilever
+
+A 1 kN load acts downward at the free end of a 2 m cantilever. Each node has a vertical displacement and a rotation. Constraining degrees of freedom 0 and 1 fixes the left end.
+
+```python
+from mechfem import solve_beam
+
+u, reactions = solve_beam(
+    nodes=[0.0, 2.0],
+    elements=[[0, 1]],
+    E=200e9,
+    I=8e-6,
+    loads=[0.0, 0.0, -1000.0, 0.0],
+    fixed_dofs=[0, 1],
+)
+print(f"Tip displacement = {u[2] * 1000:.4f} mm")  # -1.6667 mm
+print(f"Vertical reaction = {reactions[0]:.0f} N")  # 1000 N
+```
+
+## Features
+
+### 1. Beam Analysis
+- Euler-Bernoulli beam element formulation.
+- Global stiffness matrix assembly.
+- Consistent mass matrix assembly.
+- Boundary condition handling.
+- Nodal displacement calculation.
+- Support reaction calculation.
+- Analytical response verification.
+
+### 2. Truss Analysis
+- Two-dimensional truss element formulation.
+- Element stiffness matrix calculation.
+- Global stiffness matrix assembly.
+- Nodal displacement calculation.
+- Support reaction calculation.
+- Axial force calculation.
+- Normal stress calculation.
+
+### 3. Frame Analysis
+- Two-dimensional frame element formulation.
+- Six-degree-of-freedom element stiffness matrix.
+- Global stiffness and mass matrix assembly.
+- Linear static analysis.
+- Nodal displacement calculation.
+- Support reaction calculation.
+- Frame deformation visualization.
+
+### 4. Structural Analysis
+- Element length calculation.
+- Axial deformation analysis.
+- Strain and stress calculation.
+- Axial force calculation.
+- Element strain energy calculation.
+- Element-specific material properties.
+
+### 5. Mesh Convergence
+- Beam mesh refinement studies.
+- Displacement comparison between mesh sizes.
+- Absolute error calculation.
+- Relative error calculation.
+- Convergence rate estimation.
+- Analytical reference comparison.
+
+### 6. Modal Analysis
+- Generalized eigenvalue problem solution.
+- Natural frequency calculation.
+- Angular frequency calculation.
+- Mode shape extraction.
+- Beam modal analysis.
+- Truss modal analysis.
+- Frame modal analysis.
+- Optional extraction of a specified number of modes.
+
+### 7. Dynamic Analysis
+- Linear transient dynamic analysis.
+- Newmark-beta time integration.
+- Harmonic force history generation.
+- Frequency-domain response analysis.
+- Complex displacement response.
+- Response amplitude and phase calculation.
+- Frame transient dynamic analysis.
+- Support for user-defined damping matrices.
+
+### 8. Damping
+- Rayleigh damping matrix calculation.
+- Mass-proportional and stiffness-proportional damping.
+- Rayleigh coefficient calculation from target natural frequencies.
+- Rayleigh coefficient calculation from modal analysis results.
+- Rayleigh damping integration with frame transient analysis.
+
+### 9. Visualization
+- Beam deformation plots.
+- Truss axial force visualization.
+- Truss stress visualization.
+- Frame deformation plots.
+- Truss mode shape visualization.
+- Frame mode shape visualization.
+- Original and deformed mode shape comparison.
+
+### 10. Verification and Testing
+- Automated testing with pytest.
+- Analytical benchmark verification.
+- Numerical consistency checks.
+- Regression testing.
+- Continuous integration with GitHub Actions.
+
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/revengeramh/MechFEM.git
+cd MechFEM
+```
+
+Install the core package:
+
+```bash
+python -m pip install .
+```
+
+The core installation includes NumPy and supports structural analysis, modal analysis, and dynamic analysis.
+
+### Optional Dependencies
+
+Install visualization support:
+
+```bash
+python -m pip install ".[visualization]"
+```
+
+Install testing dependencies:
+
+```bash
+python -m pip install ".[test]"
+```
+
+Install both testing and visualization dependencies:
+
+```bash
+python -m pip install ".[test,visualization]"
+```
+
+**Note:** Matplotlib is optional. Visualization functions are available when the visualization extra is installed.
+
+## Python imports by analysis type
+
+### Beam Analysis
+
+```python
+from mechfem import (
+    solve_beam,
+    assemble_beam_matrices,
+)
+```
+
+### Truss Analysis
+
+```python
+from mechfem import (
+    solve_truss,
+    calculate_truss_results,
+    assemble_truss_matrices,
+)
+```
+
+### Frame Analysis
+
+```python
+from mechfem import (
+    solve_frame,
+    assemble_frame_matrices,
+)
+```
+
+### Modal Analysis
+
+```python
+from mechfem import (
+    modal_analysis,
+    analyze_beam_modal,
+    analyze_truss_modal,
+    analyze_frame_modal,
+)
+```
+
+### Transient Dynamic Analysis
+
+```python
+from mechfem import (
+    newmark_analysis,
+    harmonic_force_history,
+    analyze_frame_transient,
+)
+```
+
+### Frequency Response Analysis
+
+```python
+from mechfem import frequency_response_analysis
+```
+
+### Rayleigh Damping
+
+```python
+from mechfem import (
+    rayleigh_damping,
+    calculate_rayleigh_coefficients,
+    calculate_rayleigh_coefficients_from_modes,
+)
+```
+
+
+### Visualization
+
+Install the optional visualization dependency before importing these functions:
+
+```bash
+python -m pip install ".[visualization]"
+```
+
+```python
+from mechfem import (
+    plot_beam_deformation,
+    plot_truss_axial_forces,
+    plot_truss_stresses,
+    plot_frame_deformation,
+    plot_truss_mode_shape,
+    plot_frame_mode_shape,
+)
+```
+
+
+## Beam Modal Analysis Example
+
+The following example performs modal analysis of a cantilever fixed at its left end. The first two degrees of freedom are the vertical displacement and rotation at node 0.
+
+```python
+import numpy as np
+from mechfem import analyze_beam_modal
+
+nodes = np.linspace(0.0, 2.0, 11)
+
+elements = np.array([
+    [i, i + 1]
+    for i in range(10)
+])
+
+results = analyze_beam_modal(
+    nodes=nodes,
+    elements=elements,
+    E=200e9,
+    I=8e-6,
+    A=0.01,
+    density=7850.0,
+    fixed_dofs=[0, 1],
+    num_modes=5,
+)
+
+print(results["natural_frequencies"])
+```
+
+A complete example is available in:
+
+[examples/beam_modal_example.py](../examples/beam_modal_example.py)
+
+
+## Optional Tk desktop workbench
+
+On Windows, run `python desktop.py --advanced` from an extracted checkout with NumPy,
+Matplotlib and Tk available. Alternatively, from the project root run
+
+```sh
+python -m pip install -e ".[visualization]"
+python -m mechfem.gui
+```
+
+Use New model to start from a cantilever, triangle truss or portal frame.
+Double-click nodes to edit coordinates, forces, moments and constraints.
+Enter one zero-based node pair per member. Run analysis refreshes the static
+solution and undamped modes. The chart selector includes normal stress bounds,
+nodal motion and frequencies. Animate uses arbitrary amplitude and playback
+speed. Save as writes a validated JSON model. PDF report includes the active
+plot and numerical tables. The Tk and Windows apps use different project formats.
+
+The desktop adapter assumes uniform properties, symmetric outer fibers,
+small displacements and nodal loading. Stress colors use signed normal stress
+of greatest magnitude, excluding shear. The displacement summary uses nodes
+only. Desktop limits are 120 nodes and 500 members. Refine the mesh before
+interpreting higher modes. Use the [Windows app](windows.md) or the Python API for transient and forced response.
+
+### Mouse sketch
+
+Choose Sketch and use Member to chain endpoints, right-click to finish.
+Set Grid in meters, use the wheel to zoom and Fit to recenter. Node adds
+a joint, Move drags it, Erase deletes joints or members, Ctrl+Z undoes.
+Crossings are unconnected unless drawn as separate members sharing a node.
+Apply updates the node table. Assign supports and loads before solving.

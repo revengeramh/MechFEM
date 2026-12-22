@@ -1,7 +1,13 @@
-
 # Changelog
 
 All notable changes to MechFEM are documented in this file.
+
+## [0.2.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.2.0) · Windows
+
+- Added a bilingual Windows application with mouse sketching, editable loads, member diagrams and equilibrium checks.
+- Connected the sketch to modal, transient and frequency response calculations.
+- Added single-load problem templates, inverse load calculation and editable image import.
+- Shipped a directory-selectable installer, portable ZIP, Persian guide and SHA-256 checksums.
 
 ## [0.1.0] - Initial Release
 
