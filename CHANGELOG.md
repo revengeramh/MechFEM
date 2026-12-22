@@ -2,7 +2,14 @@
 
 All notable changes to MechFEM are documented in this file.
 
-## 1.0.0rc1 · release candidate (unpublished)
+## 1.0.0
+
+- Stabilized the existing documented educational and research workflow.
+- Retains the validated numerical methods and versioned project format from 1.0.0rc1.
+- Windows and Python distributions share a source version and explicit, separate
+  release gates. This marks a stable software interface, not a design certification.
+
+## 1.0.0rc1 · release candidate
 
 - Added independent JS/Python planar solver parity, transient verification,
   and stricter dynamic input validation.

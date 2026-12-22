@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Public 0.7.1 release notes](../releases/windows-v0.7.1.md) · [Unpublished 1.0.0rc1 candidate notes](../releases/windows-v1.0.0rc1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.0 release notes](../releases/windows-v1.0.0.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution

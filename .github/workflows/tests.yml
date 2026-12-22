@@ -2,7 +2,7 @@ name: MechFEM Tests
 
 on:
   push:
-    branches: [main, doobi/roadmap-0.9, doobi/roadmap-1.0rc1]
+    branches: [main, doobi/roadmap-1.0]
   pull_request:
     branches: [main]
 
