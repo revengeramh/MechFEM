@@ -35,3 +35,24 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  test-windows:
+    name: Windows / Python 3.15
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,visualization]"
+
+      - name: Run MechFEM tests
+        run: python -m pytest tests -v
