@@ -127,3 +127,25 @@ def test_worker_never_caches_vision(monkeypatch):
     worker = engine.Engine()
     assert worker.respond('{"action":"vision","image":"mock"}') == "{}"
     assert not worker.cache
+
+
+@pytest.mark.parametrize("lock", [-1, 0.5, 5, float("nan")])
+def test_dynamic_support_codes_are_exact(lock):
+    req = request()
+    req["model"]["nodes"][0][2] = lock
+    with pytest.raises(ValueError, match="geometry"):
+        engine.calculate(req)
+
+
+@pytest.mark.parametrize("source", [[1.5, 1], [1, 0.5], [1, float("inf")]])
+def test_dynamic_excitation_indices_are_exact(source):
+    req = request()
+    req.update(action="sweep", source=source)
+    with pytest.raises(ValueError, match="fixed"):
+        engine.calculate(req)
+
+
+def test_dynamic_rejects_unknown_geometry():
+    req = request("unknown")
+    with pytest.raises(ValueError, match="geometry"):
+        engine.calculate(req)

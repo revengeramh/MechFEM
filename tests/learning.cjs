@@ -1,10 +1,10 @@
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { chromium } = require("playwright-core"),
+const { launchBrowser } = require("./browser.cjs"),
   path = require("node:path"),
   { pathToFileURL } = require("node:url");
 test("Lessons preserve the sketch, hints withhold solutions and a timed attempt grades on expiry", async () => {
-  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     page.setDefaultTimeout(5000);

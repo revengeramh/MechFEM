@@ -166,15 +166,15 @@ $check.ExitCode
 
 The installer is dist/MechFEM-Setup.exe. The native smoke test runs the
 question templates, inverse load calculation all three dynamics modes, a pinned column and a space truss.
-An exit code of zero indicates success. The static interface is assembled
+An exit code of zero indicates success. CI uses `windows/verify-native.ps1` to enforce the native check with a bounded timeout. The static interface is assembled
 from src/mechfem/studio.html and the localized resources in windows/.
 When editing Persian strings, keep windows/en.json in sync.
 
-To run the optional appearance, sketch and report tests, install Edge and Node.js, then run the following from the repository root.
+The CI also runs appearance, sketch/report, and learning integration tests on Windows with Edge. To reproduce them locally, install Edge and Node.js, then run the following from the repository root.
 
 ```powershell
 python windows/compose.py
-npm install --no-save --package-lock=false playwright-core
+npm install --no-save --package-lock=false playwright-core@1.66.1
 node --test tests/appearance.cjs tests/draft.cjs tests/learning.cjs
 ```
 

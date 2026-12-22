@@ -1,12 +1,12 @@
 // Run after python windows/compose.py with playwright-core and Edge installed.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright-core");
+const { launchBrowser } = require("./browser.cjs");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
 test("Windows appearance, localization and motion preserve the model", async () => {
-  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ colorScheme: "dark", reducedMotion: "reduce" });
     const errors = [];

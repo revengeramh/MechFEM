@@ -65,3 +65,49 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Compare independent planar solvers and archived Abaqus results
+        run: |
+          python -m pip install .
+          python tests/check_solver_parity.py
+          python -m examples.abaqus_comparison
+
+  browser-tests:
+    name: Composed Windows UI integration tests
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python windows/compose.py
+      - run: npm install --no-save --package-lock=false playwright-core@1.66.1
+      - run: node --test tests/appearance.cjs tests/draft.cjs tests/learning.cjs
+
+  windows-native:
+    name: Build and verify native Windows executable
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build Windows x64 without publishing
+        shell: pwsh
+        run: |
+          python -m pip install . pyinstaller
+          if ($LASTEXITCODE) { throw 'Install failed' }
+          $sdk = Join-Path $env:RUNNER_TEMP 'webview'
+          Invoke-WebRequest https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.2903.40/microsoft.web.webview2.1.0.2903.40.nupkg -OutFile "$sdk.zip"
+          Expand-Archive "$sdk.zip" $sdk
+          $nsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
+          ./build-windows.ps1 -WebViewSDK $sdk -MakeNSIS $nsis
+          ./windows/verify-native.ps1
