@@ -12,7 +12,9 @@ class MechFEM : Form {
     Panel splash;
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     readonly bool verify;
-    bool busy;
+    bool busy, updateBusy, closeAfterUpdate;
+    string updateTag;
+    System.Threading.CancellationTokenSource updateCancel;
     const string origin = "https://mechfem.invalid/";
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -80,6 +82,7 @@ class MechFEM : Form {
     }
 
     async Task Start() {
+        if(verify && !ReleaseUpdates.SelfTest())throw new InvalidDataException("Release update verification failed");
         if(verify && (DownloadExtension("mesh.DXF")!=".dxf" || DownloadExtension("model.INP")!=".inp" ||
             DownloadExtension("project.mfem")!=".mfem" || DownloadExtension("unknown.exe")!=".json"))
             throw new InvalidDataException("Download extension verification failed");
@@ -123,10 +126,49 @@ class MechFEM : Form {
             if(!e.Source.StartsWith(origin,StringComparison.Ordinal))return;
             if(verify && e.WebMessageAsJson=="\"verified\"") { Environment.ExitCode=0;Close();return; }
             if(verify && e.WebMessageAsJson.StartsWith("\"failed")){Environment.ExitCode=3;Close();return;}
+            // Update checks run separately from the numerical worker and never
+            // accept a URL, tag, or command supplied by the page.
+            if(e.WebMessageAsJson=="\"checkUpdates\""){
+                if(verify||updateBusy)return;
+                updateBusy=true;
+                await SendUpdateState(web,"checking",null);
+                string state;
+                try {
+                    updateTag=await Task.Run(()=>ReleaseUpdates.Check(root));
+                    state=updateTag==null?"current":"available";
+                } catch {updateTag=null;state="unavailable";}
+                finally {updateBusy=false;}
+                await SendUpdateState(web,state,updateTag);
+                return;
+            }
+            if(e.WebMessageAsJson=="\"downloadUpdate\""){
+                if(verify||updateBusy)return;
+                if(updateTag==null){await SendUpdateState(web,"unavailable",null);return;}
+                string selected;
+                using(var dlg=new SaveFileDialog {FileName="MechFEM-Setup-"+updateTag.Substring(9)+".exe",Filter="Windows installer |*.exe",OverwritePrompt=true}) {
+                    if(dlg.ShowDialog(this)!=DialogResult.OK){await SendUpdateState(web,"available",updateTag);return;}
+                    selected=dlg.FileName;
+                }
+                bool overwrite=File.Exists(selected);
+                updateBusy=true;updateCancel=new System.Threading.CancellationTokenSource();
+                var token=updateCancel.Token;string tag=updateTag;
+                await SendUpdateState(web,"downloading",tag);
+                string state;
+                try {
+                    await Task.Run(()=>ReleaseUpdates.DownloadVerified(tag,selected,overwrite,token));
+                    state="downloaded";
+                } catch(OperationCanceledException){state="available";}
+                catch {state="downloadFailed";}
+                finally{updateCancel.Dispose();updateCancel=null;updateBusy=false;}
+                await SendUpdateState(web,state,tag);
+                if(closeAfterUpdate&&!IsDisposed)Close();
+                return;
+            }
             // Only fixed destinations exposed by the welcome and support views.
             string destination = null;
             switch (e.WebMessageAsJson) {
                 case "\"repo\"": destination = "https://github.com/revengeramh/MechFEM"; break;
+                case "\"releases\"": destination = "https://github.com/revengeramh/MechFEM/releases"; break;
                 case "\"email\"": destination = "mailto:amirmasoodhadi@gmail.com"; break;
                 case "\"telegram\"": destination = "https://t.me/masterofanything"; break;
                 case "\"issues\"": destination = "https://github.com/revengeramh/MechFEM/issues"; break;
@@ -208,12 +250,31 @@ class MechFEM : Form {
         web.Navigate(origin+"studio.html"+(verify?"?check=1":""));
     }
 
+    async Task SendUpdateState(CoreWebView2 web,string state,string tag) {
+        if(IsDisposed)return;
+        var serializer=new System.Web.Script.Serialization.JavaScriptSerializer();
+        string payload=serializer.Serialize(new {state=state,version=tag==null?null:tag.Substring(9)});
+        try {await web.ExecuteScriptAsync("window.mechfemUpdateStatus && window.mechfemUpdateStatus("+payload+")");}catch{}
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e) {
+        if(updateCancel!=null&&e.CloseReason==CloseReason.UserClosing&&!verify){
+            e.Cancel=true;
+            if(!closeAfterUpdate&&MessageBox.Show(this,"An installer download is in progress. Cancel it and close MechFEM?",Text,
+                MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){
+                closeAfterUpdate=true;updateCancel.Cancel();
+            }
+        }
+        base.OnFormClosing(e);
+    }
+
     Process worker;
     readonly object gate=new object();
     volatile bool exiting;
 
     protected override void OnFormClosed(FormClosedEventArgs e) {
         exiting=true;
+        if(updateCancel!=null)updateCancel.Cancel();
         lock(gate) { StopEngine(); }
         base.OnFormClosed(e);
     }

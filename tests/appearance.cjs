@@ -81,3 +81,23 @@ test("Three named palettes, home routes and recent drafts are real and preserve 
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Update status presents only valid version labels and never runs an installer",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.click("#support");
+    assert.equal(await page.locator("#checkRelease").isDisabled(),true);
+    await page.evaluate(()=>window.mechfemUpdateStatus({state:"available",version:"<unsafe>"}));
+    assert.equal(await page.locator("#newReleaseBadge").isVisible(),false);
+    await page.evaluate(()=>window.mechfemUpdateStatus({state:"available",version:"1.2.3"}));
+    assert.match(await page.locator("#updateStatus").textContent(),/1.2.3/);
+    assert.equal(await page.locator("#downloadUpdate").isDisabled(),true);
+    await page.evaluate(()=>window.mechfemUpdateStatus({state:"downloaded",version:"1.2.3"}));
+    assert.match(await page.locator("#updateStatus").textContent(),/No installation/);
+    await page.evaluate(()=>window.mechfemUpdateStatus({state:"current"}));
+    assert.equal(await page.locator("#newReleaseBadge").isVisible(),false);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

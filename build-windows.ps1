@@ -45,7 +45,7 @@ $refs=@('Foundation','Globalization','Media','Graphics','Storage') | ForEach-Obj
 $refs+="/reference:$runtime\System.Runtime.WindowsRuntime.dll"
 $refs+="/reference:$runtime\System.Runtime.dll"
 $refs+="/reference:System.Web.Extensions.dll"
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll $refs windows\Host.cs windows\LocalReader.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll $refs windows\Host.cs windows\LocalReader.cs windows\ReleaseUpdates.cs
 if ($LASTEXITCODE) {throw "Windows host build failed"}
 $payload = (Resolve-Path dist/Windows).Path
 $lines = @()

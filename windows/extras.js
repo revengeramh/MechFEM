@@ -11,6 +11,7 @@ function panel(id, title) {
 const homepage = "https://github.com/revengeramh/MechFEM";
 const contact = {
   repo: homepage,
+  releases: homepage+"/releases",
   issues: homepage + "/issues",
   email: "mailto:amirmasoodhadi@gmail.com",
   telegram: "https://t.me/masterofanything",

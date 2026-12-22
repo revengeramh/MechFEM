@@ -80,6 +80,25 @@ The two displayed principal values describe the plane. For absolute shear and Tr
 
 Open **Recovery** for up to ten recent drafts across the 2D and 3D editors on this Windows profile. Edits in quick succession can share one entry. **Clear drafts** removes the local history after confirmation. Store permanent work separately. Removing profile data may erase recovery copies.
 
+## Windows update checks
+
+The installed Windows app checks the public MechFEM GitHub Releases list on
+startup, separately from the numerical engine. The check is optional in
+**Support → Software updates**, sends no model/project data, ignores drafts,
+prereleases and non-Windows tags, and never interrupts a solve. A newer stable
+Windows release with both the installer and checksum manifest appears in
+the support pane. Network errors leave the app usable.
+
+**Download and verify installer** asks for a filename, downloads the official
+release installer to a temporary file, verifies its SHA-256 against that
+release's manifest and only then moves it to the selected destination.
+An incomplete or mismatched download cannot replace an existing installer.
+The app does not execute setup or grant publisher trust automatically.
+A checksum provides file integrity against the published manifest, not
+an Authenticode signature. Check the publisher signature before executing.
+The native self-test checks version selection and checksum handling with
+local fixtures; CI does not contact the release API or download an update.
+
 ## Workspace layout
 
 The Windows app shows a native animated loading splash while the local WebView
