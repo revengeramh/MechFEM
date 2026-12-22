@@ -1,0 +1,222 @@
+/* Screen-only palettes keep exported and printed diagrams on white paper. */
+@media screen {
+  .appearance {
+    display: inline-flex;
+    border: 1px solid #efdec34a;
+    border-radius: 12px;
+    background: #03132455;
+    padding: 2px;
+    margin-inline-end: 5px;
+  }
+  header .appearance button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    color: #ffdf9e;
+  }
+  header .appearance button:hover { background: #fff1d726; color: white }
+  header #effects[aria-pressed=false] { color: #abbac8 }
+  .toolIcon {
+    pointer-events: none;
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -3px;
+  }
+  :is([data-tool], #run) .toolIcon { margin-inline-end: 6px; width: 16px }
+  #run .toolIcon { fill: currentColor }
+  #run, .action { position: relative; overflow: hidden; isolation: isolate }
+  #stage { overflow: hidden }
+  .pulse, .flow { pointer-events: none }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    background: #09121e;
+    --surface: #122132;
+    --paper: #0c1928;
+    --field: #0b1725;
+    --raised: #1a3043;
+    --ink: #ecf3fa;
+    --caption: #b8cbdb;
+    --accent: #71e2ce;
+    --amber: #f6cc8c;
+    --member: #c9def1;
+    --muted-line: #7892ab;
+    --grid-dot: #2d465d;
+    --grid-axis: #253d52;
+    --joint: #102335;
+    --selection: #265d67;
+    --reaction: #5adeba;
+    --load: #ffb168;
+    --marker: #ffd18e;
+    --tension: #71baff;
+    --curve: #5fe0c9;
+    --support: #1b514e;
+    --diagram-area: #30beac33;
+    --stress-lightness: 65%;
+  }
+  [data-theme=dark] body {
+    --teal: #195b56;
+    --line: #2b4357;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 75% 0%, #102c36, transparent 60%), #09121e;
+    min-height: 100vh;
+    accent-color: var(--accent);
+  }
+  [data-theme=dark] header {
+    background: linear-gradient(108deg, #101d31, #123238);
+    border-bottom-color: #af8955;
+  }
+  [data-theme=dark] :is(.card, .metrics:not(:empty), dialog, .metrics div) {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  [data-theme=dark] .card, [data-theme=dark] .metrics:not(:empty) {
+    box-shadow: 0 6px 22px #02081230, inset 0 1px #ffffff04;
+  }
+  [data-theme=dark] aside .card:first-child { border-top-color: var(--amber) }
+  [data-theme=dark] :is(.step,.tint,.reading,th,.eq,#hint,.tag) {
+    background: var(--raised);
+    color: var(--ink);
+  }
+  [data-theme=dark] :is(#stage,dialog svg) { background: var(--paper) }
+  [data-theme=dark] :is(#board,#plot) text { fill: var(--ink); stroke: var(--paper) }
+  [data-theme=dark] dialog svg text { fill: var(--ink) }
+  [data-theme=dark] #board .load { fill: var(--load) }
+  [data-theme=dark] #board .reaction { fill: var(--reaction) }
+  [data-theme=dark] :is(small, .sub, label, footer, #hint, #undo, nav button) { color: var(--caption) }
+  [data-theme=dark] :is(.metrics b, #selected, dialog h3, .bar .new, #fit, footer b) { color: var(--accent) }
+  [data-theme=dark] :is(.metrics i, .step b, #scanInfo, .bar .tag) { color: var(--amber) }
+  [data-theme=dark] :is(#notice, .bar .tag) { background: #372e25; color: var(--amber) }
+  [data-theme=dark] :is(.danger, dialog .error) { color: #ff9b92 }
+  [data-theme=dark] :is(main,dialog) button:not(.action,.active) {
+    background: transparent;
+    border-color: var(--line);
+  }
+  [data-theme=dark] #views button { background: transparent; border-color: transparent }
+  [data-theme=dark] #views button.active { color: var(--accent); border-bottom-color: var(--amber) }
+  [data-theme=dark] #tools button.active, [data-theme=dark] dialog button.active {
+    color: #092828;
+    background: var(--accent);
+    border-color: transparent;
+  }
+  [data-theme=dark] :is(select,input,#props input,#props select,dialog input,dialog select,dialog textarea,.bar select) {
+    color: var(--ink);
+    border-color: #385068;
+    background: var(--field);
+  }
+  [data-theme=dark] :is(main,dialog) button:not(.active,.action):enabled:hover,
+  [data-theme=dark] #views button:not(.active):hover {
+    background: #234457;
+    color: #fff;
+    border-color: #4c807f;
+  }
+  [data-theme=dark] tbody tr:hover { background: #65f5dc0c }
+  [data-theme=dark] :focus-visible { outline-color: var(--accent) }
+}
+@media screen and (max-width: 1390px) {
+  header { gap: 3px }
+  header .logo { margin-inline-end: 4px }
+  header button, html[lang=en] header button { padding-inline: 6px }
+  header #run { padding-inline: 12px }
+}
+@media screen and (max-width: 1150px) {
+  header .spacer { display: block }
+  header .logo { flex: 1; min-width: 150px }
+  header { justify-content: center; row-gap: 6px }
+  #tools [data-tool] .toolIcon { display: none }
+}
+@media screen {
+  [data-motion=on] :is(button,select,input,textarea,.card,#stage,.metrics:not(:empty),#hint) {
+    transition: color .16s, background-color .18s, border-color .18s, box-shadow .2s, transform .18s;
+  }
+  [data-motion=on] button:enabled:hover { transform: translateY(-2px) }
+  [data-motion=on] button:enabled:active { transform: scale(.95) }
+  [data-motion=on] :is(input,textarea,select):focus { box-shadow: 0 0 0 4px #35c5ac30 }
+  [data-motion=on] .appearance svg { animation: turn .4s ease-out }
+  [data-motion=on] .logo path { stroke-dasharray: 150; animation: sketch .95s ease-out }
+  [data-motion=on] :is(#run,.action)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 23%, #fff9, transparent 75%);
+    transform: translateX(-115%);
+  }
+  [data-motion=on] :is(#run,.action):hover::before { animation: sweep .65s ease-out }
+  [data-motion=on] :is(dialog[open], details[open] > :not(summary), #dynamicResult:not(:empty)) {
+    animation: enter .28s cubic-bezier(.2,.8,.2,1);
+  }
+  [data-motion=on] dialog[open]::backdrop { animation: dim .22s }
+  [data-motion=on] #tools button.active { animation: choose .4s ease-out }
+  [data-motion=on] .pulse {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    margin: -21px;
+    border-radius: 50%;
+    border: 2px solid var(--accent, #008578);
+    animation: ring .46s ease-out both;
+  }
+  [data-motion=on] .flow line {
+    stroke: var(--amber, #bc7414);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: .22 1;
+    animation: travel .78s ease-in-out both;
+  }
+}
+@media print {
+  .appearance, .pulse, .flow, .toolIcon { display: none }
+}
+@keyframes turn { from { transform: rotate(-65deg) scale(.45) } }
+@keyframes sketch { from { stroke-dashoffset: 150 } }
+@keyframes sweep { to { transform: translateX(115%) } }
+@keyframes enter { from { opacity: .2; transform: translateY(10px) scale(.99) } }
+@keyframes dim { from { opacity: 0 } }
+@keyframes choose { from { box-shadow: 0 0 0 5px #43d8bf66 } }
+@keyframes ring { from { transform: scale(.25) } to { transform: scale(1.2); opacity: 0 } }
+@keyframes travel {
+  from { stroke-dashoffset: .23; opacity: 0 }
+  30%, 65% { opacity: 1 }
+  to { stroke-dashoffset: -1; opacity: 0 }
+}
+@media screen {
+  [data-motion=on]::view-transition-old(root) { animation: none }
+  [data-motion=on]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: unveil .48s cubic-bezier(.45,0,.18,1);
+  }
+  [data-motion=on] .drawCurve { animation: plot .5s ease-out }
+}
+@keyframes unveil {
+  from { clip-path: circle(0 at var(--origin)) }
+  to { clip-path: circle(145vmax at var(--origin)) }
+}
+@keyframes plot {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: .1 }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1 }
+}
+@media screen and (max-width: 1120px) {
+  header { padding: 9px 1%; column-gap: 1px }
+  header button, html[lang=en] header button { padding-inline: 4px }
+  header .logo { flex: 0 0 auto; min-width: 0; font-size: 22px }
+  header .logo svg { width: 27px }
+  header #print, header #language { margin-inline: 0 }
+  header #run { padding-inline: 7px }
+  #run .toolIcon { display: none }
+  .tools button { padding-inline: 7px }
+  #tools { gap: 3px; padding-inline: 8px }
+}
+@media print { body { background: white } }
+@media screen and (max-width: 1040px) {
+  html[lang=fa] header button { font-size: 17px; padding-inline: 3px }
+  header .logo { gap: 4px; font-size: 20px }
+  .appearance { margin-inline-end: 1px }
+}

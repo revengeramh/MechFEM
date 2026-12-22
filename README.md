@@ -3,12 +3,19 @@
 **Sketch a 2D structure, solve it, and check the numbers by hand.** MechFEM pairs an English and Persian Windows app with a Python finite element library for beams, trusses and frames.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/badge/Windows-v0.2.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/badge/Windows-v0.3.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
-[![MechFEM showing a seven-member bridge truss under a 15 kN load. The top chord carries 11.25 kN in compression.](docs/images/bridge.png)](docs/bridge-depth.md)
+<a href="docs/bridge-depth.md">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/bridge-dark.png">
+    <img alt="Bridge truss in MechFEM. The top chord carries 11.25 kN in compression under a 15 kN midspan load." src="docs/images/bridge.png">
+  </picture>
+</a>
+
+[Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
 
 ## What happens when the truss gets shallower?
 

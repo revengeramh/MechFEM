@@ -1219,7 +1219,7 @@
           const [x, y] = point(pos);
           const a = start !== null ? point(m.nodes[start]) : null;
           preview.innerHTML =
-            (a ? line(...a, x, y, "#08988b", 2, 'stroke-dasharray="5 4"') : "") +
+            (a ? line(...a, x, y, "var(--reaction, #08988b)", 2, 'stroke-dasharray="5 4"') : "") +
             '<circle cx="' +
             x +
             '" cy="' +
@@ -1371,7 +1371,7 @@
                 field("ابتدای عضو", "q0", e[2]) +
                 field("انتهای عضو", "q1", e[3]) +
                 "</div><small>دو عدد یکسان برای بار یکنواخت، یکی صفر برای مثلثی. مثبت به سمت پایین در تیر افقی.</small>") +
-            '<hr style="border:1px solid #edf2f6">' +
+            '<hr style="border:1px solid var(--line)">' +
             field("فاصله از ابتدا (m)", "cut", L / 2) +
             ' <button id="cutBtn">افزودن گره در این فاصله</button>';
           if (!tr) for (let i = 0; i < 2; i++) bind("q" + i, (v) => (e[i + 2] = v));
@@ -1379,7 +1379,7 @@
         }
       }
 
-      function line(x, y, a, b, color = "#23405b", width = 2, attr = "") {
+      function line(x, y, a, b, color = "var(--member, #23405b)", width = 2, attr = "") {
         return (
           '<line x1="' +
           x +
@@ -1437,9 +1437,9 @@
         );
       }
       function draw() {
-        const teal = "#008578",
-          orange = "#cf5a24",
-          muted = "#93a7bc";
+        const teal = "var(--reaction, #008578)",
+          orange = "var(--load, #cf5a24)",
+          muted = "var(--muted-line, #93a7bc)";
         let gap = z * +$("grid").value;
         while (gap < 10) gap *= 2;
         let html =
@@ -1451,8 +1451,8 @@
           ox +
           '" y="' +
           oy +
-          '" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c8d6e1"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
-        html += line(ox, 0, ox, H, "#e3edf4", 1) + line(0, oy, W, oy, "#e3edf4", 1);
+          '" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--grid-dot, #c8d6e1)"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
+        html += line(ox, 0, ox, H, "var(--grid-axis, #e3edf4)", 1) + line(0, oy, W, oy, "var(--grid-axis, #e3edf4)", 1);
         const diagram = ans && ["V", "M", "D", "N", "stress"].includes(view);
         m.edges.forEach((edge, k) => {
           const [i, j, a, b] = edge,
@@ -1462,8 +1462,8 @@
             c = (X - x) / l,
             s = (y - Y) / l;
           const selected = sel && sel[0] === "e" && sel[1] === k;
-          if (selected) html += line(x, y, X, Y, "#b9e9e2", 13);
-          html += line(x, y, X, Y, diagram ? muted : "#244460", diagram ? 2 : 5);
+          if (selected) html += line(x, y, X, Y, "var(--selection, #b9e9e2)", 13);
+          html += line(x, y, X, Y, diagram ? muted : "var(--member, #244460)", diagram ? 2 : 5, 'class="member"');
           if (diagram) {
             const r = ans.members[k],
               scale = (view === "D" ? 46 : 55) / (ans.peaks[view] || 1);
@@ -1479,18 +1479,27 @@
                 view === "N"
                   ? value < 0
                     ? orange
-                    : "#216bc4"
-                  : "hsl(" + (160 - (150 * value) / (ans.peaks.stress || 1)) + ",75%,40%)";
+                    : "var(--tension, #216bc4)"
+                  : "hsl(" + (160 - (150 * value) / (ans.peaks.stress || 1)) + ",75%,var(--stress-lightness, 40%))";
               html +=
-                line(x, y, X, Y, color, 6) + txt((x + X) / 2 + 10 * s, (y + Y) / 2 - 12 * c, fmt(value));
+                line(x, y, X, Y, color, 6) +
+                txt(
+                  (x + X) / 2 - 18 * s,
+                  (y + Y) / 2 - 14 * c,
+                  fmt(value),
+                  Math.abs(s) > 0.55 ? (s > 0 ? "end" : "start") : "middle",
+                );
             } else {
               html +=
                 view === "D"
                   ? poly(pts, teal, "none", 3)
-                  : poly([[x, y], ...pts, [X, Y]], teal, "#12a58b22");
+                  : poly([[x, y], ...pts, [X, Y]], teal, "var(--diagram-area, #12a58b22)");
               const max = r.samples.reduce((a, p) => (Math.abs(p[view]) > Math.abs(a[view]) ? p : a));
               const [px, py] = pts[r.samples.indexOf(max)];
-              if (Math.abs(max[view]) > 1e-7) html += txt(px + 8, py - 10, fmt(max[view]));
+              if (Math.abs(max[view]) > 1e-7) {
+                const atJoint = max === r.samples[0] || max === r.samples[r.samples.length - 1];
+                html += txt(px + 8, py - (atJoint && view === "D" ? 32 : 10), fmt(max[view]));
+              }
             }
           } else {
             html += txt(
@@ -1545,7 +1554,7 @@
                       [0, 3],
                     ],
                     teal,
-                    "#c5eee7",
+                    "var(--support, #c5eee7)",
                   );
             if (lock === 2 || lock === 4) g += line(-13, 25, 13, 25, teal, 3);
             if (lock === 3) for (let j = -15; j <= 15; j += 7) g += line(-6, j, -14, j + 6, teal);
@@ -1610,8 +1619,8 @@
             x +
             '" cy="' +
             y +
-            '" fill="white" stroke="' +
-            (active ? "#e28223" : "#1c415d") +
+            '" fill="var(--joint, white)" stroke="' +
+            (active ? "var(--load, #e28223)" : "var(--member, #1c415d)") +
             '" stroke-width="3"/>';
           html += txt(x + 13, y - 12, nameOf(i), "start");
         });
@@ -1795,7 +1804,7 @@
               .join("") +
             '</select><span id="reading" dir="ltr"></span></div><svg id="plot" viewBox="0 0 700 180">' +
             line(45, 90, 655, 90, "#859bab", 1) +
-            poly([[45, 90], ...pts, [655, 90]], "#00766e", "#e0f5ef") +
+            poly([[45, 90], ...pts, [655, 90]], "var(--curve, #00766e)", "var(--diagram-area, #e0f5ef)") +
             txt(20, 95, nameOf(r.i)) +
             txt(677, 95, nameOf(r.j)) +
             '<g id="cursor"></g></svg><input type="range" id="position" min="0" max="1000" value="500"><p class="sub">نوار را حرکت دهید تا مقدار را از ابتدای عضو بخوانید. نمودار جابه‌جایی اندازه‌ی برآیند دو مؤلفه است.</p>';

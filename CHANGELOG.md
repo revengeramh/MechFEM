@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## [0.3.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.3.0) · Windows
+
+- Added persistent light, dark and motion preferences in English and Persian.
+- Added feedback for sketching, solving and switching diagrams. Reduced motion starts vibration playback paused.
+- Improved labels on diagonal members and deflected frames. Preserved the example selection on language changes.
+- Added an Edge test covering appearance, model preservation and print colors.
+
 ## [0.2.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.2.0) · Windows
 
 - Added a bilingual Windows application with mouse sketching, editable loads, member diagrams and equilibrium checks.

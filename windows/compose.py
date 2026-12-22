@@ -25,13 +25,18 @@ for en in (False, True):
     def label(fa,en_text):
         return en_text if en else fa
     buttons = (
+        '<div class="appearance">'
+        '<button id="theme" type="button"></button>'
+        '<button id="effects" type="button"></button></div>'
         '<button id="photo">'+label("حل از عکس","From photo")+'</button>'
         '<button id="ask">'+label("حل از روی متن","Word problem")+'</button>'
         '<button id="vibrate">'+label("ارتعاشات و دینامیک","Vibration & dynamics")+'</button>'
         '<button id="language">'+label("English","فارسی")+'</button>'
     )
     text = text.replace('<button id="help">',buttons+'<button id="help">')
-    text = text.replace('</head>','<link rel="stylesheet" href="atelier.css"></head>')
+    text = text.replace('</head>', '<link rel="stylesheet" href="atelier.css">'
+                        '<link rel="stylesheet" href="appearance.css">'
+                        '<script src="appearance.js"></script></head>')
     text = text.replace('<main>', '<main id="workspace">')
     text = text.replace('</main>', '''</main>
     <footer>''' + label("طراحی نرم‌افزار و دایرکتور","Software Designer & Director") + ''' · <b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></footer>
@@ -39,5 +44,5 @@ for en in (False, True):
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
     text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script></body>')
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
-for asset in ["atelier.css","desktop.js","photo.js"]:
+for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js"]:
     (out/asset).write_bytes((root/asset).read_bytes())

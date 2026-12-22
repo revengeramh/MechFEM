@@ -405,12 +405,12 @@ function photoSketch(data) {
   for (const [i, j, a, b] of data.edges) {
     const [x, y] = pts[i],
       [X, Y] = pts[j];
-    art += line(x, y, X, Y, "#163e48", 4);
+    art += line(x, y, X, Y, "var(--member, #163e48)", 4);
     if (a || b) art += txt((x + X) / 2, (y + Y) / 2 - 16, fmt(a) + " → " + fmt(b) + " kN/m");
   }
   data.nodes.forEach(([, , s, fx, fy, M], i) => {
     const [x, y] = pts[i];
-    if (s === 3) art += line(x - 6, y - 15, x - 6, y + 15, "#14816e", 6);
+    if (s === 3) art += line(x - 6, y - 15, x - 6, y + 15, "var(--reaction, #14816e)", 6);
     else if (s)
       art +=
         '<g transform="translate(' +
@@ -427,17 +427,17 @@ function photoSketch(data) {
             [10, 16],
             [0, 0],
           ],
-          "#008578",
-          "#cdf3e5",
+          "var(--reaction, #008578)",
+          "var(--support, #cdf3e5)",
         ) +
-        (s !== 1 ? line(-12, 20, 12, 20, "#008578") : "") +
+        (s !== 1 ? line(-12, 20, 12, 20, "var(--reaction, #008578)") : "") +
         "</g>";
     const f = Math.hypot(fx, fy);
     if (f) {
       const a = x - (fx / f) * 40,
         b = y + (fy / f) * 40;
       art +=
-        arrow(a, b, x - (fx / f) * 6, y + (fy / f) * 6, "#b76522") +
+        arrow(a, b, x - (fx / f) * 6, y + (fy / f) * 6, "var(--load, #b76522)") +
         txt(Math.max(40, Math.min(480, a)), b - 6, fmt(f) + " kN");
     }
     if (M) art += txt(x + 22, y + 36, fmt(M) + " kN·m");
@@ -446,7 +446,7 @@ function photoSketch(data) {
       x +
       '" cy="' +
       y +
-      '" r="4" fill="#c49c52"/>' +
+      '" r="4" fill="var(--marker, #c49c52)"/>' +
       txt(x + 11, y - 7, nameOf(i), "start");
   });
   canvas.innerHTML = art;

@@ -2,13 +2,13 @@ name: Windows release
 on:
   push:
     branches: [main]
-    paths: ['releases/windows-v0.2.0.md']
+    paths: ['releases/windows-v0.3.0.md']
   workflow_dispatch:
 
 permissions:
   contents: read
 concurrency:
-  group: windows-v0.2.0
+  group: windows-v0.3.0
   cancel-in-progress: false
 jobs:
   verify:
@@ -56,7 +56,7 @@ jobs:
             dist/MechFEM-Portable.zip
             dist/SHA256SUMS.txt
             GUIDE-FA.md
-            releases/windows-v0.2.0.md
+            releases/windows-v0.3.0.md
   publish:
     permissions:
       contents: write
@@ -70,4 +70,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create windows-v0.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MechFEM 0.2.0 · Windows x64" --notes-file releases/windows-v0.2.0.md dist/MechFEM-Setup.exe dist/MechFEM-Portable.zip dist/SHA256SUMS.txt GUIDE-FA.md
+          gh release create windows-v0.3.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MechFEM 0.3.0 · Windows x64" --notes-file releases/windows-v0.3.0.md dist/MechFEM-Setup.exe dist/MechFEM-Portable.zip dist/SHA256SUMS.txt GUIDE-FA.md

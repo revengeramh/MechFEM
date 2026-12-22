@@ -61,7 +61,7 @@ $("guideContent").innerHTML =
 function swap() {
   window.switching = true;
   localStorage.setItem("language", en ? "fa" : "en");
-  sessionStorage.setItem("work", JSON.stringify({ m, sel, view, saved, historyStack }));
+  sessionStorage.setItem("work", JSON.stringify({ m, sel, view, saved, historyStack, preset: $("preset").value }));
   location.replace(langPage);
 }
 $("language").onclick = swap;
@@ -72,6 +72,7 @@ else {
   if (raw) {
     const w = JSON.parse(raw);
     replace(w.m);
+    $("preset").value = w.preset || "";
     saved = w.saved;
     sel = w.sel;
     view = w.view;
@@ -480,7 +481,7 @@ function modeShape(data) {
   const zoom = Math.min(650 / (dx || 1), 170 / (dy || 0.01)),
     cx = Math.min(...xs) + dx / 2,
     cy = Math.min(...ys) + dy / 2;
-  let paused = false,
+  let paused = document.documentElement.dataset.motion === "off",
     curves = [],
     factor = 1;
   function prepare() {
@@ -522,7 +523,7 @@ function modeShape(data) {
           ) +
           poly(
             row.map(([x, y, u, v]) => [x + factor * t * u, y + factor * t * v]),
-            "#10695e",
+            "var(--curve, #10695e)",
             "none",
             4,
           ),
@@ -531,6 +532,7 @@ function modeShape(data) {
   }
   $("modeNumber").onchange = prepare;
   prepare();
+  if (paused) $("pause").textContent = T("پخش", "Play");
   $("pause").onclick = () => {
     paused = !paused;
     $("pause").textContent = paused ? T("پخش", "Play") : T("توقف", "Pause");
@@ -558,7 +560,7 @@ function showHistory(data) {
     labels.map(([k, t, u], i) => '<option value="' + i + '">' + t + " (" + u + ")</option>").join("") +
     '</select><b dir="ltr" id="peak"></b></div><svg viewBox="0 0 820 275" id="trace"></svg><input id="probe" type="range" min="0" max="' +
     (data.x.length - 1) +
-    '" style="width:100%;accent-color:#126158"><div class="eq" id="sample"></div><button id="csv">CSV ↓</button>';
+    '" style="width:100%;accent-color:var(--curve, #126158)"><div class="eq" id="sample"></div><button id="csv">CSV ↓</button>';
   $("series").onchange = () => {
     const [key, , units] = labels[+$("series").value],
       Y = data[key],
@@ -575,17 +577,17 @@ function showHistory(data) {
       const y = 225 - i * 47.5,
         x = 95 + i * 172.5;
       markup +=
-        line(95, y, 785, y, "#d6dfdf", 1) +
+        line(95, y, 785, y, "var(--grid-axis, #d6dfdf)", 1) +
         txt(85, y + 5, fmt(lo + (range * i) / 4), "end") +
         txt(x, 253, fmt((i * X[X.length - 1]) / 4));
     }
-    $("trace").innerHTML = markup + poly(pts, "#117267", "none", 2) + '<g id="marker"></g>';
+    $("trace").innerHTML = markup + poly(pts, "var(--curve, #117267)", "none", 2) + '<g id="marker"></g>';
     $("probe").value = top;
     $("probe").oninput = () => {
       const i = +$("probe").value,
         [x, y] = pts[i];
       $("marker").innerHTML =
-        line(x, 24, x, 228, "#c69442", 1) + '<circle cx="' + x + '" cy="' + y + '" fill="#c69442" r="5"/>';
+        line(x, 24, x, 228, "var(--marker, #c69442)", 1) + '<circle cx="' + x + '" cy="' + y + '" fill="var(--marker, #c69442)" r="5"/>';
       $("sample").textContent = fmt(X[i]) + " " + unit + "     →     " + fmt(Y[i]) + " " + units;
     };
     $("probe").oninput();

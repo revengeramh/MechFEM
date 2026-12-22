@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.2.0.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.3.0.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -8,6 +8,14 @@ works by extracting the entire folder and launching MechFEM.exe.
 The program uses WinForms with an embedded WebView2 surface. It requires
 Microsoft Edge WebView2 Runtime and .NET Framework 4.8. No Python install,
 external browser tab, network service or account is needed. Choose a writable installation directory. The installer is unsigned.
+
+## Appearance
+
+Use the **moon or sun** in the top bar to switch themes. The **sparkle or pause** button turns motion effects on or off. Both choices start from Windows preferences and are remembered across restarts and language changes.
+
+On **Solve**, a brief highlight traces the members. This is visual feedback only. For physical mode shapes, open **Vibration & dynamics**. With effects off, mode playback starts paused and **Play** remains available. Print and PDF output use a light background.
+
+[Light theme](images/bridge.png) · [Dark theme](images/bridge-dark.png)
 
 ## Read a diagram
 
@@ -66,6 +74,14 @@ question templates, inverse load calculation and all three dynamics modes.
 An exit code of zero indicates success. The static interface is assembled
 from src/mechfem/studio.html and the localized resources in windows/.
 When editing Persian strings, keep windows/en.json in sync.
+
+To run the optional appearance test, install Edge and Node.js, then run the following from the repository root.
+
+```powershell
+python windows/compose.py
+npm install --no-save --package-lock=false playwright-core
+node --test tests/appearance.cjs
+```
 
 ## Modeling assumptions and limits
 
