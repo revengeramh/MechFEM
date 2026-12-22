@@ -4,6 +4,8 @@ from windows.version import file_version, read_version
 
 @pytest.mark.parametrize("version, expected", [
     ("0.7.1", "0.7.1.0"),
+    ("0.8.0a1", "0.8.0.0"),
+    ("0.8.0b1", "0.8.0.0"),
     ("1.0.0rc1", "1.0.0.0"),
     ("1.0.0", "1.0.0.0"),
 ])

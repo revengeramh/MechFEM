@@ -334,3 +334,34 @@ Set Grid in meters, use the wheel to zoom and Fit to recenter. Node adds
 a joint, Move drags it, Erase deletes joints or members, Ctrl+Z undoes.
 Crossings are unconnected unless drawn as separate members sharing a node.
 Apply updates the node table. Assign supports and loads before solving.
+
+### Spatial modal analysis (development)
+
+The spatial truss and Euler–Bernoulli frame use consistent mass matrices and
+the generalized eigenproblem. For a stable constrained model, frequencies
+are returned in Hz and eigenvectors are mass-normalized with the same global
+degree-of-freedom ordering as the static spatial solver.
+
+```python
+from mechfem import analyze_space_modal
+
+modes = analyze_space_modal(
+    [[0, 0, 0], [2, 0, 0]],
+    [[0, 1]],
+    [[1] * 6, [0] * 6],
+    E=210e9, A=0.004, density=7850,
+    frame=(1.5e-6, 3e-6, 80e9, 2e-6),
+    num_modes=2,
+)
+print(modes["natural_frequencies"])
+```
+
+All inputs use SI units. The optional frame tuple contains two area second
+moments, shear modulus and Saint-Venant torsion constant. The torsional
+mass uses the *polar area second moment* (the sum of the two bending
+inertias), not the torsion constant. Euler–Bernoulli bending ignores shear
+deformation and bending rotary inertia; the implementation is not suitable
+for thick beams or high-frequency modes where these are significant.
+Use finer member subdivisions and demonstrate convergence. The API does
+not accept free bodies or mechanisms. This is a Python API; the desktop
+editor does not yet expose these 3D vibration results.

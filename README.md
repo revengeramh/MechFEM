@@ -1,6 +1,6 @@
 # MechFEM
 
-**Source version: 1.0.0.** The latest published Windows and PyPI distributions may have different versions; check the download or package metadata. Tested build artifacts are also available through GitHub Actions.
+**Source version: 0.8.0a1 (engineering development branch).** The latest published Windows and PyPI distributions may have different versions; check the download or package metadata. Tested build artifacts are also available through GitHub Actions.
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 

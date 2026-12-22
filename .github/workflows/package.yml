@@ -3,7 +3,7 @@ name: MechFEM Package Validation
 
 on:
   push:
-    branches: [main, doobi/roadmap-1.0]
+    branches: [main, doobi/roadmap-1.0, doobi/engineering-0.8]
   pull_request:
     branches: [main]
   workflow_dispatch:

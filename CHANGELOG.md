@@ -2,7 +2,12 @@
 
 All notable changes to MechFEM are documented in this file.
 
-## 1.0.0
+## 0.8.0a1 · in development
+
+- Added spatial consistent-mass matrix assembly and a Python API for spatial modal analysis, verified against axial, torsional and bending frequency benchmarks. The desktop interface does not yet expose these modes.
+- Resume the expanded engineering roadmap; retain previous numerical and packaging checks.
+
+## 1.0.0 · superseded development milestone
 
 - Stabilized the existing documented educational and research workflow.
 - Retains the validated numerical methods and versioned project format from 1.0.0rc1.
