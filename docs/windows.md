@@ -288,3 +288,19 @@ element; full nodal and centroid bending/shear results are in tables and CSV.
 This is a standalone flat plate tool, not a general shell solver, and assumes
 small deflection linear elastic behavior. The interface flags a large
 deflection relative to thickness as a reason to reconsider the theory.
+
+### Flat-facet shell analysis (0.9 development)
+
+Open **Shell** and choose an open cylinder under pressure, or a two-panel
+folded cantilever with a clamped first edge. Dimensions are in m, thickness
+in mm, modulus in GPa, and normal pressure in kPa. Cylinder mesh supports
+4–32 circumferential facets in multiples of four and 1–8 axial subdivisions;
+folded panels allow 1–12 subdivisions per panel and 1–8 across their width.
+The native linear Q4 membrane + MITC4 bending/shear solver uses a tunable
+spin-consistent drilling penalty. View the projected facet displacement map,
+summed global force equilibrium, drill-energy fraction, nodal and local centroid
+resultants; export including each facet's local coordinate axes to CSV. The
+cylinder compares the numerical radial displacement against the polygonal
+and smooth membrane solutions. This educational model approximates curved
+surfaces with planar facets and does not trace nonlinear or buckling behavior.
+Check mesh convergence, penalty sensitivity, and small-deflection validity.

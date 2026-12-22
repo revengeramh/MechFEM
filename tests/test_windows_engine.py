@@ -211,3 +211,14 @@ def test_plate_bridge_units_and_mesh_validation():
     assert r['center_displacement']==pytest.approx(r['analytical_center'],rel=.01)
     req['nx']=21
     with pytest.raises(ValueError,match="parameters"):engine.calculate(req)
+
+
+def test_shell_bridge_cylinder_units_and_folded_model():
+    req=dict(action="shell",kind="cylinder",a=1,b=2,E=200,nu=.3,t=10,q=1,nx=16,ny=2,drill=.0001,angle=45)
+    r=engine.calculate(req)
+    assert len(r['nodes'])==48 and len(r['elements'])==32
+    assert r['mean_radial_displacement']==pytest.approx(.0000005*np.cos(np.pi/16))
+    req.update(kind="folded",nx=2,ny=2,t=30)
+    r=engine.calculate(req);assert len(r['elements'])==8 and 'analytical_smooth' not in r
+    req.update(kind="cylinder",nx=7)
+    with pytest.raises(ValueError,match="parameters"):engine.calculate(req)

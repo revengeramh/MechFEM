@@ -546,3 +546,46 @@ Dense assembly is intended for small meshes.
 
 References: [Bathe and Brezzi, Analysis of MITC4 and MITC9 plate bending elements](https://web.mit.edu/kjb/www/Publications_Prior_to_1998/A_Simplified_Analysis_of_Two_Plate_Bending_Elements_The_MITC4_and_MITC9_Elements.pdf)
 and [Bathe et al., Displacement and Stress Convergence of the MITC Plate Bending Elements](https://web.mit.edu/kjb/www/Publications_Prior_to_1998/Displacement_and_Stress_Convergence_of_the_MITC_Plate_Bending_Elements.pdf).
+
+### Flat-facet shell analysis (0.9 development)
+
+`shell_element` combines a fully integrated isoparametric Q4 plane-stress
+membrane and MITC4 plate bending/shear in a local facet frame. Each strictly
+planar quadrilateral has six global DOF per node `[Ux,Uy,Uz,Rx,Ry,Rz]`.
+The local director slopes are `[-theta_y,theta_x]`. A small numerical penalty
+(default `1e-4*Gt`) couples the interpolated drilling rotation to the membrane
+continuum spin `(v,x-u,y)/2`. This preserves all six rigid modes and an affine
+membrane patch; it is not physical rotational stiffness. `solve_shell` returns
+centroid local membrane, bending and shear resultants with the element axes,
+reactive forces/moments, and the fraction of strain energy in the drill penalty.
+Loads may be per-face normal pressures plus global nodal forces and moments.
+
+```python
+from mechfem import cylindrical_shell, folded_shell
+c = cylindrical_shell(1, 2, 16, 2, 200e9, .3, .01, 1000)
+print(c['mean_radial_displacement'], c['analytical_faceted'])
+f = folded_shell(1, 1, 45, 2, 2, 200e9, .3, .03, 100)
+```
+
+The open-cylinder convenience model fixes axial displacement at one circular
+end, allows free axial contraction at the other, removes rigid in-plane
+motion by three compatible tangential restraints, and applies pressure to the
+facets (no end caps). The smooth membrane reference is radial displacement
+`q R²/(Et)`; for a regular N-facet polygon under face-normal pressure the
+exact membrane displacement is that reference times `cos(pi/N)`. This follows
+from circumferential force equilibrium of the two neighboring chords at each
+joint and chord extension `u_r/R`. Tests recover both the radial and axial
+Poisson displacement, hoop force, and converge to the smooth exact value
+with 8,16,32 facets (32-facet error below 0.5%). Additional benchmarks check
+rigid modes, rotated-frame invariance, flat plate equivalence, a folded
+constant membrane patch at three drill penalties, and global force/moment
+balance for a folded cantilever. The surface is represented by planar facets;
+warped elements are rejected. Thin curved shells with bending, complex stress
+fields, geometric/material nonlinearities or local buckling are not validated
+by this simple membrane example. Refine the mesh and vary the drill penalty.
+
+References: [Jin and Austin, Analysis and Evaluation of a Shell Finite Element with Drilling Degree of Freedom](https://drum.lib.umd.edu/items/586c9ea6-c6e4-429f-963e-d3542c73a06b),
+[OpenSees ShellMITC4 documentation](https://opensees.berkeley.edu/OpenSees/manuals/usermanual/640.htm),
+and [Abaqus shell section behavior: drilling penalty](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEELMRefMap/simaelm-c-shellsectionbehavior.htm).
+The formulation here is a flat-facet small-displacement implementation, not an
+implementation of the general curved OpenSees or Abaqus element.

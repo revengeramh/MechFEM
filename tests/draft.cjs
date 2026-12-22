@@ -368,3 +368,23 @@ test("Plate dialog uses actual MITC4 engine and pressure/mesh inputs",async()=>{
     await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
   }finally{await browser.close();}
 });
+
+test("Shell dialog uses native facet solver, cylinder benchmark and folded mesh",async()=>{
+  const {spawnSync}=require("node:child_process"),browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(30000);
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.exposeFunction("realShellEngine",payload=>{
+      const p=spawnSync(process.env.PYTHON||"python",[path.resolve(__dirname,"../windows/engine.py")],{input:JSON.stringify(payload),encoding:"utf8",timeout:30000});
+      if(p.status!==0)throw Error(p.stderr||"Python failed");const r=JSON.parse(p.stdout);if(r.error)throw Error(r.error);return r;
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>{engine=window.realShellEngine;replace(examples[0][1]);});
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#shell");await page.click("#shRun");await page.waitForSelector("#shCsv");
+    assert.ok(Math.abs(Number(await page.locator("#shRadial").textContent())-.0004903926)<1e-8);
+    assert.equal(await page.locator("#shOut [data-shell-cell]").count(),32);
+    await page.selectOption("#shKind","folded");assert.equal(await page.locator("#shCsv").count(),0);await page.click("#shRun");await page.waitForSelector("#shCsv");
+    assert.equal(await page.locator("#shFacetRef").count(),0);assert.equal(await page.locator("#shOut [data-shell-cell]").count(),16);assert.deepEqual(errors,[]);
+    await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
+  }finally{await browser.close();}
+});
