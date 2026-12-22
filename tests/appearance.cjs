@@ -13,6 +13,8 @@ test("Windows appearance, localization and motion preserve the model", async () 
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(6000);
     await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/studio.html")).href);
+    assert.equal(await page.locator("#welcome").isVisible(), true);
+    await page.click("#begin");
     const state = () => page.evaluate(() => ({ ...document.documentElement.dataset }));
     assert.deepEqual(await state(), { theme: "dark", motion: "off" });
     await page.selectOption("#preset", "7");

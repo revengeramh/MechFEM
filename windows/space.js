@@ -1,0 +1,499 @@
+"use strict";
+function spaceExample(kind) {
+  const frame = kind === "frame3";
+  const nodes = frame
+    ? [
+        [0, 0, 0],
+        [4, 0, 0],
+        [4, 3, 0],
+        [0, 3, 0],
+        [0, 0, 3],
+        [4, 0, 3],
+        [4, 3, 3],
+        [0, 3, 3],
+      ]
+    : [
+        [-2, -1, 0],
+        [2, -1, 0],
+        [0, 2, 0],
+        [0, 0, 3],
+      ];
+  const edges = frame
+    ? [
+        [0, 4],
+        [1, 5],
+        [2, 6],
+        [3, 7],
+        [4, 5],
+        [5, 6],
+        [6, 7],
+        [7, 4],
+      ]
+    : [
+        [0, 3],
+        [1, 3],
+        [2, 3],
+      ];
+  const data = {
+    kind,
+    edges,
+    nodes: nodes.map((x) => x.concat(0, 0, 0, 0, 0, 0)),
+    fixed: nodes.map((x) => Array(frame ? 6 : 3).fill(+(x[2] === 0))),
+    section: [200, 50, 8000, 6000, 77, 9000],
+  };
+  data.nodes[frame ? 6 : 3].splice(3, 3, 2, -3, -12);
+  return data;
+}
+function validateSpace(v) {
+  const finite = (row, n) => Array.isArray(row) && row.length === n && row.every(Number.isFinite);
+  const d = v.kind === "frame3" ? 6 : 3;
+  if (
+    !["frame3", "truss3"].includes(v.kind) ||
+    !finite(v.section, 6) ||
+    v.section.some((x) => x <= 0) ||
+    !Array.isArray(v.nodes) ||
+    v.nodes.length < 1 ||
+    v.nodes.length > 100 ||
+    !v.nodes.every((r) => finite(r, 9) && (d === 6 || !r.slice(6).some(Boolean))) ||
+    !Array.isArray(v.fixed) ||
+    v.fixed.length !== v.nodes.length ||
+    !v.fixed.every((r) => finite(r, d) && r.every((x) => x === 0 || x === 1)) ||
+    !Array.isArray(v.edges) ||
+    v.edges.length > 300 ||
+    !v.edges.every(
+      (r) => finite(r, 2) && r.every((i) => Number.isInteger(i) && i >= 0 && i < v.nodes.length) && r[0] !== r[1],
+    )
+  )
+    throw Error("Invalid model");
+  return { kind: v.kind, nodes: v.nodes, edges: v.edges, section: v.section, fixed: v.fixed };
+}
+(() => {
+  const d = panel("spaceDialog", T("تحلیل سه‌بعدی", "3D analysis"));
+  let data = spaceExample("truss3"),
+    current = 3,
+    result = null,
+    startNode = null,
+    version = 0,
+    dirty3 = false;
+  let yaw = -0.56,
+    pitch = 0.38;
+  const frame = () => data.kind === "frame3";
+  const remember = () => sessionStorage.setItem("mechfem.space", JSON.stringify({ data, current, dirty3 }));
+  try {
+    const raw = JSON.parse(sessionStorage.getItem("mechfem.space"));
+    if (raw) {
+      data = validateSpace(raw.data);
+      current = raw.current;
+      dirty3 = raw.dirty3;
+    }
+  } catch {}
+  window.addEventListener("beforeunload", (e) => {
+    if (dirty3 && !window.switching) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  function invalidate() {
+    version++;
+    dirty3 = true;
+    result = null;
+    $("spaceOut").replaceChildren();
+    $("spaceStatus").textContent = "";
+    remember();
+    draw3();
+  }
+  function message(s) {
+    $("spaceStatus").textContent = s;
+  }
+  function switchModel(next) {
+    if (dirty3 && !confirm(T("تغییرات ذخیره‌نشدهٔ مدل سه‌بعدی کنار گذاشته شود؟", "Discard unsaved 3D changes?")))
+      return;
+    data = next;
+    current = Math.max(
+      0,
+      data.nodes.findIndex((row) => row.slice(3).some(Boolean)),
+    );
+    dirty3 = false;
+    startNode = null;
+    result = null;
+    version++;
+    yaw = -0.56;
+    pitch = 0.38;
+    remember();
+    layout();
+  }
+  function draw3() {
+    const graph = $("spacePlot");
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw),
+      a = Math.cos(pitch),
+      b = Math.sin(pitch);
+    const project = ([x, y, z]) => [c * x - s * y, b * (s * x + c * y) - a * z];
+    const xyz = data.nodes.map(project);
+    const bounds = [0, 1].map((j) => {
+      const v = xyz.map((r) => r[j]);
+      return [Math.min(...v), Math.max(...v)];
+    });
+    const scale = Math.min(
+      495 / Math.max(1e-8, bounds[0][1] - bounds[0][0]),
+      245 / Math.max(1e-8, bounds[1][1] - bounds[1][0]),
+    );
+    const pts = xyz.map((q) =>
+      q.map((x, j) => (j ? 195 : 335) + (x - (bounds[j][0] + bounds[j][1]) / 2) * scale),
+    );
+    const accent = "var(--curve,#118075)",
+      cold = "var(--tension,#216bc4)",
+      warm = "var(--load,#cc5918)";
+    let html = "";
+    ["X", "Y", "Z"].forEach((v, i) => {
+      const [x, y] = project([+(i === 0), +(i === 1), +(i === 2)]);
+      html +=
+        arrow(47, 338, 47 + x * 34, 338 + y * 34, [warm, accent, cold][i]) + txt(47 + x * 48, 342 + y * 48, v);
+    });
+    for (const [k, [i, j]] of data.edges.entries()) {
+      const color = !result
+        ? "var(--member,#23405b)"
+        : Math.abs(result.axial[k]) < 1e-5
+          ? "#8795a7"
+          : result.axial[k] > 0
+            ? cold
+            : warm;
+      html += line(...pts[i], ...pts[j], color, 4);
+    }
+    if (result && $("showMoved").checked) {
+      const mag = Math.max(...result.u.map((r) => Math.hypot(...r.slice(0, 3))));
+      if (mag > 1e-16) {
+        const shifted = result.u.map((v, i) => project(v).map((x, j) => pts[i][j] + (x * 29) / mag));
+        for (const [i, j] of data.edges)
+          html += line(...shifted[i], ...shifted[j], accent, 2, 'stroke-dasharray="5 4"');
+      }
+    }
+    pts.forEach(([x, y], i) => {
+      if (frame() && data.fixed[i].every(Boolean)) {
+        html += line(x - 13, y + 9, x + 13, y + 9, accent, 4);
+        for (let j = -10; j <= 10; j += 5) html += line(x + j, y + 10, x + j - 4, y + 16, accent, 1.5);
+      } else if (data.fixed[i].some(Boolean))
+        html += poly(
+          [
+            [x, y],
+            [x - 10, y + 15],
+            [x + 10, y + 15],
+            [x, y],
+          ],
+          accent,
+          "var(--support,#caede7)",
+        );
+      const load = data.nodes[i].slice(3, 6),
+        f = Math.hypot(...load);
+      if (f > 0) {
+        const [dx, dy] = project(load).map((q) => q / f);
+        html +=
+          arrow(x - 56 * dx, y - 56 * dy, x - 8 * dx, y - 8 * dy, warm) +
+          txt(x - 60 * dx, y - 60 * dy - 5, fmt(f) + " kN");
+      }
+      if (i === current || i === startNode)
+        html += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#f0bc6166"/>';
+      html +=
+        `<circle cx="${x}" cy="${y}" r="7" fill="var(--joint,white)" stroke="${i === current ? warm : accent}" stroke-width="3" data-node="${i}"/>` +
+        txt(x + 13, y - 9, nameOf(i), "start");
+    });
+    graph.innerHTML = html;
+    $("spaceCount").textContent =
+      data.nodes.length + T(" گره • ", " nodes • ") + data.edges.length + T(" عضو", " members");
+  }
+  function options(n) {
+    return data.nodes
+      .map((_, i) => `<option value="${i}" ${i === n ? "selected" : ""}>${nameOf(i)}</option>`)
+      .join("");
+  }
+  function editNode() {
+    const dims = frame() ? 6 : 3,
+      labels = ["X", "Y", "Z", "Fx", "Fy", "Fz", "Mx", "My", "Mz"];
+    $("nodeList").innerHTML = options(current);
+    $("nodeFields").innerHTML = data.nodes[current]
+      .slice(0, 3 + dims)
+      .map(
+        (x, i) =>
+          `<label>${labels[i]} (${i < 3 ? "m" : i < 6 ? "kN" : "kN·m"})<input type="number" step="any" data-axis="${i}" value="${x}"></label>`,
+      )
+      .join("");
+    $("fixFields").innerHTML = data.fixed[current]
+      .map(
+        (x, i) =>
+          `<label><input type="checkbox" data-restraint="${i}" ${x ? "checked" : ""}> ${["X", "Y", "Z", "Rx", "Ry", "Rz"][i]}</label>`,
+      )
+      .join("");
+    $("first3").innerHTML = options(current);
+    $("second3").innerHTML = options((current + 1) % data.nodes.length);
+    $("removeNode").disabled = data.nodes.length === 1;
+    $("edgeList").innerHTML = data.edges
+      .map((e, i) => `<option value="${i}">${i + 1} · ${memberName(e)}</option>`)
+      .join("");
+    $("removeEdge").disabled = !data.edges.length;
+    draw3();
+  }
+  function connect(i, j) {
+    if (i === j || data.edges.length >= 300 || data.edges.some((e) => e.includes(i) && e.includes(j))) {
+      message(
+        T(
+          "دو گره مجزا و بدون اتصال قبلی انتخاب کنید. حداکثر ۳۰۰ عضو.",
+          "Choose two distinct, unconnected nodes. Limit 300 members.",
+        ),
+      );
+      return;
+    }
+    data.edges.push([i, j]);
+    invalidate();
+    editNode();
+    $("edgeList").value = data.edges.length - 1;
+  }
+  function layout() {
+    d.innerHTML =
+      closeButton +
+      `<h2>${T("تحلیل استاتیکی سه‌بعدی", "3D static analysis")}</h2>
+    <div class="row"><button id="tripod" class="${frame() ? "" : "active"}">${T("خرپای فضایی", "Space truss")}</button>
+    <button id="portal" class="${frame() ? "active" : ""}">${T("قاب فضایی", "Space frame")}</button>
+    <span class="spacer"></span><button id="blank3">${T("مدل خالی", "New model")}</button><button id="import3">${T("باز کردن", "Open")}</button><input type="file" accept=".json" id="read3" hidden>
+    <button id="export3">${T("ذخیره", "Save")} JSON</button>
+    <button id="run3" class="action">${T("حل سه‌بعدی", "Solve 3D")}</button></div>
+    <div class="spaceLayout"><section class="step">
+      <div class="row"><strong>${T("گره", "Node")}</strong><select id="nodeList"></select><button id="addNode">+ ${T("گره", "Node")}</button><button class="danger" id="removeNode">${T("حذف", "Delete")}</button></div>
+      <div id="nodeFields" class="fields triple" dir="ltr"></div>
+      <small>${T("راستاهای مهارشده", "Restrained directions")}</small><div dir="ltr" class="row" id="fixFields"></div>
+      <details><summary>${T("جنس و مقطع مشترک", "Material & section")}</summary>
+      <div class="fields" dir="ltr">${["E (GPa)", "A (cm²)", "Iy (cm⁴)", "Iz (cm⁴)", "G (GPa)", "J (cm⁴)"]
+        .slice(0, frame() ? 6 : 2)
+        .map(
+          (l, i) =>
+            `<label>${l}<input data-prop="${i}" type="number" min="0" step="any" value="${data.section[i]}"></label>`,
+        )
+        .join("")}</div></details>
+      <div class="row"><select id="first3"></select> ↔ <select id="second3"></select><button id="addEdge">+ ${T("عضو", "Member")}</button></div>
+      <div class="row"><select id="edgeList" dir="ltr"></select><button id="removeEdge" class="danger">${T("حذف عضو", "Remove member")}</button></div></section>
+      <div><div class="row"><span class="tag" id="spaceCount"></span><span class="spacer"></span><button id="join3">${T("رسم عضو", "Draw member")}</button><button id="reset3">${T("نمای اولیه", "Reset view")}</button></div>
+      <svg id="spacePlot" viewBox="0 0 670 392" aria-label="3D"></svg>
+      <label><input id="showMoved" type="checkbox" checked> ${T("خط‌چین سبز، اتصال گره‌های جابه‌جا شده با بزرگ‌نمایی", "Green dashes join displaced nodes at exaggerated scale")}</label>
+      <p class="sub" id="spaceTip"></p></div></div>
+      <p role="status" class="error" id="spaceStatus"></p><div id="spaceOut"></div>`;
+    $("blank3").onclick = () =>
+      switchModel({
+        kind: data.kind,
+        nodes: [Array(9).fill(0)],
+        fixed: [Array(frame() ? 6 : 3).fill(1)],
+        edges: [],
+        section: data.section.slice(),
+      });
+    $("tripod").onclick = () => switchModel(spaceExample("truss3"));
+    $("portal").onclick = () => switchModel(spaceExample("frame3"));
+    $("nodeList").onchange = (e) => {
+      current = +e.target.value;
+      editNode();
+    };
+    $("addNode").onclick = () => {
+      if (data.nodes.length >= 100) {
+        message(T("حداکثر ۱۰۰ گره.", "Limit 100 nodes."));
+        return;
+      }
+      const [x, y, z] = data.nodes[current];
+      current = data.nodes.length;
+      data.nodes.push([x + 1, y, z, 0, 0, 0, 0, 0, 0]);
+      data.fixed.push(Array(frame() ? 6 : 3).fill(0));
+      invalidate();
+      editNode();
+    };
+    $("removeNode").onclick = () => {
+      if (!confirm(T("گره و اعضای متصل به آن حذف شوند؟", "Delete this node and its connected members?"))) return;
+      data.nodes.splice(current, 1);
+      data.fixed.splice(current, 1);
+      startNode = null;
+      data.edges = data.edges
+        .filter((e) => !e.includes(current))
+        .map((e) => e.map((n) => (n > current ? n - 1 : n)));
+      current = Math.min(data.nodes.length - 1, current);
+      invalidate();
+      editNode();
+    };
+    d.oninput = (e) => {
+      const el = e.target,
+        { axis, prop, restraint } = el.dataset;
+      if (axis !== undefined || prop !== undefined) {
+        const valid = Number.isFinite(el.valueAsNumber) && (prop === undefined || el.valueAsNumber > 0);
+        el.setCustomValidity(valid ? "" : T("مقدار معتبر وارد کنید.", "Enter a valid value."));
+        if (valid) {
+          if (axis !== undefined) data.nodes[current][+axis] = el.valueAsNumber;
+          else data.section[+prop] = el.valueAsNumber;
+        }
+        invalidate();
+      } else if (restraint !== undefined) {
+        data.fixed[current][+restraint] = +el.checked;
+        invalidate();
+      }
+    };
+    $("showMoved").onchange = draw3;
+    $("addEdge").onclick = () => connect(+$("first3").value, +$("second3").value);
+    $("removeEdge").onclick = () => {
+      data.edges.splice(+$("edgeList").value, 1);
+      invalidate();
+      editNode();
+    };
+    $("reset3").onclick = () => {
+      yaw = -0.56;
+      pitch = 0.38;
+      draw3();
+    };
+    const tip = () => {
+      $("spaceTip").textContent = $("join3").classList.contains("active")
+        ? T("برای اتصال روی دو گره کلیک کنید.", "Click two nodes to connect them.")
+        : T(
+            "برای چرخش، ماوس را بکشید. برای ویرایش، گره را انتخاب کنید.",
+            "Drag to orbit. Select a joint to edit its location, loads and restraints.",
+          );
+    };
+    $("join3").onclick = () => {
+      startNode = null;
+      $("join3").classList.toggle("active");
+      draw3();
+      tip();
+    };
+    const g = $("spacePlot");
+    let drag = null;
+    g.onpointerdown = (e) => {
+      if (e.target.dataset.node !== undefined) {
+        const i = +e.target.dataset.node;
+        if ($("join3").classList.contains("active")) {
+          if (startNode === null) startNode = i;
+          else {
+            const from = startNode;
+            startNode = null;
+            connect(from, i);
+          }
+        }
+        current = i;
+        editNode();
+        return;
+      }
+      g.setPointerCapture(e.pointerId);
+      drag = [e.clientX, e.clientY, yaw, pitch];
+    };
+    g.onpointermove = (e) => {
+      if (drag) {
+        yaw = drag[2] + (e.clientX - drag[0]) * 0.009;
+        pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.009));
+        draw3();
+      }
+    };
+    g.onlostpointercapture =
+      g.onpointerup =
+      g.onpointercancel =
+        () => {
+          drag = null;
+        };
+    function valid() {
+      const bad = d.querySelector("input:invalid");
+      if (!bad) return true;
+      if (bad.closest("details")) bad.closest("details").open = true;
+      bad.reportValidity();
+      return false;
+    }
+    $("export3").onclick = () => {
+      if (valid()) {
+        downloadFile("MechFEM-3D.json", JSON.stringify(data, null, 2), "application/json");
+        dirty3 = false;
+        remember();
+      }
+    };
+    $("import3").onclick = () => $("read3").click();
+    $("read3").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 500000) throw Error();
+        switchModel(validateSpace(JSON.parse(await file.text())));
+      } catch {
+        message(T("فایل سه‌بعدی معتبر نیست.", "Invalid 3D model file."));
+      }
+      e.target.value = "";
+    };
+    $("run3").onclick = async () => {
+      if (!valid()) return;
+      if (!data.edges.length) {
+        message(T("حداقل یک عضو اضافه کنید.", "Add a member first."));
+        return;
+      }
+      const id = ++version;
+      message(T("در حال حل…", "Solving…"));
+      try {
+        const r = await engine({ action: "space", model: data });
+        if (id !== version) return;
+        result = r;
+        message("");
+        draw3();
+        results3();
+      } catch (e) {
+        if (id === version) message(e.message);
+      }
+    };
+    tip();
+    editNode();
+    if (result) results3();
+  }
+  function results3() {
+    const { u, reactions, axial, stress, ends } = result;
+    const peak = Math.max(...u.map((row) => Math.hypot(...row.slice(0, 3)))) * 1000;
+    const tables = [
+      [
+        ["Node", "Ux (mm)", "Uy (mm)", "Uz (mm)", ...(frame() ? ["Rx (rad)", "Ry (rad)", "Rz (rad)"] : [])],
+        u.map((row, i) => [nameOf(i), ...row.map((x, j) => (j < 3 ? x * 1000 : x))]),
+      ],
+      [
+        ["Node", "Fx (kN)", "Fy (kN)", "Fz (kN)", ...(frame() ? ["Mx (kN·m)", "My (kN·m)", "Mz (kN·m)"] : [])],
+        reactions.map((row, i) => [nameOf(i), ...row.map((x) => x / 1000)]),
+      ],
+      [
+        ["Member", "N (kN)", "N/A (MPa)"],
+        axial.map((x, i) => [memberName(data.edges[i]), x / 1000, stress[i] / 1e6]),
+      ],
+    ];
+    if (frame())
+      tables.push([
+        ["Member", "End", "Fx (kN)", "Fy (kN)", "Fz (kN)", "Mx (kN·m)", "My (kN·m)", "Mz (kN·m)"],
+        ends.flatMap((r, i) =>
+          [0, 1].map((j) => [
+            memberName(data.edges[i]),
+            nameOf(data.edges[i][j]),
+            ...r.slice(6 * j, 6 * j + 6).map((x) => x / 1000),
+          ]),
+        ),
+      ]);
+    const labels = [
+      T("جابه‌جایی گره‌ها", "Nodal displacement"),
+      T("واکنش‌ها", "Reactions"),
+      T("محوری و تنش مستقیم", "Axial force & direct stress"),
+      T("نیروهای انتهایی محلی", "Local end actions"),
+    ];
+    $("spaceOut").innerHTML =
+      `<div class="row"><h3>${T("بیشترین جابه‌جایی گره", "Peak nodal movement")} · ${fmt(peak)} mm</h3><span class="spacer"></span><button id="csv3">CSV ↓</button></div>
+      <p>${T("آبی برای کشش، نارنجی برای فشار. تنش محوری خمش را در بر نمی‌گیرد.", "Blue indicates tension and orange compression. Direct stress excludes bending.")}</p>` +
+      tables
+        .map(
+          ([h, r], i) =>
+            `<details ${i === 0 ? "open" : ""}><summary>${labels[i]}</summary><div dir="ltr" class="scrollTable">${table(h, r)}</div></details>`,
+        )
+        .join("");
+    $("csv3").onclick = () =>
+      downloadFile(
+        "MechFEM-3D.csv",
+        "\ufeff" +
+          tables
+            .map(([h, r], i) => [labels[i], h.join(","), ...r.map((row) => row.join(","))].join("\n"))
+            .join("\n\n"),
+        "text/csv",
+      );
+    d.scrollTop = 0;
+  }
+  $("space3").onclick = () => {
+    if (!d.children.length) layout();
+    d.showModal();
+    d.scrollTop = 0;
+  };
+})();

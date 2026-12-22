@@ -75,6 +75,21 @@ class MechFEM : Form {
             if(!e.Source.StartsWith(origin,StringComparison.Ordinal))return;
             if(verify && e.WebMessageAsJson=="\"verified\"") { Environment.ExitCode=0;Close();return; }
             if(verify && e.WebMessageAsJson.StartsWith("\"failed")){Environment.ExitCode=3;Close();return;}
+            // Only fixed destinations exposed by the welcome and support views.
+            string destination = null;
+            switch (e.WebMessageAsJson) {
+                case "\"repo\"": destination = "https://github.com/revengeramh/MechFEM"; break;
+                case "\"email\"": destination = "mailto:amirmasoodhadi@gmail.com"; break;
+                case "\"telegram\"": destination = "https://t.me/masterofanything"; break;
+                case "\"issues\"": destination = "https://github.com/revengeramh/MechFEM/issues"; break;
+            }
+            if(destination!=null) {
+                if(!verify) {
+                    try { Process.Start(new ProcessStartInfo(destination){UseShellExecute=true}); }
+                    catch { MessageBox.Show(this,destination,Text); }
+                }
+                return;
+            }
             if(busy)return;
             busy=true;
             string result;

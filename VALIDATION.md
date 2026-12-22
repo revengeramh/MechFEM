@@ -1,5 +1,7 @@
 # MechFEM - Numerical Verification and Validation
 
+[Abaqus/Standard 2023 comparison](docs/abaqus/) covers a plane truss, a space truss, bending and torsion of a cantilever, and the first three planar buckling factors. Run `python -m examples.abaqus_comparison` to reproduce the checks from printed results.
+
 ## 1. Introduction
 
 This document describes the numerical verification and validation strategy of the MechFEM finite element framework.

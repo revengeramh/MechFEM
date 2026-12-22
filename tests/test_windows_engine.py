@@ -70,3 +70,18 @@ def test_constrained_excitation_is_rejected():
     req.update(action="sweep",source=[0,1])
     with pytest.raises(ValueError, match="fixed"):
         engine.calculate(req)
+
+
+def test_pinned_column_interface_units():
+    r = engine.calculate(dict(action="buckle", divisions=16, axial=[-100],
+        model=dict(kind="frame", nodes=[[0,0,1,0,0,0],[0,3,4,0,-100,0]],
+                   edges=[[0,1,0,0]], section=[200,240,8000,100])))
+    assert r["factors"][0] == pytest.approx(175.46, rel=1e-6)
+
+
+def test_space_interface_units():
+    r = engine.calculate(dict(action="space",
+        model=dict(kind="frame3", nodes=[[0]*9, [4,0,0,2,-3,-12,1,0,0]],
+                   edges=[[0,1]], fixed=[[1]*6,[0]*6], section=[200,50,8000,6000,77,9000])))
+    assert r["u"][1][2] == pytest.approx(-.016)
+    assert r["reactions"][0][3] == pytest.approx(-1000)

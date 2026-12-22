@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## [0.4.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.4.0) · Windows
+
+- Added editable 3D space trusses and frames, nodal loading, support reactions, local end actions and CSV export.
+- Added planar eigenbuckling with mesh refinement and a pinned column example.
+- Compared four models with Abaqus/Standard 2023. The repository includes decks, numerical excerpts and a regression check.
+- Added a bilingual welcome, optional GitHub link and a support panel.
+
 ## [0.3.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.3.0) · Windows
 
 - Added persistent light, dark and motion preferences in English and Persian.

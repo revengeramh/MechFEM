@@ -60,6 +60,7 @@ $("guideContent").innerHTML =
   authors;
 function swap() {
   window.switching = true;
+  sessionStorage.setItem("switching", "yes");
   localStorage.setItem("language", en ? "fa" : "en");
   sessionStorage.setItem("work", JSON.stringify({ m, sel, view, saved, historyStack, preset: $("preset").value }));
   location.replace(langPage);
@@ -434,6 +435,10 @@ bridge?.addEventListener("message", (e) => {
   const request = pending;
   pending = null;
   const errors = {
+    geometry: T("مختصات، اعضای تکراری، مقطع و قیود را بررسی کنید.", "Check coordinates, duplicate members, section and restraints."),
+    mechanism: T("مدل ناپایدار است. مهارها و اتصال اعضا را بررسی کنید.", "Unstable model. Check restraints and connectivity."),
+    compression: T("کمانش مثبت پیدا نشد. بار فشاری و جهت آن را بررسی کنید.", "No positive mode. Check compressive loading and direction."),
+    mesh: T("تعداد تقسیمات را کاهش دهید. حداکثر ۴۰۰ گره پس از تقسیم مجاز است.", "Reduce subdivisions to stay within 400 refined nodes."),
     key:T("کلید شخصی OPENAI_API_KEY در ویندوز تنظیم نشده یا معتبر نیست. از تشخیص آفلاین استفاده کنید.","Set a valid OPENAI_API_KEY in Windows or use offline mode."),
     network:T("پاسخ سرویس تصویر دریافت نشد. اتصال، مدل و اعتبار API را بررسی کنید.","Vision unavailable. Check connectivity, model and API billing."),
     image:T("تصویر ناقص است. فقط یک شکل را برش دهید.","Incomplete image. Crop to a single diagram."),
@@ -739,6 +744,10 @@ if (checking && bridge) {
       const data = await engine({ ...payload, action });
       if (!(data.hz?.length || data.y?.length)) throw Error(action);
     }
+    const column = await engine({action:"buckle", model:columnExample(), axial:[-100], divisions:16});
+    if (Math.abs(column.factors[0] - 175.46) > .001) throw Error("buckling");
+    const space = await engine({action:"space", model:spaceExample("truss3")});
+    if (Math.abs(space.u[3][2] + 2.3077311e-5) > 1e-11) throw Error("space");
     bridge.postMessage("verified");
   })().catch(() => bridge.postMessage("failed"));
 }

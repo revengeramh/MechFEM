@@ -1,9 +1,9 @@
 # MechFEM
 
-**Sketch a 2D structure, solve it, and check the numbers by hand.** MechFEM pairs an English and Persian Windows app with a Python finite element library for beams, trusses and frames.
+**Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/badge/Windows-v0.3.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/badge/Windows-v0.4.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
@@ -16,6 +16,8 @@
 </a>
 
 [Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
+
+[Four comparisons with Abaqus/Standard 2023](docs/abaqus/) cover 28 values from a bridge, a space truss, a 3D cantilever and a pinned column. The input decks, numerical excerpts and Python checks are included.
 
 ## What happens when the truss gets shallower?
 
@@ -39,6 +41,8 @@ Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/
 2. Select D and E in turn. Set each Y coordinate to 1 m, then compare the forces and the **Deflection** table with the last row above.
 3. Open **Vibration & dynamics** to explore mode shapes, frequency response or a transient load. Set the density and excitation separately.
 
+Choose **3D analysis** to rotate and edit a space truss or frame. Choose **Buckling** to compare a pinned column against Euler’s solution or use a compressed planar frame. [View a solved space frame](docs/images/space-frame.png) or [read the analysis guide](docs/windows.md#3d-analysis).
+
 You can also [start from a photo or a word problem](docs/windows.md). Review the interpreted loads and restraints before solving. Online image recognition is optional and sends the selected image to an external API after confirmation.
 
 ## Run the same case in Python
@@ -58,13 +62,15 @@ The example checks three depths against independent calculations and prints sign
 
 | Question | Implementation | Check |
 |---|---|---|
+| How does a space frame twist? | [3D frame solver](src/mechfem/advanced.py) | [Abaqus cantilever](docs/abaqus/cantilever.inp) |
+| When does a column buckle? | [Planar buckling](src/mechfem/advanced.py) | [Effective lengths and convergence](tests/test_advanced.py) |
 | How does a point load bend a beam? | [Euler–Bernoulli beam](src/mechfem/beam.py) | [Cantilever solution](VALIDATION.md#2-beam-element-validation) |
 | Which truss members carry compression? | [Truss solver](src/mechfem/truss.py) | [Bridge benchmark](docs/bridge-depth.md) |
 | What changes when the excitation frequency varies? | [Modal analysis](src/mechfem/modal.py) and [dynamic response](src/mechfem/dynamics.py) | [Frequency and time-domain tests](tests/test_windows_engine.py) |
 
-The Windows interface uses a [JavaScript static solver](src/mechfem/studio.html) and calls [Python for dynamics](windows/engine.py). The bridge case exercises both the Windows static implementation and the separate Python truss solver.
+The Windows interface uses a [JavaScript planar static solver](src/mechfem/studio.html) and calls [Python for 3D statics, buckling and dynamics](windows/engine.py). The bridge case exercises both the Windows static implementation and the separate Python truss solver.
 
-**Scope.** The models assume linear elasticity, small displacements and planar geometry. The Windows interface uses one uniform symmetric section and accepts up to 100 nodes and 300 members. Self-weight must be entered as a load. Compression results do not establish buckling capacity. MechFEM provides no design-code or yielding checks.
+**Scope.** The models assume linear elasticity and small displacements. Buckling is a linearized in-plane estimate. Dynamics uses the 2D sketch. The Windows interface uses one uniform symmetric section and accepts up to 100 nodes and 300 members. Self-weight must be entered as a load. An eigenvalue does not establish a safe working load. MechFEM provides no design-code or yielding checks.
 
 [Theory](docs/theory.md) · [Python guide](docs/python.md) · [Examples](examples/) · [Windows guide and build](docs/windows.md) · [Change log](CHANGELOG.md) · [Report an issue](https://github.com/revengeramh/MechFEM/issues)
 

@@ -1,0 +1,25 @@
+*Heading
+MechFEM cantilever in space, SI (m N Pa)
+*Node,nset=ALLN
+1,0.,0.,0.
+2,4.,0.,0.
+*Element,type=B33,elset=BARS
+1,1,2
+*Beam General Section,section=GENERAL,elset=BARS
+0.005,8.E-5,0.,6.E-5,9.E-5
+0.,1.,0.
+2.E11,7.7E10
+*Boundary
+1,1,6
+*Step
+*Static
+*Cload
+2,1,2000.
+2,2,-3000.
+2,3,-12000.
+2,4,1000.
+*Node Print,nset=ALLN
+U
+*Node Print,nset=ALLN
+RF
+*End Step

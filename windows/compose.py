@@ -36,13 +36,19 @@ for en in (False, True):
     text = text.replace('<button id="help">',buttons+'<button id="help">')
     text = text.replace('</head>', '<link rel="stylesheet" href="atelier.css">'
                         '<link rel="stylesheet" href="appearance.css">'
+                        '<link rel="stylesheet" href="extras.css">'
                         '<script src="appearance.js"></script></head>')
+    text = text.replace('<span class="tag" id="kind"></span>',
+        '<span class="tag" id="kind"></span><span class="spacer"></span>'
+        '<div class="extras"><button id="buckle">'+label("کمانش","Buckling")+'</button>'
+        '<button id="space3">'+label("تحلیل سه‌بعدی","3D analysis")+'</button>'
+        '<button id="support">'+label("پشتیبانی","Support")+'</button></div>')
     text = text.replace('<main>', '<main id="workspace">')
     text = text.replace('</main>', '''</main>
     <footer>''' + label("طراحی نرم‌افزار و دایرکتور","Software Designer & Director") + ''' · <b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></footer>
     <dialog id="guide"><button id="close">×</button><div id="guideContent"></div></dialog>
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
-    text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script></body>')
+    text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="space.js"></script></body>')
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
-for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js"]:
+for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js","extras.js","space.js","extras.css"]:
     (out/asset).write_bytes((root/asset).read_bytes())

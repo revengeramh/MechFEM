@@ -1,0 +1,5 @@
+Abaqus/Standard 2023 | cantilever | selected rows only
+       NODE FOOT-  U1             U2             U3             UR1            UR2            UR3
+         2      8.0000000E-06 -5.3333333E-03 -1.6000000E-02  5.7720058E-04  6.0000000E-03 -2.0000000E-03
+       NODE FOOT-  RF1            RF2            RF3            RM1            RM2            RM3
+         1     -2.0000000E+03  3.0000000E+03  1.2000000E+04 -1.0000000E+03 -4.8000000E+04  1.2000000E+04

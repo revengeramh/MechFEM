@@ -10,9 +10,40 @@ from mechfem.dynamics import harmonic_force_history, newmark_analysis, frequency
 from mechfem.frame import assemble_frame_matrices
 from mechfem.truss import assemble_truss_matrices
 from mechfem.modal import modal_analysis
+from mechfem.advanced import solve_space, buckling_2d
+
+
+def advanced(request):
+    model = request["model"]
+    nodes = np.asarray(model["nodes"], float)
+    edges = np.asarray(model["edges"], float)
+    E, A, I, *_ = model["section"]
+    if request["action"] == "space":
+        is_frame = model["kind"] == "frame3"
+        if model["kind"] not in ("truss3", "frame3") or nodes.shape[1:] != (9,):
+            raise ValueError("geometry")
+        d = 6 if is_frame else 3
+        frame = None
+        if is_frame:
+            _, _, Iy, Iz, G, J = model["section"]
+            frame = (Iy*1e-8, Iz*1e-8, G*1e9, J*1e-8)
+        elif np.any(nodes[:, 6:]):
+            raise ValueError("geometry")
+        result = solve_space(nodes[:, :3], edges, model["fixed"], nodes[:, 3:3+d]*1000,
+                             E*1e9, A*1e-4, frame=frame)
+    else:
+        if model["kind"] not in ("frame", "beam") or not np.isin(nodes[:, 2], np.arange(5)).all():
+            raise ValueError("geometry")
+        locks = np.array([[0,0,0], [1,1,0], [0,1,0], [1,1,1], [1,0,0]])
+        result = buckling_2d(nodes[:, :2], edges[:, :2], locks[nodes[:, 2].astype(int)],
+                             np.asarray(request["axial"], float)*1000, E*1e9, A*1e-4,
+                             I*1e-8, request["divisions"])
+    return {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in result.items()}
 
 
 def calculate(request):
+    if request["action"] in ("space", "buckle"):
+        return advanced(request)
     model = request["model"]
     truss = model["kind"] == "truss"
     rows = np.asarray(model["nodes"], float)
@@ -89,4 +120,5 @@ if __name__ == "__main__":
         print(json.dumps(response, allow_nan=False))
     except Exception as exc:
         code = str(exc)
-        print(json.dumps({"error":code if code in ("fixed","steps","parameters","network","key","image") else "invalid"}))
+        print(json.dumps({"error":code if code in ("fixed","steps","parameters","network","key","image",
+                                                    "geometry","mechanism","compression","mesh") else "invalid"}))

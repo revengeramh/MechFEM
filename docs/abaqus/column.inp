@@ -1,0 +1,28 @@
+*Heading
+Pinned column, 16 spans, SI (m N Pa)
+*Node
+1,0.,0.
+17,0.,3.
+*Ngen,nset=ALLN
+1,17,1
+*Element,type=B23
+1,1,2
+*Elgen,elset=BEAMS
+1,16,1,1
+*Beam Section,elset=BEAMS,material=steel,section=RECT
+0.12,0.2
+0.,0.,-1.
+*Material,name=steel
+*Elastic
+2.E11,0.3
+*Boundary
+1,1,2
+17,1,1
+*Step,perturbation
+*Buckle
+3,
+*Cload
+17,2,-100000.
+*Node Print,nset=ALLN
+U
+*End Step

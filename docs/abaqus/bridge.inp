@@ -1,0 +1,33 @@
+*Heading
+MechFEM bridge, SI (m N Pa)
+*Node,nset=ALLN
+1,0,0
+2,3,0
+3,6,0
+4,1.5,2
+5,4.5,2
+*Element,type=T2D2,elset=BARS
+1,1,2
+2,2,3
+3,1,4
+4,4,2
+5,2,5
+6,5,3
+7,4,5
+*Solid Section,elset=BARS,material=steel
+0.005
+*Material,name=steel
+*Elastic
+2.E11,0.3
+*Boundary
+1,1,2
+3,2,2
+*Step
+*Static
+*Cload
+2,2,-15000.
+*Node Print,nset=ALLN
+U, RF
+*El Print,elset=BARS
+S
+*End Step

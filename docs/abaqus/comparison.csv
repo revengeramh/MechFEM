@@ -1,0 +1,29 @@
+Model,Quantity,MechFEM,Abaqus Standard 2023,Relative difference (%)
+bridge,B.U2 (m),-9.65625e-05,-9.65625e-05,1.403498e-14
+bridge,DE.S11 (Pa),-2250000,-2250000,4.1392114e-14
+bridge,A.RF2 (N),7500,7500,0
+bridge,C.RF2 (N),7500,7500,2.4253192e-14
+tripod,D.U1 (m),1.309580085371e-05,1.3095801e-05,1.1170848e-06
+tripod,D.U2 (m),-2.68039391334e-05,-2.6803939e-05,4.9767214e-07
+tripod,D.U3 (m),-2.30773112646e-05,-2.3077311e-05,1.1465837e-06
+tripod,A.RF3 (N),4000,4000,0
+tripod,B.RF3 (N),7000,7000,0
+tripod,C.RF3 (N),1000,1000,0
+tripod,AD.S11 (Pa),-997775.3031397,-997780,0.00047073105
+tripod,BD.S11 (Pa),-1746106.780495,-1746100,0.00038832223
+tripod,CD.S11 (Pa),-240370.0850309,-240370,3.5375019e-05
+cantilever,B.U1 (m),8e-06,8e-06,0
+cantilever,B.U2 (m),-0.005333333333333,-0.0053333333,6.2499997e-07
+cantilever,B.U3 (m),-0.016,-0.016,0
+cantilever,B.UR1 (rad),0.0005772005772006,0.00057720058,4.8499998e-07
+cantilever,B.UR2 (rad),0.006,0.006,1.4456029e-14
+cantilever,B.UR3 (rad),-0.002,-0.002,4.3368087e-14
+cantilever,A.RF1 (N),-2000,-2000,0
+cantilever,A.RF2 (N),3000,3000,0
+cantilever,A.RF3 (N),12000,12000,6.063298e-14
+cantilever,A.RM1 (N m),-1000,-1000,2.2737368e-14
+cantilever,A.RM2 (N m),-48000,-48000,3.031649e-14
+cantilever,A.RM3 (N m),12000,12000,1.5158245e-14
+column,Mode 1 multiplier,175.4599952809,175.46,2.6895446e-06
+column,Mode 2 multiplier,701.8615316901,701.86,0.00021823299
+column,Mode 3 multiplier,1579.39607808,1579.4,0.00024831706
