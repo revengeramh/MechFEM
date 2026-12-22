@@ -328,3 +328,15 @@
   }
   .panelSplitter:hover,.panelSplitter:focus-visible { background:var(--accent,#13837b)!important; }
 }
+
+#guide.helpCenter{width:min(1060px,94vw);max-width:94vw;max-height:92vh}
+.helpSearchRow{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.helpSearchRow label{flex:1;min-width:220px;display:grid;gap:4px}
+.helpLayout{display:grid;grid-template-columns:minmax(210px,29%) minmax(0,1fr);gap:14px;min-height:320px}
+#helpTopics{display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:58vh;align-items:stretch}
+#helpTopics button{text-align:start;white-space:normal;line-height:1.55}
+#helpTopics button[aria-current="true"]{border:2px solid var(--accent,#13837b)}
+#helpArticle{overflow:auto;max-height:58vh;min-width:0;padding:8px 14px;border:1px solid var(--line);border-radius:8px;line-height:1.8}
+#helpArticle pre{direction:ltr;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border:1px solid var(--line)}
+#helpArticle table{width:100%;font-size:.9em}
+@media(max-width:720px){.helpLayout{grid-template-columns:1fr}#helpTopics{max-height:24vh}#helpArticle{max-height:48vh}}

@@ -467,3 +467,41 @@ stresses/forces. Such files contain the warning. Five generated benchmark decks 
 analytical agreement; [see the validation archive](abaqus/exported/README.md).
 Verify each new deck and its results in Abaqus/Standard.
 No modal, transient, nonlinear, plate or shell analysis settings transfer.
+
+
+## Worked workflow: inspect a solved beam
+
+Open a simple beam with a 10 kN downward midspan load on a 6 m span.
+Both vertical reactions are 5 kN and midspan bending moment is 15 kN·m.
+Change the load to 20 kN; reactions become 10 kN and moment 30 kN·m.
+Select a member, open Member Mohr circle and choose a station. For a known
+solid rectangular cross section, set b=100 mm, h=200 mm using the rectangular
+section tool; then explicitly confirm rectangular geometry in the contextual
+stress panel. The program uses actual solved forces; compare top and bottom,
+and y/c=0 for shear. For arbitrary sections leave the rectangle unconfirmed.
+Export the result-point report. Changing a model or section invalidates
+or recalculates its results, and optimizations must not change actual forces.
+
+## Troubleshooting and verification checklist
+
+- Instability: ensure independent supports, shared intersections and
+  nonzero member lengths. Crossings without explicit joints do not connect.
+- Wrong signs or reactions: confirm global positive right/up/counterclockwise,
+  and local distributed load direction along the member. Check equilibrium.
+- Unexpected displacement or stress: check GPa, cm², cm⁴, mm, kN and kN·m;
+  visual deformation exaggeration is not a physical displacement.
+- Modal results: use positive density, valid restraints and mesh refinement;
+  inspect rotations for pure torsion. A static load is not prestress.
+- Nonlinear convergence: refine increments; an unstable or unconverged step
+  is not a valid solution. Check small-strain applicability.
+- Plate/shell: refine mesh, check forces, thickness and small deflection;
+  for shells inspect drilling penalty sensitivity and local axes.
+- Fatigue: use measured material data and counted cycles; do not extrapolate.
+- Export: verify input units, section, model and scope in the target application.
+- Startup: extract all portable files, not just the executable; ensure
+  WebView2 and .NET Framework 4.8 are installed. For a clean candidate, keep
+  existing project files and recovery records backed up.
+- View: use Fit, the model panel toggle (Alt+M), and the wireframe fallback if
+  WebGL is unavailable. F1 opens the searchable offline Help Center.
+- Report: solve first, check assumptions and result tables, then generate.
+  Do not treat successful numerical tests or a yield ratio as code approval.

@@ -60,15 +60,37 @@ for en in (False, True):
     <footer>''' + label("طراحی نرم‌افزار و دایرکتور","Software Designer & Director") + ''' · <b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></footer>
     <dialog id="guide"><button id="close">×</button><div id="guideContent"></div></dialog>
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
-    text = text.replace('</body>','<script src="version.js"></script><script src="desktop.js"></script><script src="layout.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="updates.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="catalog-data.js"></script><script src="catalog.js"></script><script src="profile.js"></script><script src="units-data.js"></script><script src="units.js"></script><script src="interchange.js"></script><script src="abaqus.js"></script><script src="space.js"></script><script src="loadcases.js"></script><script src="influence.js"></script><script src="fatigue.js"></script><script src="nonlinear.js"></script><script src="plate.js"></script><script src="shell.js"></script><script src="strength.js"></script><script src="materials.js"></script><script src="member-stress.js"></script><script src="academy.js"></script><script src="learn.js"></script></body>')
+    text = text.replace('</body>','<script src="version.js"></script><script src="desktop.js"></script><script src="layout.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="updates.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="catalog-data.js"></script><script src="catalog.js"></script><script src="profile.js"></script><script src="units-data.js"></script><script src="units.js"></script><script src="interchange.js"></script><script src="abaqus.js"></script><script src="space.js"></script><script src="loadcases.js"></script><script src="influence.js"></script><script src="fatigue.js"></script><script src="nonlinear.js"></script><script src="plate.js"></script><script src="shell.js"></script><script src="strength.js"></script><script src="materials.js"></script><script src="member-stress.js"></script><script src="academy.js"></script><script src="learn.js"></script><script src="help-data.js"></script><script src="help.js"></script></body>')
     # Fail the build rather than ship a panel script whose launcher is missing.
     for launcher in ("theme", "effects", "appearanceSettings", "home", "photo", "ask", "vibrate", "language", "buckle", "space3", "loadCases", "influence", "fatigue", "nonlinear", "plate", "shell", "catalog", "units", "exchange", "support"):
         if text.count(f'id="{launcher}"') != 1:
             raise RuntimeError(f"Expected exactly one {launcher} launcher in composed UI")
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
-for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","layout.js","photo.js","extras.js","updates.js","space.js","loadcases.js","influence.js","fatigue.js","nonlinear.js","plate.js","shell.js","catalog.js","profile.js","units.js","interchange.js","abaqus.js","extras.css","design.css","draft.js","report.js","solid.js","strength.js","materials.js","member-stress.js","materials.css","academy.js","learn.js","learn.css"]:
+for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","layout.js","photo.js","extras.js","updates.js","space.js","loadcases.js","influence.js","fatigue.js","nonlinear.js","plate.js","shell.js","catalog.js","profile.js","units.js","interchange.js","abaqus.js","extras.css","design.css","draft.js","report.js","solid.js","strength.js","materials.js","member-stress.js","materials.css","academy.js","learn.js","learn.css","help.js"]:
     (out/asset).write_bytes((root/asset).read_bytes())
 
 (out/"catalog-data.js").write_text("const CATALOG_DATA = "+json.dumps(json.loads((root.parent/"src/mechfem/catalog.json").read_text(encoding="utf8")),ensure_ascii=False)+";\n",encoding="utf8")
 
 (out/"units-data.js").write_text("const UNITS_DATA = "+json.dumps(json.loads((root.parent/"src/mechfem/units.json").read_text(encoding="utf8")),ensure_ascii=False)+";\n",encoding="utf8")
+
+# Use the actual packaged manuals as the source of the offline searchable guide.
+def manual_topics(path):
+    topics = []
+    current = None
+    fenced = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("```"):
+            fenced = not fenced
+        match = re.match(r"^#{1,3}\s+(.+)$", line) if not fenced else None
+        if match:
+            if current is not None and current["body"].strip():
+                topics.append(current)
+            current = {"title": match.group(1), "body": ""}
+        elif current is not None:
+            current["body"] += line + "\n"
+    if current is not None and current["body"].strip():
+        topics.append(current)
+    return topics
+
+manual={"en":manual_topics(root.parent/"docs/windows.md"),"fa":manual_topics(root.parent/"GUIDE-FA.md")}
+(out/"help-data.js").write_text("const HELP_DATA="+json.dumps(manual,ensure_ascii=False)+";\n",encoding="utf-8")

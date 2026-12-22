@@ -101,3 +101,24 @@ test("Update status presents only valid version labels and never runs an install
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Offline searchable Help Center supports both languages and contextual member help",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.keyboard.press("F1");
+    assert.equal(await page.locator("#guide").isVisible(),true);
+    await page.fill("#helpSearch","MITC4");assert.ok(await page.locator("#helpTopics button").count()>=2);
+    await page.fill("#helpSearch","xyz-not-a-real-topic");assert.match(await page.locator("#helpArticle").textContent(),/No topic/);
+    await page.click("#helpClear");assert.ok(await page.locator("#helpTopics button").count()>25);
+    await page.click("#close");await page.click("#msOpen");await page.click("#msHelpButton");
+    assert.match(await page.locator("#helpArticle h3").textContent(),/Direct member-point stress/);
+    await page.click("#close");await page.click("#language");await page.waitForURL("**/studio.html");
+    await page.click("#help");await page.fill("#helpSearch","پوسته");
+    assert.ok(await page.locator("#helpTopics button").count()>=1);
+    await page.locator("#helpTopics button").filter({hasText:"تحلیل پوسته"}).click();
+    assert.match(await page.locator("#helpArticle").textContent(),/جریمه/);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
