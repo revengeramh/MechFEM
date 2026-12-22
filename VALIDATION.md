@@ -2,6 +2,8 @@
 
 [Abaqus/Standard 2023 comparison](docs/abaqus/) covers a plane truss, a space truss, bending and torsion of a cantilever, and the first three planar buckling factors. Run `python -m examples.abaqus_comparison` to reproduce the checks from printed results.
 
+The CI **solver parity** check runs all nine planar teaching models in both the JavaScript UI solver and the Python API. It compares nodal displacements, support reactions and axial member forces in SI units, using independent Gauss integration for distributed loads. Run `python tests/check_solver_parity.py` from the repository root with Node.js and the package installed. This complements, not replaces, analytical and Abaqus checks.
+
 ## 1. Introduction
 
 This document describes the numerical verification and validation strategy of the MechFEM finite element framework.

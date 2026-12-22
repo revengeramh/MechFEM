@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 
 
-def test_frame_transient_dynamic_example_runs():
+def test_frame_transient_dynamic_example_runs(example_display):
     example_path = (
         Path(__file__).resolve().parents[1]
         / "examples"

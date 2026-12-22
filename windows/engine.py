@@ -45,6 +45,8 @@ def calculate(request):
     if request["action"] in ("space", "buckle"):
         return advanced(request)
     model = request["model"]
+    if model["kind"] not in ("beam", "frame", "truss"):
+        raise ValueError("geometry")
     truss = model["kind"] == "truss"
     rows = np.asarray(model["nodes"], float)
     pairs = np.asarray(model["edges"], float)
@@ -52,6 +54,14 @@ def calculate(request):
         raise ValueError("size")
     if rows.shape[1:] != (6,) or pairs.shape[1:] != (4,):
         raise ValueError("shape")
+    if not np.isfinite(rows).all() or not np.isfinite(pairs).all():
+        raise ValueError("geometry")
+    if not np.isin(rows[:, 2], np.arange(5)).all():
+        raise ValueError("geometry")
+    if truss and (np.any(rows[:, 2] == 3) or np.any(rows[:, 5]) or np.any(pairs[:, 2:])):
+        raise ValueError("geometry")
+    if model["kind"] == "beam" and np.any(rows[:, 1]):
+        raise ValueError("geometry")
     E, A, I, _ = np.asarray(model["section"], float)
     rho = float(request["rho"])
     props = [E*1e9, A*1e-4, I*1e-8, rho]
@@ -79,7 +89,10 @@ def calculate(request):
             shapes = np.pad(shapes, ((0,0),(0,0),(0,1)))
         return {"hz":hz[:12].tolist(),"shapes":shapes.tolist()}
     def dof(key):
-        index, axis = map(int,request[key])
+        raw = np.asarray(request[key], float)
+        if raw.shape != (2,) or not np.isfinite(raw).all() or not np.equal(raw, np.floor(raw)).all():
+            raise ValueError("fixed")
+        index, axis = map(int, raw)
         target = index*n+axis
         if not (0<=index<len(rows) and 0<=axis<2) or target in fixed:
             raise ValueError("fixed")

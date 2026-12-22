@@ -89,7 +89,7 @@ def test_truss_stresses_plot():
     plt.close(fig)
 
 
-def test_truss_visualization_example():
+def test_truss_visualization_example(example_display):
     import runpy
     from pathlib import Path
 
@@ -101,3 +101,5 @@ def test_truss_visualization_example():
 
     example = runpy.run_path(str(example_path))
     example["main"]()
+    for filename in ("truss_forces.png", "truss_stresses.png"):
+        assert Path(filename).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

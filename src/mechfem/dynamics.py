@@ -87,6 +87,9 @@ def newmark_analysis(
             "force_history must have shape (n_steps, n_dofs)."
         )
 
+    if t.ndim != 1:
+        raise ValueError("Time values must be one-dimensional.")
+
     if len(F) != len(t) or len(t) < 2:
         raise ValueError(
             "Force history and time must have equal lengths "

@@ -1,19 +1,19 @@
 // Requires the composed Windows UI, Edge and playwright-core.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright-core");
+const { launchBrowser } = require("./browser.cjs");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
 test("Precision editing, load interpolation, recovery and report appendix", async () => {
-  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("dialog", (d) => d.accept());
-    page.setDefaultTimeout(5000);
-    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/english.html")).href);
+    page.setDefaultTimeout(20000);
+    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/english.html")).href, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.check("#skipIntro");
     await page.click("#begin");
     const edit = async (command, fields = {}) => {

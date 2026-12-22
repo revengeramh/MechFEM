@@ -41,6 +41,7 @@ jobs:
           $nsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
           if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
           ./build-windows.ps1 -WebViewSDK $sdk -MakeNSIS $nsis
+          ./windows/verify-native.ps1
           if (!(Test-Path dist/MechFEM-Setup.exe)) {throw 'No setup'}
           7z t dist/MechFEM-Setup.exe
           if ($LASTEXITCODE) {throw 'Setup failed integrity check'}

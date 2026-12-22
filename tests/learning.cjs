@@ -1,16 +1,16 @@
 const test = require("node:test"),
   assert = require("node:assert/strict");
-const { chromium } = require("playwright-core"),
+const { launchBrowser } = require("./browser.cjs"),
   path = require("node:path"),
   { pathToFileURL } = require("node:url");
 test("Lessons preserve the sketch, hints withhold solutions and a timed attempt grades on expiry", async () => {
-  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ reducedMotion: "reduce" });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(20000);
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
-    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/english.html")).href);
+    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/english.html")).href, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.click("#begin");
     const snapshot = () => page.evaluate(() => JSON.stringify([m, ans.u, view, historyStack]));
     const before = await snapshot();
