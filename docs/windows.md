@@ -259,5 +259,17 @@ geometry, load-displacement path for a selectable translation, residual norm,
 nodal results and member axial forces/strains are displayed. CSV includes
 all load increments. The sketch is unchanged and editing inputs invalidates
 old results. A failed or unstable step produces an error, not a purported
-solution. No snap-through tracing, bending, yielding or member buckling
-is included in this solver. Repeat using more increments to assess convergence.
+solution. The default elastic mode does not model yielding. Neither mode
+traces snap-through, bending or member buckling. Repeat using more increments
+to assess convergence.
+
+The **Nonlinear** dialog also provides an isotropic elastoplastic checkbox,
+yield stress and hardening modulus H (MPa), and optional comma-separated load
+factors beginning at zero (up to 101 values, including the initial zero).
+The single-bar plastic example demonstrates loading, unloading and reversal;
+any material parameters are synthetic. The current truss sketch is also
+supported. The response plots include a selectable member's stress-strain
+history, and the CSV and member table include plastic and cumulative plastic
+strain. H is the isotropic hardening modulus, not the post-yield slope. For
+H=0 force control can fail beyond yield; the solver does not return a false
+converged solution. This is not a multiaxial plasticity or failure model.

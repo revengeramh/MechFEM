@@ -190,3 +190,14 @@ def test_nonlinear_truss_bridge_units_and_failure():
     assert len(r['displacement_path'])==5
     model['nodes'][1][2]=0
     with pytest.raises(ValueError,match="nonlinear"):engine.calculate(req)
+
+
+def test_nonlinear_elastoplastic_bridge_history_and_units():
+    model=dict(kind="truss",nodes=[[0,0,1,0,0,0],[2,0,2,30,0,0]],edges=[[0,1,0,0]],section=[200,1,1,1])
+    req=dict(action="nonlinear_truss",model=model,steps=4,yield_stress=250,hardening=10000,factors=[0,1,0,-350/300])
+    r=engine.calculate(req)
+    assert r['displacement_path'][1][2]==pytest.approx(.013)
+    assert r['displacement_path'][2][2]==pytest.approx(.01)
+    assert r['accumulated_plastic_strains'][0]==pytest.approx(.01)
+    req['factors']=[0]*102
+    with pytest.raises(ValueError,match="parameters"):engine.calculate(req)

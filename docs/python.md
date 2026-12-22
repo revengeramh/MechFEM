@@ -474,3 +474,36 @@ initial mechanism and beyond-limit-point loading.
 
 Reference: [L. L. Yaw, 2D Co-rotational Truss Formulation](https://gab.wallawalla.edu/~louie.yaw/Co-rotational_docs/2Dcorot_truss.pdf),
 and [OpenSees corotational truss documentation](https://opensees.berkeley.edu/OpenSees/manuals/comparisonManual/632.htm).
+
+### Uniaxial elastoplastic material and reversed loading
+
+Set `yield_stress` and `hardening` (stress units) to enable rate-independent
+uniaxial isotropic hardening in the corotational truss solver. The yield radius
+is `sigma_y + H*p`, with cumulative plastic strain `p`. The elastic trial
+stress uses the committed plastic strain; when the yield function is positive,
+the plastic increment is `f/(E+H)` in the trial-stress direction, and the
+consistent post-yield tangent is `E*H/(E+H)`. `hardening` is H, not that slope.
+Every equilibrium iteration and line search starts from the previous converged
+material state; only a converged increment commits the new state. The public
+`uniaxial_return_mapping` can also evaluate this law independently.
+
+```python
+from mechfem import solve_nonlinear_truss
+r = solve_nonlinear_truss([[0,0],[2,0]], [[0,1]], 200e9, 1e-4,
+    [0,0,30000,0], [0,1,3], yield_stress=250e6, hardening=10e9,
+    load_factors=[0, .5, 1, .5, 0, -.5, -350/300])
+print(r['plastic_strains'], r['accumulated_plastic_strains'])
+```
+
+The explicit history starts at zero and overrides the uniform increment
+count. Its factors may reverse sign; returned forces and reactions refer to
+the final factor. Displacement, axial-force, axial-strain, plastic-strain and
+cumulative-plastic-strain histories include the initial zero state. Synthetic
+benchmark: 300 MPa tensile peak gives 0.005 irreversible strain, unload to
+zero retains that strain, reverse to -350 MPa gives plastic strain zero and
+cumulative plastic strain 0.01. The material permits H=0, but a force-controlled
+structure can lose stiffness beyond yield and is then rejected. This model
+assumes uniaxial small engineering strain, with no necking, damage,
+Bauschinger/kinematic hardening, multiaxial yield or local member buckling.
+
+Reference: [OpenSees uniaxial HardeningMaterial return mapping](https://opensees.berkeley.edu/OpenSees/api/doxygen2/html/HardeningMaterial_8cpp-source.html), isotropic-only specialization.

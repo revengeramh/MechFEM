@@ -340,6 +340,11 @@ test("Nonlinear truss dialog uses real engine and preserves sketch",async()=>{
     const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#nonlinear");await page.click("#nlRun");await page.waitForSelector("#nlCsv");
     const rows=page.locator("#nlNodes tbody tr");assert.equal(await rows.count(),3);assert.ok(Number(await rows.nth(2).locator("td").nth(2).textContent())<0);
     await page.fill("#nlSteps","40");assert.equal(await page.locator("#nlCsv").count(),0);await page.click("#nlRun");await page.waitForSelector("#nlCsv");
+    await page.selectOption("#nlCase","plastic");assert.equal(await page.locator("#nlCsv").count(),0);
+    await page.click("#nlRun");await page.waitForSelector("#nlCsv");
+    const final=Number(await page.locator("#nlNodes tbody tr").nth(1).locator("td").nth(1).textContent());
+    assert.ok(Math.abs(final+3.5)<.001);assert.ok(Math.abs(Number(await page.locator("#nlMembers tbody tr td").nth(4).textContent())-.01)<1e-6);
+    assert.equal(await page.locator("#nlMaterialPath svg").count(),1);
     assert.deepEqual(errors,[]);await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
   }finally{await browser.close();}
 });

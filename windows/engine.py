@@ -95,9 +95,19 @@ def calculate(request):
         steps = request["steps"]
         if type(steps) is not int or not 1 <= steps <= 100:
             raise ValueError("parameters")
+        factors = request.get("factors")
+        if factors is not None and (not isinstance(factors, list) or not 2 <= len(factors) <= 101
+                or any(type(v) not in (int,float) or not np.isfinite(v) for v in factors) or factors[0] != 0):
+            raise ValueError("parameters")
+        sy, H = request.get("yield_stress"), request.get("hardening",0)
+        if (type(H) not in (int,float) or not np.isfinite(H) or H<0 or
+                (sy is not None and (type(sy) not in (int,float) or not np.isfinite(sy) or sy<=0)) or
+                (sy is None and H != 0)):
+            raise ValueError("parameters")
         try:
             result = solve_nonlinear_truss(xy, edges, props[0], props[1], rows[:, 3:5]*1000,
-                                          fixed, steps=steps)
+                                          fixed, steps=steps, load_factors=factors,
+                                          yield_stress=None if sy is None else sy*1e6, hardening=H*1e6)
         except NonlinearConvergenceError as exc:
             raise ValueError("nonlinear") from exc
         return {k: v.tolist() for k,v in result.items()}
