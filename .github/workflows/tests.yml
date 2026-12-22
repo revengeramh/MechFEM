@@ -2,7 +2,7 @@ name: MechFEM Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, doobi/roadmap-0.9]
   pull_request:
     branches: [main]
 
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
       - name: Checkout repository
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs
+      - run: node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs tests/project-format.test.cjs
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"

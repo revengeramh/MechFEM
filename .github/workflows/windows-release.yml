@@ -30,7 +30,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Install failed' }
           python -m pytest -q
           if ($LASTEXITCODE) { throw 'Python tests failed' }
-          node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs
+          node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs tests/project-format.test.cjs
       - name: Build Windows x64
         shell: pwsh
         run: |

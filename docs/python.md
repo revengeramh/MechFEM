@@ -179,6 +179,38 @@ from mechfem import (
 )
 ```
 
+### 3D statics and planar buckling
+
+```python
+from mechfem import solve_space, buckling_2d
+
+# Axial 3D bar with transverse motions restrained
+space = solve_space(
+    [[0., 0., 0.], [2., 0., 0.]], [[0, 1]],
+    [[1, 1, 1], [0, 1, 1]],
+    [[0., 0., 0.], [1000., 0., 0.]],
+    200e9, .01,
+)
+print(space["u"][1, 0])  # 1e-6 m
+
+# Pinned column under 100 kN of reference compression
+column = buckling_2d(
+    [[0., 0.], [3., 0.]], [[0, 1]],
+    [[1, 1, 0], [0, 1, 0]], [-100e3],
+    200e9, .024, 8e-5, divisions=24,
+)
+print(column["factors"][0] * 100e3)  # approx. 17.546 MN, in N
+```
+
+All inputs use SI: coordinates in m, E and G in Pa, areas in m², section
+inertias in m⁴, nodal forces in N, and moments in N·m. The fixed arrays
+use 1 for restrained and 0 for free degrees of freedom in global axis
+order. A space frame sets `frame=(Iy, Iz, G, J)` and uses six restraints
+and six loads per node; trusses use three. Planar buckling accepts signed
+axial forces (compression negative) and returns load multipliers and
+normalized mode shapes. It predicts ideal in-plane linear elastic
+buckling, not allowable design loads. See [validation examples](abaqus/).
+
 ### Modal Analysis
 
 ```python

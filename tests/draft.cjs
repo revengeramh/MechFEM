@@ -116,3 +116,91 @@ test("Precision editing, load interpolation, recovery and report appendix", asyn
     await browser.close();
   }
 });
+
+test("Project downloads round-trip and invalid versions preserve the open project", async () => {
+  const fs = require("node:fs/promises");
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.setDefaultTimeout(20000);
+    page.on("dialog", dialog => dialog.accept());
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/english.html")).href,
+      { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.click("#begin");
+    await page.selectOption("#preset", "7");
+    const result = () => page.evaluate(() => JSON.stringify([m, ans.u, ans.R]));
+    const before = await result();
+    async function download(button) {
+      const pending = page.waitForEvent("download");
+      await page.click(button);
+      const file = await pending;
+      assert.equal(await file.failure(), null);
+      return fs.readFile(await file.path());
+    }
+    const saved = await download("#save");
+    const project = JSON.parse(saved);
+    assert.equal(project.schemaVersion, 1);
+    await page.selectOption("#preset", "1");
+    assert.notEqual(await result(), before);
+    await page.locator("#file").setInputFiles({name:"bridge.mfem",mimeType:"application/json",buffer:saved});
+    await page.waitForFunction(expected => JSON.stringify([m,ans.u,ans.R]) === expected, before);
+    const bad = Buffer.from(JSON.stringify({...project,schemaVersion:999}));
+    await page.locator("#file").setInputFiles({name:"future.mfem",mimeType:"application/json",buffer:bad});
+    await page.waitForSelector("#notice", { state:"visible" });
+    assert.equal(await result(), before);
+
+    await page.click("#space3");
+    await page.click("#portal");
+    await page.click("#tripod");
+    const snapshot3 = () => page.evaluate(() => JSON.stringify(JSON.parse(sessionStorage.getItem("mechfem.space")).data));
+    const before3 = await snapshot3();
+    const saved3 = await download("#export3");
+    assert.equal(JSON.parse(saved3).schemaVersion,1);
+    await page.click("#portal");
+    assert.notEqual(await snapshot3(),before3);
+    await page.locator("#read3").setInputFiles({name:"space.json",mimeType:"application/json",buffer:saved3});
+    await page.waitForFunction(expected => JSON.stringify(JSON.parse(sessionStorage.getItem("mechfem.space")).data) === expected, before3);
+    assert.deepEqual(errors,[]);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("Word and Excel exports preserve bridge values in English and Persian", async () => {
+  const { execFileSync } = require("node:child_process");
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.setDefaultTimeout(20000);
+    await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/Windows/ui/english.html")).href,
+      {waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    await page.selectOption("#preset","7");
+    async function report(lang) {
+      await page.click("#print");
+      await page.waitForSelector("#previewReport img");
+      await page.fill("#projectName",lang==="fa"?"خرپای پل":"Bridge validation");
+      const files = [];
+      for (const id of ["#toWord","#toBook"]) {
+        const pending = page.waitForEvent("download");
+        await page.click(id);
+        const item = await pending;
+        assert.equal(await item.failure(),null);
+        files.push(await item.path());
+      }
+      execFileSync(process.env.PYTHON || "python",
+        [path.resolve(__dirname,"check_bridge_reports.py"),...files,lang],
+        {stdio:"inherit",timeout:30000});
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("#reportDialog",{state:"hidden"});
+    }
+    await report("en");
+    await page.click("#language");
+    await page.waitForURL("**/studio.html");
+    await report("fa");
+  } finally {
+    await browser.close();
+  }
+});

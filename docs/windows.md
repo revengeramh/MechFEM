@@ -76,7 +76,7 @@ The two displayed principal values describe the plane. For absolute shear and Tr
 
 ## Saving and recovery
 
-**Ctrl+S** saves 2D geometry, loads, supports, section and geometric rules as a JSON-based `.mfem` file. Use **Ctrl+O** for this format or older planar JSON files. Save the 3D model separately in its editor.
+**Ctrl+S** saves 2D geometry, loads, supports, section and geometric rules as a JSON-based `.mfem` file. New project files include `schemaVersion: 1` at the top level; legacy unversioned files remain readable, while unsupported future versions are rejected without replacing the open model. Use **Ctrl+O** for this format or older planar JSON files. Save the 3D model separately in its editor.
 
 Open **Recovery** for up to ten recent drafts across the 2D and 3D editors on this Windows profile. Edits in quick succession can share one entry. **Clear drafts** removes the local history after confirmation. Store permanent work separately. Removing profile data may erase recovery copies.
 

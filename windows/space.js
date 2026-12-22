@@ -423,7 +423,7 @@ function validateSpace(v) {
     $("export3").onclick = () => {
       if (valid()) {
         const snapshot = JSON.stringify(data);
-        downloadFile("MechFEM-3D.json", JSON.stringify(data, null, 2), "application/json", () => {
+        downloadFile("MechFEM-3D.json", encodeProject(data), "application/json", () => {
           if (JSON.stringify(data) === snapshot) {
             dirty3 = false;
             remember();
@@ -437,7 +437,7 @@ function validateSpace(v) {
       if (!file) return;
       try {
         if (file.size > 500000) throw Error();
-        switchModel(validateSpace(JSON.parse(await file.text())));
+        switchModel(validateSpace(decodeProject(await file.text())));
       } catch {
         message(T("فایل سه‌بعدی معتبر نیست.", "Invalid 3D model file."));
       }

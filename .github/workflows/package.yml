@@ -3,7 +3,7 @@ name: MechFEM Package Validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, doobi/roadmap-0.9]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -40,14 +40,22 @@ jobs:
           python -m venv .venv-wheel
           .venv-wheel/bin/python -m pip install --upgrade pip
           .venv-wheel/bin/python -m pip install dist/*.whl
-          .venv-wheel/bin/python -c "import mechfem; from mechfem import solve_beam, solve_truss, solve_frame; print('Wheel installation successful')"
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          root="$PWD"
+          cp tests/check_installed_package.py "$RUNNER_TEMP/check_installed_package.py"
+          cd "$RUNNER_TEMP"
+          "$root/.venv-wheel/bin/python" check_installed_package.py "$version"
 
       - name: Test source distribution installation in clean environment
         run: |
           python -m venv .venv-sdist
           .venv-sdist/bin/python -m pip install --upgrade pip
           .venv-sdist/bin/python -m pip install dist/*.tar.gz
-          .venv-sdist/bin/python -c "import mechfem; from mechfem import solve_beam, solve_truss, solve_frame; print('Source distribution installation successful')"
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          root="$PWD"
+          cp tests/check_installed_package.py "$RUNNER_TEMP/check_installed_package.py"
+          cd "$RUNNER_TEMP"
+          "$root/.venv-sdist/bin/python" check_installed_package.py "$version"
 
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v6
