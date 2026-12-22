@@ -44,6 +44,7 @@ for en in (False, True):
         '<span class="tag" id="kind"></span><span class="spacer"></span>'
         '<div class="extras"><button id="buckle">'+label("کمانش","Buckling")+'</button>'
         '<button id="space3">'+label("تحلیل سه‌بعدی","3D analysis")+'</button>'
+        '<button id="loadCases">'+label("ترکیب بارها","Load combinations")+'</button>'
         '<button id="support">'+label("پشتیبانی","Support")+'</button></div>')
     text = text.replace('<main>', '<main id="workspace">')
     text = text.replace('</main>', '''</main>
@@ -51,6 +52,10 @@ for en in (False, True):
     <dialog id="guide"><button id="close">×</button><div id="guideContent"></div></dialog>
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
     text = text.replace('</body>','<script src="version.js"></script><script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="space.js"></script><script src="loadcases.js"></script><script src="strength.js"></script><script src="materials.js"></script><script src="academy.js"></script><script src="learn.js"></script></body>')
+    # Fail the build rather than ship a panel script whose launcher is missing.
+    for launcher in ("theme", "effects", "photo", "ask", "vibrate", "language", "buckle", "space3", "loadCases", "support"):
+        if text.count(f'id="{launcher}"') != 1:
+            raise RuntimeError(f"Expected exactly one {launcher} launcher in composed UI")
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
 for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js","extras.js","space.js","loadcases.js","extras.css","design.css","draft.js","report.js","solid.js","strength.js","materials.js","materials.css","academy.js","learn.js","learn.css"]:
     (out/asset).write_bytes((root/asset).read_bytes())
