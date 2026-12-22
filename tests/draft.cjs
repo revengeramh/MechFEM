@@ -63,6 +63,40 @@ test("Planar deformation playback uses physical scale without changing the solve
   }finally{await browser.close();}
 });
 
+test("Planar and spatial panels resize, collapse and persist without editing projects",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce",viewport:{width:1280,height:840}});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    const width=()=>page.locator("#modelPanel").evaluate(el=>el.getBoundingClientRect().width);
+    const original=await width();
+    await page.locator("#modelSplitter").press("ArrowRight");
+    assert.ok(await width()>original);
+    const widened=await width();
+    await page.click("#modelPanelToggle");
+    assert.equal(await page.locator("#modelPanel").isVisible(),false);
+    assert.equal(await page.locator("#modelPanelToggle").getAttribute("aria-expanded"),"false");
+    await page.keyboard.press("Alt+m");assert.equal(await page.locator("#modelPanel").isVisible(),true);
+    assert.ok(Math.abs(await width()-widened)<1);
+    assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    await page.click("#modelPanelToggle");await page.reload();await page.click("#begin");
+    assert.equal(await page.locator("#modelPanel").isVisible(),false);
+    await page.click("#modelPanelToggle");assert.ok(Math.abs(await width()-widened)<1);
+    await page.click("#space3");await page.click("#portal");
+    const spaceBefore=await page.evaluate(()=>sessionStorage.getItem("mechfem.space"));
+    const spaceWidth=()=>page.locator("#spatialPanel").evaluate(el=>el.getBoundingClientRect().width);
+    const start=await spaceWidth();
+    await page.locator("#spatialSplitter").press("ArrowRight");assert.ok(await spaceWidth()>start);
+    await page.click("#spatialPanelToggle");assert.equal(await page.locator("#spatialPanel").isVisible(),false);
+    await page.click("#spatialPanelToggle");assert.equal(await page.locator("#spatialPanel").isVisible(),true);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem("mechfem.space")),spaceBefore);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
 test("Precision editing, load interpolation, recovery and report appendix", async () => {
   const browser = await launchBrowser();
   try {
@@ -195,6 +229,7 @@ test("Project downloads round-trip and invalid versions preserve the open projec
       await page.click(button);
       const file = await pending;
       assert.equal(await file.failure(), null);
+      assert.ok(file.suggestedFilename().endsWith(".mfem"));
       return fs.readFile(await file.path());
     }
     const saved = await download("#save");

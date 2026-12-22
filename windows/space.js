@@ -295,8 +295,8 @@ function validateSpace(v) {
       `<h2>${T("تحلیل سه‌بعدی سازه", "3D structural analysis")}</h2>
     <div class="row"><button id="tripod" class="${frame() ? "" : "active"}">${T("خرپای فضایی", "Space truss")}</button>
     <button id="portal" class="${frame() ? "active" : ""}">${T("قاب فضایی", "Space frame")}</button>
-    <span class="spacer"></span><button id="blank3">${T("مدل خالی", "New model")}</button><button id="import3">${T("باز کردن", "Open")}</button><input type="file" accept=".json" id="read3" hidden>
-    <button id="export3">${T("ذخیره", "Save")} JSON</button><button id="abaqus3">Abaqus INP</button>
+    <span class="spacer"></span><button id="blank3">${T("مدل خالی", "New model")}</button><button id="import3">${T("باز کردن", "Open")}</button><input type="file" accept=".mfem,.json" id="read3" hidden>
+    <button id="export3">${T("ذخیره", "Save")} .mfem</button><button id="abaqus3">Abaqus INP</button>
     <button id="run3" class="action">${T("حل سه‌بعدی", "Solve 3D")}</button></div>
     <div class="row"><label>${T("چگالی (kg/m³)", "Density (kg/m³)")} <input id="rho3" type="number" min="0.000001" step="any" required value="${density3}"></label>
     <label>${T("حداکثر مود", "Maximum modes")} <input id="count3" type="number" min="1" max="12" step="1" required value="${count3}"></label>
@@ -488,7 +488,7 @@ function validateSpace(v) {
     $("export3").onclick = () => {
       if (valid()) {
         const snapshot = JSON.stringify(data);
-        downloadFile("MechFEM-3D.json", encodeProject(data), "application/json", () => {
+        downloadFile("MechFEM-3D.mfem", encodeProject(data), "application/json", () => {
           if (JSON.stringify(data) === snapshot) {
             dirty3 = false;
             remember();
@@ -551,6 +551,9 @@ function validateSpace(v) {
         draw3();
       } catch(e) { if(id === version) message(e.message); }
     };
+    const spatialLayout=d.querySelector(".spaceLayout");
+    attachSplitLayout({container:spatialLayout,sidebar:spatialLayout.querySelector("section"),
+      toolbar:$("spaceCount").parentElement,key:"spatial",minimum:238,defaultWidth:340,redraw:draw3});
     tip();
     editNode();
     if (modalResult) modalResults3();

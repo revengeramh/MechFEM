@@ -9,6 +9,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 class MechFEM : Form {
     readonly WebView2 panel = new WebView2();
+    Panel splash;
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     readonly bool verify;
     bool busy;
@@ -36,6 +37,7 @@ class MechFEM : Form {
         if(test){ShowInTaskbar=false;Opacity=0;} else WindowState=FormWindowState.Maximized;
         panel.Dock = DockStyle.Fill;
         Controls.Add(panel);
+        ShowSplash();
         Shown += async (s,e) => {
             try { await Start(); }
             catch(Exception ex) {
@@ -45,7 +47,42 @@ class MechFEM : Form {
         };
     }
 
+    // A native splash is visible while the local WebView runtime initializes.
+    // No network access or artificial delay is needed.
+    void ShowSplash() {
+        var navy=System.Drawing.Color.FromArgb(16,34,49);
+        var gold=System.Drawing.Color.FromArgb(226,191,127);
+        splash=new Panel{Dock=DockStyle.Fill,BackColor=navy};
+        var center=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=5,BackColor=navy};
+        center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,25));
+        center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
+        center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,25));
+        center.RowStyles.Add(new RowStyle(SizeType.Percent,50));
+        center.RowStyles.Add(new RowStyle(SizeType.Absolute,72));
+        center.RowStyles.Add(new RowStyle(SizeType.Absolute,40));
+        center.RowStyles.Add(new RowStyle(SizeType.Absolute,8));
+        center.RowStyles.Add(new RowStyle(SizeType.Percent,50));
+        var title=new Label{Text="MechFEM",Dock=DockStyle.Fill,TextAlign=System.Drawing.ContentAlignment.MiddleCenter,
+            Font=new System.Drawing.Font("Segoe UI",30,System.Drawing.FontStyle.Bold),ForeColor=gold};
+        var caption=new Label{Text="Computational Mechanics · Finite Element Analysis",Dock=DockStyle.Fill,
+            TextAlign=System.Drawing.ContentAlignment.MiddleCenter,ForeColor=System.Drawing.Color.White};
+        var progress=new ProgressBar{Dock=DockStyle.Fill,Style=ProgressBarStyle.Marquee,MarqueeAnimationSpeed=28};
+        center.Controls.Add(title,1,1); center.Controls.Add(caption,1,2); center.Controls.Add(progress,1,3);
+        splash.Controls.Add(center); Controls.Add(splash); splash.BringToFront();
+    }
+
+    static string DownloadExtension(string path) {
+        switch(Path.GetExtension(path).ToLowerInvariant()) {
+            case ".csv": case ".docx": case ".xlsx": case ".mfem": case ".json":
+            case ".dxf": case ".inp": return Path.GetExtension(path).ToLowerInvariant();
+            default: return ".json";
+        }
+    }
+
     async Task Start() {
+        if(verify && (DownloadExtension("mesh.DXF")!=".dxf" || DownloadExtension("model.INP")!=".inp" ||
+            DownloadExtension("project.mfem")!=".mfem" || DownloadExtension("unknown.exe")!=".json"))
+            throw new InvalidDataException("Download extension verification failed");
         string user = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MechFEM","Profile");
         var env = await CoreWebView2Environment.CreateAsync(null,user);
         await panel.EnsureCoreWebView2Async(env);
@@ -61,8 +98,7 @@ class MechFEM : Form {
             var wait=e.GetDeferral();
             BeginInvoke(new Action(()=>{
                 try {
-                    var ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
-                    if(ext!=".csv" && ext!=".docx" && ext!=".xlsx" && ext!=".mfem") ext=".json";
+                    var ext=DownloadExtension(e.ResultFilePath);
                     using(var dlg=new SaveFileDialog { FileName="MechFEM"+ext,Filter="MechFEM |*"+ext }) {
                         var op=e.DownloadOperation;
                         var uri=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(op.Uri);
@@ -163,6 +199,12 @@ class MechFEM : Form {
             timer.Tick+=(s,e)=>{timer.Stop(); Close();};
             timer.Start();
         }
+        web.NavigationCompleted += (s,e)=>{
+            if(e.IsSuccess && splash!=null) {
+                Controls.Remove(splash); splash.Dispose(); splash=null;
+                panel.BringToFront();
+            }
+        };
         web.Navigate(origin+"studio.html"+(verify?"?check=1":""));
     }
 

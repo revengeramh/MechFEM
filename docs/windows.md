@@ -76,9 +76,20 @@ The two displayed principal values describe the plane. For absolute shear and Tr
 
 ## Saving and recovery
 
-**Ctrl+S** saves 2D geometry, loads, supports, section and geometric rules as a JSON-based `.mfem` file. New project files include `schemaVersion: 1` at the top level; legacy unversioned files remain readable, while unsupported future versions are rejected without replacing the open model. Use **Ctrl+O** for this format or older planar JSON files. Save the 3D model separately in its editor.
+**Ctrl+S** saves 2D geometry, loads, supports, section and geometric rules as a JSON-based `.mfem` file. New project files include `schemaVersion: 1` at the top level; legacy unversioned files remain readable, while unsupported future versions are rejected without replacing the open model. Use **Ctrl+O** for this format or older planar JSON files. Save the 3D model separately in its editor as a .mfem file (legacy JSON remains readable).
 
 Open **Recovery** for up to ten recent drafts across the 2D and 3D editors on this Windows profile. Edits in quick succession can share one entry. **Clear drafts** removes the local history after confirmation. Store permanent work separately. Removing profile data may erase recovery copies.
+
+## Workspace layout
+
+The Windows app shows a native animated loading splash while the local WebView
+initializes; no artificial delay or network dependency is introduced. In both
+the planar editor and the 3D dialog, **Collapse panel** hides the left/right
+model inspector without changing geometry or results. Drag the divider or use
+the arrow keys while it is focused to change the panel width; Home/End set the
+bounds. On narrow screens the divider is hidden. Preferences are stored locally
+and separately for 2D and 3D. Alt+M toggles the planar panel.
+DXF and Abaqus INP downloads retain their original extension in the native save dialog.
 
 ## Deformation and stress visualization
 
