@@ -1,0 +1,73 @@
+// Run with node --test tests/studio.test.cjs, no npm dependencies.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const html = fs.readFileSync(path.join(__dirname, "../src/mechfem/studio.html"), "utf8");
+const source = html.split("<script>")[1].split("let m,")[0];
+const { solve, examples, node, bar, model } = vm.runInNewContext(
+  source + "\n({solve, examples, node, bar, model})",
+  {document: {getElementById: () => null}}
+);
+const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " differs from " + y);
+test("Nine teaching models balance and recover end displacements", () => {
+  assert.equal(examples.length, 9);
+  for (const [, m] of examples) {
+    const { members, applied, support, u } = solve(m);
+    applied.forEach((f,i) => close(f + support[i], 0));
+    for (const r of members) {
+      close(r.at(r.L).ux, u[3*r.j]);
+      close(r.at(r.L).uy, u[3*r.j+1]);
+    }
+  }
+});
+test("Simply supported center load", () => {
+  const { R, peaks } = solve(examples[0][1]);
+  close(R[1], 5);
+  close(R[7], 5);
+  close(peaks.M, 15);
+  close(peaks.D, 1000 * 10 * 6**3 / (48 * 16000));
+  close(peaks.stress, 18.75);
+});
+test("Cantilever", () => {
+  const { R, peaks } = solve(examples[1][1]);
+  close(R[2], 20);
+  close(peaks.D, 1000 * 5 * 4**3 / (3 * 16000));
+});
+test("Uniform load recovers within-member displacement", () => {
+  const { members, peaks } = solve(examples[2][1]);
+  close(peaks.D, 1000 * 5 * 4 * 6**4 / (384 * 16000));
+  close(members[0].at(3).V, 0);
+  close(peaks.M, 18);
+});
+test("Triangular load yields correct centroid and shear root", () => {
+  const { R, peaks } = solve(examples[3][1]);
+  close(R[1], 6);
+  close(R[4], 12);
+  close(peaks.M, 4 * Math.sqrt(12));
+});
+test("Trapezoidal load unchanged by subdivision", () => {
+  const a = solve(model("beam",[node(0,0,1),node(6,0,2)],[bar(0,1,2,8)]));
+  const b = solve(model("beam",[node(0,0,1),node(2),node(6,0,2)],[bar(0,1,2,4),bar(1,2,4,8)]));
+  close(a.R[1], 12);
+  close(a.R[1], b.R[1]);
+  close(a.members[0].at(2).uy,b.u[4]);
+  close(a.peaks.M,b.peaks.M);
+});
+test("Truss member signs", () => {
+  const { members } = solve(examples[6][1]);
+  close(members[0].N, 4.5);
+  close(members[1].N, -7.5);
+});
+test("Inclined frame under normal distributed load", () => {
+  const { R } = solve(model("frame",[node(0,0,3),node(3,4)],[bar(0,1,2)]));
+  close(R[0], -8);
+  close(R[1], 6);
+  close(R[2], 25);
+});
+test("Unstable or malformed models do not return results", () => {
+  assert.throws(()=>solve(model("beam",[node(0,0,2),node(3,0,2)],[bar(0,1)])));
+  assert.throws(()=>solve(model("truss",[node(0,0,1),node(3)],[bar(0,1)])));
+  assert.throws(()=>solve(model("frame",[node(0,0,3),node(1)],[bar(0,1),bar(1,0)])));
+});

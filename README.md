@@ -1,5 +1,88 @@
-
 # MechFEM
+
+**Software Designer & Director — AmirMasouD Hadi | امیرمسعود هادی**
+
+[راهنمای فارسی](GUIDE-FA.md) · [Numerical verification](VALIDATION.md)
+
+## Windows application
+
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](releases/windows-v0.2.0.md)
+
+Choose a writable installation directory in Setup. In **From photo**, drop
+one cropped, level image. The Windows OCR path looks for a horizontal beam
+with a single downward load or a symmetric triangular truss. It infers a
+support template and may estimate distances from pixels. Check every
+value in the editable preview before solving. The worked solution shows
+load resultants, support equilibrium, joint equations or member diagrams,
+and the numerical balance check.
+
+Online recognition is optional. Set a personal OPENAI_API_KEY in the Windows
+user environment, restart MechFEM and confirm each image submission. This
+sends a JPEG to the OpenAI Responses API and may incur charges. The default
+model is gpt-4.1, configurable via MECHFEM_VISION_MODEL. No credentials
+ship with the program. The model proposes geometry and loads only. Local
+numerical code computes results. Check the [image input guide](https://developers.openai.com/api/docs/guides/images-vision)
+and [structured output guide](https://developers.openai.com/api/docs/guides/structured-outputs)
+for model compatibility. Never commit keys or source photos.
+
+
+Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
+and creates Start menu and desktop shortcuts. The portable distribution
+works by extracting the entire folder and launching MechFEM.exe.
+The program uses WinForms with an embedded WebView2 surface. It requires
+Microsoft Edge WebView2 Runtime and .NET Framework 4.8. No Python install,
+external browser tab, network service or account is needed.
+
+Switch between English and Persian in the toolbar. Sketch a beam, truss or
+frame, select joints to set loads and restraints, and inspect diagrams.
+Word problem supports five single-load templates in either language.
+Review the parsed dimensions and assumptions before solving. To infer one
+unknown force or moment from a measured support reaction or axial force,
+choose Unknown load on sketch. The program checks the result by solving
+the updated model. It does not interpret arbitrary textbook prose or images.
+
+Vibration and dynamics uses the repository's mass and stiffness assembly,
+modal analysis, Rayleigh damping, frequency response and Newmark integration.
+Use the same sketch and specify density and a separate harmonic excitation.
+Static loads are excluded. Export traces as CSV. Shapes and playback speed
+are scaled for visibility. Refine the mesh and check time resolution before
+interpreting higher modes. The JSON file stores the static model, not a run
+history or the dynamic controls.
+
+## Build and verify
+
+Use PowerShell 7 on 64-bit Windows with .NET Framework 4.8, Python with
+NumPy and PyInstaller, the extracted Microsoft.Web.WebView2 NuGet package
+(tested with 1.0.2903.40) and NSIS 3 (tested with 3.0.4.1).
+
+```powershell
+python -m pip install -e ".[test,visualization]" pyinstaller
+./build-windows.ps1 -WebViewSDK C:\SDK\WebView2 -MakeNSIS C:\NSIS\Bin\makensis.exe
+python -m pytest
+node --test tests/studio.test.cjs tests/photo.test.cjs
+$check = Start-Process dist/Windows/MechFEM.exe -ArgumentList '--self-test' -Wait -PassThru
+$check.ExitCode
+```
+
+The installer is dist/MechFEM-Setup.exe. The native smoke test runs the
+question templates, inverse load calculation and all three dynamics modes.
+An exit code of zero indicates success. The static interface is assembled
+from src/mechfem/studio.html and the localized resources in windows/.
+When editing Persian strings, keep windows/en.json in sync.
+
+### Scope
+
+The studio uses direct stiffness, linear elasticity and small displacements.
+Trusses have ideal pins. Beams and frames include axial displacement and
+Euler–Bernoulli bending with rigid internal connections. One symmetric
+section is shared by all members. Normal stress excludes shear. Deflection
+peaks are sampled estimates. The studio accepts up to 100 nodes and 300
+members. Load is applied explicitly, including any desired self-weight.
+This teaching tool does not check design codes, buckling or yielding.
+
+## Python library and advanced analysis
+
+
 ![MechFEM - Finite Element Analysis in Python](mechfem-banner.png)
 **An Open-Source Python Framework for Computational Mechanics and Finite Element Analysis**
 
@@ -354,3 +437,34 @@ This project is distributed under the MIT License. See [LICENSE](LICENSE) for de
 - **Repository:** https://github.com/revengeramh/MechFEM
 - **Issues:** https://github.com/revengeramh/MechFEM/issues
 - **Maintainer:** [revengeramh](https://github.com/revengeramh)
+## Desktop workbench
+
+On Windows, run `python desktop.py --advanced` from an extracted checkout with NumPy,
+Matplotlib and Tk available. Alternatively, from the project root run
+
+```sh
+python -m pip install -e ".[visualization]"
+python -m mechfem.gui
+```
+
+Use New model to start from a cantilever, triangle truss or portal frame.
+Double-click nodes to edit coordinates, forces, moments and constraints.
+Enter one zero-based node pair per member. Run analysis refreshes the static
+solution and undamped modes. The chart selector includes normal stress bounds,
+nodal motion and frequencies. Animate uses arbitrary amplitude and playback
+speed. Save as writes a validated JSON model. PDF report includes the active
+plot and numerical tables. See [Persian guide](GUIDE-FA.md).
+
+The desktop adapter assumes uniform properties, symmetric outer fibers,
+small displacements and nodal loading. Stress colors use signed normal stress
+of greatest magnitude, excluding shear. The displacement summary uses nodes
+only. Desktop limits are 120 nodes and 500 members. Refine the mesh before
+interpreting higher modes. Transient and forced response remain Python APIs.
+
+### Mouse sketch and Windows executable
+
+Choose Sketch and use Member to chain endpoints, right-click to finish.
+Set Grid in meters, use the wheel to zoom and Fit to recenter. Node adds
+a joint, Move drags it, Erase deletes joints or members, Ctrl+Z undoes.
+Crossings are unconnected unless drawn as separate members sharing a node.
+Apply updates the node table. Assign supports and loads before solving.

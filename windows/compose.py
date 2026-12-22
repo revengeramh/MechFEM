@@ -1,0 +1,43 @@
+"""Package the local sketch UI in two languages for the Windows shell."""
+from pathlib import Path
+import json
+import re
+
+root = Path(__file__).resolve().parent
+out = root.parent / "dist/Windows/ui"
+out.mkdir(parents=True, exist_ok=True)
+base = (root.parent/"src/mechfem/studio.html").read_text(encoding="utf8")
+base = re.sub(r'<dialog id="guide">.*?</dialog>', '', base, flags=re.S)
+base = re.sub(r'<title>.*?</title>', '<title>MechFEM</title>', base)
+base = base.replace('replace(examples[0][1]);','')
+base = base.replace('if (dirty()) {','if (dirty() && !window.switching) {')
+base = base.replace('if (e.key === "Escape")', 'if (document.querySelector("dialog[open]")) return;\n if (e.key === "Escape")')
+words = json.loads((root/"en.json").read_text(encoding="utf8"))
+def english(match):
+    return words[match[0]]
+
+for en in (False, True):
+    text = base
+    if en:
+        text = re.sub(r"""[\u0600-\u06ff][^<>"'\n]*[\u0600-\u06ff]|[\u0600-\u06ff]""",english,text)
+        text = text.replace('lang="fa" dir="rtl"','lang="en" dir="ltr"')
+        text = text.replace('>Node •','>nodes •').replace('" Node • "', '" nodes • "').replace('" Member";','" members";')
+    def label(fa,en_text):
+        return en_text if en else fa
+    buttons = (
+        '<button id="photo">'+label("حل از عکس","From photo")+'</button>'
+        '<button id="ask">'+label("حل از روی متن","Word problem")+'</button>'
+        '<button id="vibrate">'+label("ارتعاشات و دینامیک","Vibration & dynamics")+'</button>'
+        '<button id="language">'+label("English","فارسی")+'</button>'
+    )
+    text = text.replace('<button id="help">',buttons+'<button id="help">')
+    text = text.replace('</head>','<link rel="stylesheet" href="atelier.css"></head>')
+    text = text.replace('<main>', '<main id="workspace">')
+    text = text.replace('</main>', '''</main>
+    <footer>''' + label("طراحی نرم‌افزار و دایرکتور","Software Designer & Director") + ''' · <b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></footer>
+    <dialog id="guide"><button id="close">×</button><div id="guideContent"></div></dialog>
+    <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
+    text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script></body>')
+    (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
+for asset in ["atelier.css","desktop.js","photo.js"]:
+    (out/asset).write_bytes((root/asset).read_bytes())

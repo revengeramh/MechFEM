@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mechfem"
-version = "0.1.0"
+version = "0.2.0"
 description = "An open-source Python framework for computational mechanics and finite element analysis"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -59,3 +59,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+mechfem = ["studio.html"]
