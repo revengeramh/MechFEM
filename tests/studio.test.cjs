@@ -180,3 +180,13 @@ test("Reference library preserves units, strength bands, and rejects unsupported
   assert.throws(()=>applyCatalogSelection([200,1,2,3,80,4],"frame3",catalogSection("SHS 150x150x5"),null));
   const sp=applyCatalogSelection([200,1,2,3,80,4],"frame3",s,m);assert.deepEqual(sp.section,[210,28.5,1940,142,210/2.6,6.92]);assert.equal(sp.density,7850);
 });
+
+test("SI and US customary unit conversion is dimension checked; model conversion round trips",()=>{
+  const {convertEngineeringUnits:c,convertModelValue:m}=require("../windows/units.js");
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+  close(c(1,"in","mm"),25.4);close(c(1,"ksi","MPa"),6.894757293168);close(c(1,"kip·ft","kN·m"),1.3558179483314004);
+  close(c(1,"in⁴","mm⁴"),25.4**4);close(c(-40,"°F","°C"),-40);close(c(18,"Δ°F","Δ°C"),10);
+  assert.throws(()=>c(1,"lbm","lbf"));assert.throws(()=>c(1,"°C","Δ°C"));assert.throws(()=>c(-1,"K","°C"));
+  for(const key of ["length","force","moment","line","E","A","I","outer","density"])close(m(m(123.45,key,true),key,true,true),123.45);
+  close(m(-2,"force",true,true),-8.896443230521);
+});

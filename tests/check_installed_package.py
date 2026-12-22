@@ -17,6 +17,7 @@ def main():
     assert files("mechfem").joinpath("studio.html").is_file()
     assert files("mechfem").joinpath("catalog.json").is_file()
     assert mechfem.section_properties("IPE 200")["A_cm2"] == 28.5
+    assert mechfem.convert_units(1,"in","mm") == 25.4
     assert not hasattr(mechfem, "plot_beam_deformation")
 
     u, r = mechfem.solve_beam([0., 2.], [[0, 1]], 200e9, 8e-6,

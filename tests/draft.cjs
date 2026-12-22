@@ -406,3 +406,23 @@ test("Reference catalog applies chosen properties, protects unsupported axes and
     assert.equal(Number(await page.locator('input[data-prop="1"]').inputValue()),28.5);assert.equal(Number(await page.locator('input[data-prop="5"]').inputValue()),6.92);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Unit converter edits planar model in US units without changing topology",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(30000);
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>replace(examples[0][1]));const before=await page.evaluate(()=>JSON.stringify(m));
+    await page.click("#units");await page.selectOption("#unitFrom","in");await page.selectOption("#unitTo","mm");assert.match(await page.locator("#unitResult").textContent(),/25.4 mm/);
+    await page.click("#unitModelTab");await page.selectOption("#unitSystem","us");
+    assert.ok(Math.abs(Number(await page.locator('[data-model-unit="n1-0"]').inputValue())-3/.3048)<1e-10);
+    await page.fill('[data-model-unit="n1-4"]',"-2");await page.selectOption("#unitSystem","metric");assert.ok(Math.abs(Number(await page.locator('[data-model-unit="n1-4"]').inputValue())+8.896443230521)<1e-10);
+    assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);await page.click("#unitApply");
+    assert.ok(Math.abs(await page.evaluate(()=>m.nodes[1][4])+8.896443230521)<1e-10);assert.deepEqual(await page.evaluate(()=>m.edges),JSON.parse(before).edges);
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
+    await page.click("#space3");await page.locator("details").filter({has:page.locator("#units3")}).locator("summary").click();await page.click("#units3");await page.click("#unitModelTab");await page.selectOption("#unitSystem","us");
+    await page.fill('[data-model-unit="rho"]',"490");await page.click("#unitApply");
+    assert.ok(Math.abs(Number(await page.locator("#rho3").inputValue())-490*16.01846337396)<1e-6);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

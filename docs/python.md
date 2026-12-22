@@ -625,3 +625,25 @@ Sources: [ArcelorMittal IPE](https://orangebook.arcelormittal.com/node/232),
 [structural steel physical reference](https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3),
 [Hydro 6060](https://www.hydro.com/Document/Doc/Hydro%20EN%20AW%206060.PDF?docId=7822)
 and [Hydro 6082](https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF).
+
+### Unit conversion
+
+`convert_units(value, from_unit, to_unit)` converts finite scalar quantities
+within a dimension. It supports common SI/metric and US customary lengths,
+areas, section moduli, area moments, forces, moments, stresses, line loads,
+mass/density, angle, absolute/difference temperature, frequency and energy.
+Use `unit_catalog()` for exact unit strings and their SI scaling/offset.
+Mass (`lbm`) is distinct from force (`lbf`), and absolute temperature (`°F`)
+is distinct from a temperature difference (`Δ°F`). A mismatched dimension
+or absolute temperature below 0 K is rejected. The international foot
+(0.3048 m), inch (0.0254 m), avoirdupois pound (0.45359237 kg) and standard
+gravity (9.80665 m/s²) define the conversion factors.
+
+```python
+from mechfem import convert_units
+print(convert_units(1, 'ksi', 'MPa'))   # about 6.894757
+print(convert_units(2, 'kip', 'kN'))    # about 8.896443
+```
+
+Reference: [NIST SP 811, Appendix B](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors)
+and [exact pound-force note](https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes).

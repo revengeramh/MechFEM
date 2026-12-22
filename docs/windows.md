@@ -320,3 +320,18 @@ transfer includes E, G and the modal density; planar material transfer uses
 only E (enter density separately for vibration). The model stores numerical
 properties; the reference table and source are available separately as CSV.
 No design selection or grade certification is performed.
+
+### Unit conversion and US customary input
+
+Open **Units**, either above the planar sketch or in the spatial editor's
+material panel. The Converter handles dimension-checked engineering units
+including SI and US customary. Open **Model values** to edit nodal coordinates,
+nodal forces/moments, common section properties and planar member line loads
+in native metric or US customary (ft, kip, ksi, in²/in⁴). Spatial density is
+also available. Change the display system without changing the underlying
+model; edits are held in a draft until **Apply values**. Geometric-rule
+coordinates and a beam's vertical coordinates are locked in this dialog.
+Supports and connectivity remain unchanged. Files and solvers retain their
+existing metric unit conventions; the standard editor after applying and
+analysis result tables continue to show metric units. Planar changes can be
+undone. This is an alternate input editor, not a global unit-label toggle.

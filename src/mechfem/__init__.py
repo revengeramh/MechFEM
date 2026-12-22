@@ -8,6 +8,7 @@ from .plasticity import uniaxial_return_mapping
 from .plate import plate_element, plate_resultants, solve_plate, rectangular_plate
 from .shell import shell_element, solve_shell, cylindrical_shell, folded_shell
 from .catalog import section_catalog, section_properties, material_catalog, material_properties
+from .units import unit_catalog, convert_units
 from .space_modal import assemble_space_matrices, analyze_space_modal
 from .beam import (
     solve_beam,
@@ -76,6 +77,8 @@ __all__ = [
     "section_properties",
     "material_catalog",
     "material_properties",
+    "unit_catalog",
+    "convert_units",
     "assemble_space_matrices",
     "analyze_space_modal",
     "buckling_2d",
