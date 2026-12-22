@@ -71,6 +71,8 @@ test("Planar and spatial panels resize, collapse and persist without editing pro
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");
     const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    const b=await page.locator("#board").boundingBox();await page.mouse.move(b.x+73.2,b.y+88.7);
+    assert.match(await page.locator("#xy").textContent(),/Cursor: .*Grid point:/);
     const width=()=>page.locator("#modelPanel").evaluate(el=>el.getBoundingClientRect().width);
     const original=await width();
     await page.locator("#modelSplitter").press("ArrowRight");

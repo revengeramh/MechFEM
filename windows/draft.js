@@ -515,8 +515,8 @@ window.draft = (() => {
       const p = eventPos(e),
         pos = world(p),
         lock = tool === "line" && snapAt(p, e.shiftKey);
-      $("xy").textContent =
-        (lock ? lock.label + "  " : "") + (lock ? lock.pos : pos).map((v) => +v.toFixed(4)).join(" , ") + " m";
+      const raw=[(p[0]-ox)/z,(oy-p[1])/z],format=coords=>coords.map(v=>+v.toFixed(4)).join(" , ")+" m";
+      $("xy").textContent=T("نشانگر","Cursor")+": "+format(raw)+" · "+(lock?lock.label:T("نقطه شبکه","Grid point"))+": "+format(lock?lock.pos:pos);
       if (box) {
         e.stopImmediatePropagation();
         $("preview").innerHTML =

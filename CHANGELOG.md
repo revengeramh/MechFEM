@@ -2,12 +2,16 @@
 
 All notable changes to MechFEM are documented in this file.
 
-## 0.8.0a1 · in development
+## 1.0.1rc1 · unpublished release candidate
 
-- Added spatial consistent-mass matrix assembly and a Python API for spatial modal analysis, verified against axial, torsional and bending frequency benchmarks. The desktop interface does not yet expose these modes.
-- Resume the expanded engineering roadmap; retain previous numerical and packaging checks.
+- Completed the expanded 0.8/0.9 engineering roadmap within the documented scopes: spatial consistent-mass modal analysis, load combinations, exact moving-load envelopes, stress-life fatigue, geometric and uniaxial material nonlinearity, MITC4 plate bending and linear faceted shells.
+- Added reference section/material catalog, SI and US customary conversion/input editing, planar DXF interchange and Abaqus INP export. Actually solved five exported cases in Abaqus/Standard 2023; all 20 nonzero compared results agreed with analytical references within 0.00001%.
+- Added Home, three persistent palettes, native animated splash, collapsible/resizable model panels, actual-scale deformation animation and legends, nominal physical catalog section geometry and expanded professional reports.
+- Standardized 2D/3D .mfem project extension, preserving legacy JSON; corrected native DXF/INP save names.
+- Added optional startup update check, user-requested checksum-verified installer download, and opt-in Authenticode signing workflow. Actual publisher signing requires a trusted credential and is not claimed for this candidate.
+- Retained separate explicit publication gates and added a [roadmap audit](docs/roadmap-audit.md).
 
-## 1.0.0 · superseded development milestone
+## 1.0.0 · withdrawn publication, historical source milestone
 
 - Stabilized the existing documented educational and research workflow.
 - Retains the validated numerical methods and versioned project format from 1.0.0rc1.

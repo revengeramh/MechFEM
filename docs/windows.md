@@ -1,13 +1,13 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.0 release notes](../releases/windows-v1.0.0.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc1 candidate notes](../releases/windows-v1.0.1rc1.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
 works by extracting the entire folder and launching MechFEM.exe.
 The program uses WinForms with an embedded WebView2 surface. It requires
 Microsoft Edge WebView2 Runtime and .NET Framework 4.8. No Python install,
-external browser tab, network service or account is needed. Choose a writable installation directory. The installer is unsigned.
+external browser tab, network service or account is needed. Choose a writable installation directory. Unsigned development candidates are explicitly labeled; an authorized publisher certificate is required for a signed distribution.
 
 ## Getting started
 
@@ -72,7 +72,7 @@ The two displayed principal values describe the plane. For absolute shear and Tr
 - Double-click a member for **Dimension**. Its second joint follows the first. **Constraints** replaces the previous dimension or direction with a horizontal, vertical, parallel or perpendicular rule. Select **Release** to remove the rule. An inconsistent edit is rejected.
 - In selection mode, Ctrl-click members or drag from empty space around their endpoints. Use **Move** to translate all selected joints, including shared ones. **Mirror** about X = constant or Y = constant and **Array** copy geometry. Assign loads, restraints and constraints separately to new joints and members. Existing joints at matching coordinates are reused.
 - Right-click for the editing menu. **Trim** and **Extend** move one free, unloaded and unshared end to a reference member. Distributed loads follow their original linear slope. Inspect the resulting end values.
-- Use **F** to fit, **Esc** to exit drawing, **Ctrl+Z** to undo and **Ctrl+Y** or **Ctrl+Shift+Z** to redo.
+- The live pointer readout distinguishes raw cursor coordinates from the snapped grid/geometry target. Use **F** to fit, **Esc** to exit drawing, **Ctrl+Z** to undo and **Ctrl+Y** or **Ctrl+Shift+Z** to redo.
 
 ## Saving and recovery
 
@@ -98,6 +98,29 @@ A checksum provides file integrity against the published manifest, not
 an Authenticode signature. Check the publisher signature before executing.
 The native self-test checks version selection and checksum handling with
 local fixtures; CI does not contact the release API or download an update.
+
+## Optional publisher signing
+
+Development candidates remain unsigned unless an authorized code-signing
+certificate is configured. The local Windows build accepts
+`-SigningThumbprint` (an existing CurrentUser/My certificate) and
+`-TimestampUrl` (the publisher's RFC 3161 service). It signs the application,
+bundled solver executable and final installer, then requires successful
+Authenticode verification with the selected certificate and timestamp.
+The script does not generate a certificate, export a private key, or install
+a trusted root. See [Microsoft SignTool documentation](https://learn.microsoft.com/en-us/windows/win32/seccrypto/using-signtool-to-sign-a-file).
+
+The manual Windows release workflow can opt into signing with an authorized,
+importable PFX stored only in protected GitHub Actions secrets
+`MECHFEM_SIGNING_PFX_BASE64` and `MECHFEM_SIGNING_PASSWORD`, plus
+repository variable `MECHFEM_TIMESTAMP_URL`. Do not share private keys or
+passwords in chat or commit them to the repository. A hardware-backed
+certificate requires an appropriately authorized signing environment rather
+than an exportable PFX. The signing branch signs the payload before repackaging,
+verifies the setup and payload on a fresh runner, and computes checksums after
+signing. A public release requires signing or an explicit unsigned-release
+choice. Without a trusted publisher certificate, no signature is claimed;
+signed-release acceptance must be performed when credentials are available.
 
 ## Workspace layout
 

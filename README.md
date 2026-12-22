@@ -1,14 +1,14 @@
 # MechFEM
 
-**Source version: 0.8.0a1 (engineering development branch).** The latest published Windows and PyPI distributions may have different versions; check the download or package metadata. Tested build artifacts are also available through GitHub Actions.
+**Source version: 1.0.1rc1 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc1.md).
 
-**Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
+**Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
-**[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
+**[Download for Windows](https://github.com/revengeramh/MechFEM/releases)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
 <a href="docs/bridge-depth.md">
   <picture>
@@ -19,7 +19,7 @@
 
 [Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
 
-[Four comparisons with Abaqus/Standard 2023](docs/abaqus/) cover 28 values from a bridge, a space truss, a 3D cantilever and a pinned column. The input decks, numerical excerpts and Python checks are included.
+[Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
 
 ## Learn & test · 0.7.0
 
@@ -39,6 +39,23 @@
 
 **Sketch and reports** · [Dimension and constrain a sketch](docs/windows.md#precision-sketching), recover local drafts and [export PDF, Word or Excel reports](docs/windows.md#engineering-reports). Changing loads on a 100-node test frame took 5.49 ms per solve, down from 21.34 ms in our local benchmark. [Reproduce the measurement](docs/performance.md).
 
+## Expanded engineering and desktop tools
+
+- Spatial free vibration with consistent mass, signed load-combination
+  envelopes, exact simply-supported influence lines and moving axle trains,
+  uniaxial S-N fatigue with Miner damage, stable-path corotational truss and
+  isotropic elastoplastic material response.
+- MITC4 plate bending and Q4/MITC4 linear faceted shell analysis. The
+  Windows dialogs use specified template geometries; Python permits
+  valid element meshes. See [numerical validation](VALIDATION.md).
+- Reference material and section data, SI and US customary input
+  conversion, planar DXF centerline exchange and Abaqus INP export.
+- Home and recent recovery drafts, three appearance palettes, resizable
+  panels, physical deformation scale and playback, stress legends,
+  nominal catalog profile rendering, and PDF/Word/Excel reports for the
+  seven advanced analyses. Windows can check stable releases and verify a
+  downloaded setup's SHA-256 without executing it.
+
 ## What happens when the truss gets shallower?
 
 The **Bridge truss** example spans 6 m. A pin and roller support a 15 kN downward load at midspan. Keep the span, load and member sections fixed, then change the height of joints D and E together.
@@ -55,7 +72,7 @@ Halving the depth doubles the top chord force. The same bending moment must be r
 
 ## Try the Windows app
 
-Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/releases/latest). For the portable version, extract the entire folder before launching **MechFEM.exe**. Windows x64, .NET Framework 4.8 and WebView2 Runtime are required. Python is bundled.
+Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/releases). For the portable version, extract the entire folder before launching **MechFEM.exe**. Windows x64, .NET Framework 4.8 and WebView2 Runtime are required. Python is bundled.
 
 1. Choose **Bridge truss** and open **Axial**. Check the sign and magnitude of the force in DE.
 2. Select D and E in turn. Set each Y coordinate to 1 m, then compare the forces and the **Deflection** table with the last row above.
@@ -91,7 +108,7 @@ The example checks three depths against independent calculations and prints sign
 
 The Windows interface uses a [JavaScript planar static solver](src/mechfem/studio.html) and calls [Python for 3D statics, buckling and dynamics](windows/engine.py). The bridge case exercises both the Windows static implementation and the separate Python truss solver.
 
-**Scope.** The models assume linear elasticity and small displacements. Buckling is a linearized in-plane estimate. Dynamics uses the 2D sketch. The Windows interface uses one uniform symmetric section and accepts up to 100 nodes and 300 members. Self-weight must be entered as a load. An eigenvalue does not establish a safe working load. Pointwise yield comparisons are separate from the linear solver. No plastic redistribution or design-code checks are included.
+**Scope.** The ordinary beam, frame, truss, plate and shell models assume linear elasticity and small displacements. The separate nonlinear truss solver models rotating pin-jointed bars with small axial strains and an optional uniaxial isotropic-hardening law; it does not model general nonlinear frame/shell behavior or limit-point crossing. Buckling is a linearized in-plane estimate. Forced dynamics uses the 2D sketch; spatial free vibration is supported separately. The Windows sketch editors use shared section properties with up to 100 nodes and 300 members, and self-weight must be entered explicitly. No design-code approval, capacity or safety certification is implied.
 
 [Theory](docs/theory.md) · [Python guide](docs/python.md) · [Examples](examples/) · [Windows guide and build](docs/windows.md) · [Change log](CHANGELOG.md) · [Report an issue](https://github.com/revengeramh/MechFEM/issues)
 

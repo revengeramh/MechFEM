@@ -369,40 +369,45 @@ The automated tests cover:
 
 Passing automated tests confirms that the tested cases satisfy their specified assertions. It does not establish accuracy for every possible structural configuration.
 
-## 13. Current Validation Scope
+## 13. Expanded release-candidate numerical validation
 
-The current validation framework covers selected benchmark cases for:
+The historical beam, truss, frame, linear dynamics and visualization cases
+remain regression tests. The candidate adds separate analytical and numerical
+checks for the following scoped capabilities.
 
-- Euler-Bernoulli beam elements.
-- Two-dimensional truss elements.
-- Two-dimensional frame elements.
-- Linear static structural analysis.
-- Structural post-processing.
-- Beam mesh convergence.
-- Undamped modal analysis.
-- Consistent truss mass matrix assembly.
-- Linear transient dynamic analysis using Newmark-beta.
-- Harmonic force generation.
-- Linear frequency-domain response analysis.
-- Rayleigh damping formulation.
-- Numerical visualization.
+| Method | Independent or invariant check | Acceptance scope |
+|---|---|---|
+| 3D statics | Earlier Abaqus truss and cantilever results; global equilibrium | Shared-section linear truss and Euler–Bernoulli frame |
+| 3D modal | Axial, torsional and flexural frequencies, mass-normalization and mode orthogonality | Consistent mass; no prestress or forced 3D response |
+| Load combinations | Linear superposition; signed governing extrema | Fixed model and user-specified factors |
+| Influence/moving loads | Exact simply-supported reaction, shear and moment ordinates and events | Quasi-static axle loads with one-sided shear extrema |
+| Fatigue | Log-log interpolation, Goodman tensile correction, Miner summation | User-supplied uniaxial S-N data, no extrapolation or yield check |
+| Corotational truss | Exact two-bar equilibrium, rigid-motion/tangent checks | Small axial strain and stable force-controlled path |
+| Material nonlinearity | Uniaxial return mapping, hardening, reversed load history | Isotropic elastoplastic bars, no general plasticity model |
+| MITC4 plate | Rigid modes, constant-curvature/shear patches, energy, mesh convergence | Single sinusoidal mode below 0.3% center-deflection error at 16×16 in tested thin/thick cases |
+| Flat-facet shell | Six rigid modes, rotated invariance, flat-plate reduction, folded membrane patch | Faceted cylinder exact discrete membrane reference; below 0.5% error vs smooth reference at 32 facets |
+| Exchange | Actual five exported Abaqus/Standard 2023 jobs; DXF entity/units roundtrip | 20 nonzero exported values with maximum relative difference below 0.00001%; variable line loads use equivalent nodal loads |
 
-Transient frame analysis is supported through the frame dynamics functionality. Its accuracy should be assessed using additional independent structural benchmarks.
+See the actual [Abaqus export verification](docs/abaqus/exported/README.md),
+[Python analysis guide](docs/python.md), and tests/test_space_modal.py,
+tests/test_load_cases.py, tests/test_influence.py, tests/test_fatigue.py,
+tests/test_nonlinear.py, tests/test_plasticity.py, tests/test_plate.py,
+tests/test_shell.py and tests/test_abaqus_export.py. The release-candidate
+CI separately executes Python 3.9–3.15, Windows Python 3.15, JS/Python
+parity, Edge integration, native Windows executable and clean-runner
+installed/portable acceptance, wheel/sdist checks and installed example
+smoke tests. Office archives are checked against computed report tables.
+See the [roadmap audit](docs/roadmap-audit.md) for product limitations.
 
-The current validation results apply only to the configurations and assertions included in the automated test suite.
+## 14. Remaining independent validation
 
-## 14. Future Validation Activities
-
-Future validation work may include:
-
-- Three-dimensional structural benchmarks.
-- Plane stress and plane strain benchmark problems.
-- Nonlinear material behavior.
-- Geometric nonlinear analysis.
-- Additional transient dynamic benchmarks.
-- Independent frame dynamics benchmarks.
-- Additional frequency response benchmarks.
-- Comparison with established commercial and open-source FEM software.
+This is verification of selected numerical models, not certification for
+production design. Further independent multi-element nonlinear and
+plate/shell comparisons with external FEM codes, more load/boundary
+combinations, material testing, and design-code review are valuable next
+steps. Plane stress/strain continuum elements and general nonlinear
+frames or shells are not claimed. A commercial solver comparison of a few
+linear exported decks must not be extrapolated to all analyses.
 
 ---
 
