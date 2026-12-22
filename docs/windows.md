@@ -11,7 +11,7 @@ external browser tab, network service or account is needed. Choose a writable in
 
 ## Getting started
 
-The welcome panel can open the bridge example or the main workspace. The star link opens GitHub in your browser. No account action is automated. To revisit the greeting or undo **Don’t show again**, choose **Support → Show welcome message**. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
+The **Home** welcome panel opens a new 2D sketch, 3D analysis, photo reader, learning center, the example library or appearance settings. Recent local recovery drafts can be opened directly, or view the full recovery list. **Try bridge** opens the bridge example; **Get started** returns to the workspace. The star link opens GitHub in your browser; no account action is automated. Reopen Home any time, or choose **Support → Show welcome message**. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
 
 ## Learn & test
 
@@ -106,7 +106,7 @@ The solver uses the signed static member forces. Compression contributes destabi
 
 ## Appearance
 
-Use the **moon or sun** in the top bar to switch themes. The **sparkle or pause** button turns motion effects on or off. Both choices start from Windows preferences and are remembered across restarts and language changes.
+Use the **moon or sun** in the top bar to switch between the last dark palette and Ivory. **Appearance settings** offers three named palettes: Midnight (blue-black), Graphite (neutral charcoal) and Ivory (warm light), plus motion effects and Follow Windows preferences. The **sparkle or pause** button also turns effects on/off. Choices are remembered across restarts and language changes. Printed diagrams retain white paper.
 
 On **Solve**, a brief highlight traces the members. This is visual feedback only. For physical mode shapes, open **Vibration & dynamics**. With effects off, mode playback starts paused and **Play** remains available. Print and PDF output use a light background.
 

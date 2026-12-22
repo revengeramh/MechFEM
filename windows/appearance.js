@@ -16,6 +16,7 @@
     line: "M3 16h5v5H3zM16 3h5v5h-5zM8 16l8-8",
     split: "M2 12h7m6 0h7M12 3v3m0 12v3M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
     run: "M6 4l14 8-14 8Z",
+    settings: "M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2",
   };
   const icon = (name) =>
     '<svg aria-hidden="true" viewBox="0 0 24 24" class="toolIcon"><path d="' + icons[name] + '"/></svg>';
@@ -30,8 +31,19 @@
     button.setAttribute("aria-pressed", pressed);
     button.title = action;
   }
+  const palettes=["midnight","graphite","ivory"];
+  const paletteNames={midnight:"Midnight",graphite:"Graphite",ivory:"Ivory"};
+  function selectPalette(name) {
+    if(!palettes.includes(name))return;
+    localStorage.setItem(key("palette"),name);
+    localStorage.setItem(key("theme"),name==="ivory"?"light":"dark");
+    if(name!=="ivory")localStorage.setItem(key("lastDarkPalette"),name);
+    apply();
+  }
   function apply() {
-    prefs.theme = localStorage.getItem(key("theme")) || (dark.matches ? "dark" : "light");
+    const stored=localStorage.getItem(key("palette")),legacy=localStorage.getItem(key("theme"));
+    prefs.palette=palettes.includes(stored)?stored:legacy==="light"?"ivory":legacy==="dark"?"midnight":dark.matches?"midnight":"ivory";
+    prefs.theme=prefs.palette==="ivory"?"light":"dark";
     prefs.motion = localStorage.getItem(key("motion")) || (reduce.matches ? "off" : "on");
     if (!byId("effects")) return;
     const night = prefs.theme === "dark",
@@ -54,6 +66,8 @@
         ? title("خاموش کردن جلوه‌های حرکتی", "Disable motion effects")
         : title("روشن کردن جلوه‌های حرکتی", "Enable motion effects"),
     );
+    if(byId("paletteChoice"))byId("paletteChoice").value=prefs.palette;
+    if(byId("settingsMotion"))byId("settingsMotion").checked=moving;
     if (!moving) {
       document.querySelectorAll(".flow, .pulse").forEach((el) => el.remove());
       document
@@ -109,8 +123,8 @@
     apply();
     byId("theme").onclick = () => {
       const switchTheme = () => {
-        localStorage.setItem(key("theme"), prefs.theme === "dark" ? "light" : "dark");
-        apply();
+        const last=localStorage.getItem(key("lastDarkPalette"));
+        selectPalette(prefs.theme==="dark"?"ivory":last==="graphite"?"graphite":"midnight");
       };
       if (prefs.motion === "off" || !document.startViewTransition) return switchTheme();
       const rect = byId("theme").getBoundingClientRect();
@@ -124,6 +138,19 @@
       localStorage.setItem(key("motion"), prefs.motion === "on" ? "off" : "on");
       apply();
     };
+    const settings=document.createElement("dialog");settings.id="appearanceDialog";settings.setAttribute("aria-label",title("تنظیمات ظاهر","Appearance settings"));
+    settings.innerHTML='<button class="x" type="button" id="appearanceClose">×</button><h2>'+title("تنظیمات ظاهر","Appearance settings")+'</h2>'+
+      '<label>'+title("پوسته رنگی","Palette")+'<select id="paletteChoice">'+palettes.map(name=>'<option value="'+name+'">'+paletteNames[name]+'</option>').join("")+'</select></label>'+
+      '<div class="palettePreviews">'+palettes.map(name=>'<button type="button" data-palette-choice="'+name+'" class="palettePreview '+name+'"><span></span><b>'+paletteNames[name]+'</b></button>').join("")+'</div>'+
+      '<label><input id="settingsMotion" type="checkbox"> '+title("جلوه‌های حرکتی","Motion effects")+'</label><p class="sub">'+title("تنظیمات روی همین دستگاه ذخیره می‌شوند.","Preferences are saved on this device.")+'</p><button id="followSystem">'+title("پیروی از تنظیمات ویندوز","Follow Windows preferences")+'</button>';
+    document.body.append(settings);
+    byId("appearanceSettings").innerHTML=icon("settings");byId("appearanceSettings").setAttribute("aria-label",title("تنظیمات ظاهر","Appearance settings"));byId("appearanceSettings").title=title("تنظیمات ظاهر","Appearance settings");
+    byId("appearanceSettings").onclick=()=>{apply();settings.showModal();};
+    byId("appearanceClose").onclick=()=>settings.close();
+    byId("paletteChoice").onchange=e=>selectPalette(e.target.value);
+    settings.querySelectorAll("[data-palette-choice]").forEach(b=>b.onclick=()=>selectPalette(b.dataset.paletteChoice));
+    byId("settingsMotion").onchange=e=>{localStorage.setItem(key("motion"),e.target.checked?"on":"off");apply();};
+    byId("followSystem").onclick=()=>{for(const name of ["theme","palette","motion","lastDarkPalette"])localStorage.removeItem(key(name));apply();};
     for (const b of document.querySelectorAll("[data-tool], #run")) {
       b.insertAdjacentHTML("afterbegin", icon(b.dataset.tool || "run"));
     }

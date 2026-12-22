@@ -16,7 +16,7 @@ test("Windows appearance, localization and motion preserve the model", async () 
     assert.equal(await page.locator("#welcome").isVisible(), true);
     await page.click("#begin");
     const state = () => page.evaluate(() => ({ ...document.documentElement.dataset }));
-    assert.deepEqual(await state(), { theme: "dark", motion: "off" });
+    assert.deepEqual(await state(), { palette: "midnight", theme: "dark", motion: "off" });
     await page.selectOption("#preset", "7");
     await page.click("#run");
     assert.equal(await page.locator(".flow").count(), 0);
@@ -24,11 +24,11 @@ test("Windows appearance, localization and motion preserve the model", async () 
     const result = () => page.evaluate(() => JSON.stringify([m, ans.R, ans.peaks]));
     const before = await result();
     await page.click("#theme");
-    assert.deepEqual(await state(), { theme: "light", motion: "off" });
+    assert.deepEqual(await state(), { palette: "ivory", theme: "light", motion: "off" });
     await page.click("#effects");
     await page.click("#language");
     await page.waitForURL("**/english.html");
-    assert.deepEqual(await state(), { theme: "light", motion: "on" });
+    assert.deepEqual(await state(), { palette: "ivory", theme: "light", motion: "on" });
     assert.equal(await page.inputValue("#preset"), "7");
     assert.equal(await page.locator("#views .active").getAttribute("data-view"), "N");
     assert.equal(await result(), before);
@@ -60,4 +60,24 @@ test("Persian UI uses half-space and Persian yeh for ezafe after heh", () => {
     const content = fs.readFileSync(path.join(ui, file), "utf8");
     assert.doesNotMatch(content, /\u0647\u0654|\u06c0|\u0647\u200c\u064a/u, file);
   }
+});
+
+test("Three named palettes, home routes and recent drafts are real and preserve model",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({colorScheme:"dark",reducedMotion:"reduce"});page.setDefaultTimeout(20000);
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    assert.equal(await page.locator("#homeActions button").count(),6);await page.click("#homeExamples");await page.click('[data-example="7"]');
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.R,ans.peaks]));
+    await page.click("#appearanceSettings");await page.selectOption("#paletteChoice","graphite");
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.palette),"graphite");
+    assert.equal(await page.locator("#stage").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(29, 33, 37)");
+    await page.click("#appearanceClose");await page.click("#theme");assert.equal(await page.evaluate(()=>document.documentElement.dataset.palette),"ivory");
+    await page.click("#theme");assert.equal(await page.evaluate(()=>document.documentElement.dataset.palette),"graphite");assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.R,ans.peaks])),before);
+    await page.evaluate(()=>localDrafts.record("plane",m));await page.click("#home");assert.ok(await page.locator("#homeRecent .homeDraft").count()>0);await page.click("#begin");
+    await page.click("#home");await page.click("#homeSpatial");assert.equal(await page.locator("#spaceDialog").isVisible(),true);await page.keyboard.press("Escape");
+    await page.click("#language");await page.waitForURL("**/studio.html");assert.equal(await page.evaluate(()=>document.documentElement.dataset.palette),"graphite");
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
 });

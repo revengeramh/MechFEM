@@ -247,3 +247,20 @@ dialog#welcome {
     box-shadow: 0 3px 20px #efbc685e;
   }
 }
+
+@media screen {
+  dialog#welcome { width:min(850px,95vw);max-height:92vh; }
+  .homeGrid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0; }
+  .homeGrid button { display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:92px;text-align:start;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--ink,#183634);background:var(--paper,#faf7ee); }
+  .homeGrid button b { font-size:24px;color:var(--accent,#13625c); }
+  .homeGrid button span { font-weight:600; }
+  #homeRecent { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px; }
+  .homeDraft { text-align:start;overflow-wrap:anywhere; }
+  .homeExamplesGrid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+  .homeExamplesGrid button { text-align:start;padding:12px; }
+}
+@media screen and (max-width:560px) {
+  .homeGrid,.homeExamplesGrid,#homeRecent { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .homeGrid button { min-height:80px;padding:8px; }
+}
+@media screen { #welcome .sky svg { background:transparent!important; } }

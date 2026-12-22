@@ -29,7 +29,8 @@ for en in (False, True):
     buttons = (
         '<div class="appearance">'
         '<button id="theme" type="button"></button>'
-        '<button id="effects" type="button"></button></div>'
+        '<button id="effects" type="button"></button><button id="appearanceSettings" type="button"></button></div>'
+        '<button id="home">'+label("خانه","Home")+'</button>'
         '<button id="photo">'+label("حل از عکس","From photo")+'</button>'
         '<button id="ask">'+label("حل از روی متن","Word problem")+'</button>'
         '<button id="vibrate">'+label("ارتعاشات و دینامیک","Vibration & dynamics")+'</button>'
@@ -61,7 +62,7 @@ for en in (False, True):
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
     text = text.replace('</body>','<script src="version.js"></script><script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="catalog-data.js"></script><script src="catalog.js"></script><script src="units-data.js"></script><script src="units.js"></script><script src="interchange.js"></script><script src="abaqus.js"></script><script src="space.js"></script><script src="loadcases.js"></script><script src="influence.js"></script><script src="fatigue.js"></script><script src="nonlinear.js"></script><script src="plate.js"></script><script src="shell.js"></script><script src="strength.js"></script><script src="materials.js"></script><script src="academy.js"></script><script src="learn.js"></script></body>')
     # Fail the build rather than ship a panel script whose launcher is missing.
-    for launcher in ("theme", "effects", "photo", "ask", "vibrate", "language", "buckle", "space3", "loadCases", "influence", "fatigue", "nonlinear", "plate", "shell", "catalog", "units", "exchange", "support"):
+    for launcher in ("theme", "effects", "appearanceSettings", "home", "photo", "ask", "vibrate", "language", "buckle", "space3", "loadCases", "influence", "fatigue", "nonlinear", "plate", "shell", "catalog", "units", "exchange", "support"):
         if text.count(f'id="{launcher}"') != 1:
             raise RuntimeError(f"Expected exactly one {launcher} launcher in composed UI")
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
