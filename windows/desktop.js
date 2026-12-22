@@ -9,10 +9,11 @@ const authors =
   T("طراحی نرم‌افزار و دایرکتور", "Software Designer & Director") +
   '</small><br><b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></div>';
 const guide = [
+  ["از عکس تا مدل", "From photo to model", "عکس یک شکل را انتخاب کنید. برای تیر تک‌بار یا خرپای مثلثی، تشخیص آفلاین را بزنید. در حالت آنلاین با رضایت شما عکس برای تشخیص به OpenAI فرستاده می‌شود. قبل از حل، نقاط، تکیه‌گاه‌ها، واحدها و بارها را بررسی کنید.", "Select a close-up of one diagram. Scan simple beams or triangular trusses offline. Online vision sends the image to OpenAI only after confirmation. Check geometry, supports, units and loads before solving."],
   [
     "یک تیر را در یک دقیقه حل کنید",
     "Solve your first beam in a minute",
-    "نمونهٔ تیر ساده را باز کنید. روی گره B بزنید، نیروی قائم را به ‎−20 kN تغییر دهید و Enter بزنید. سهم هر تکیه‌گاه ۱۰ کیلونیوتن و لنگر وسط دهانه ۳۰ کیلونیوتن‌متر است. در «بررسی تعادل» ببینید چرا.",
+    "نمونه‌ی تیر ساده را باز کنید. روی گره B بزنید، نیروی قائم را به ‎−20 kN تغییر دهید و Enter بزنید. سهم هر تکیه‌گاه ۱۰ کیلونیوتن و لنگر وسط دهانه ۳۰ کیلونیوتن‌متر است. در «بررسی تعادل» ببینید چرا.",
     "Open the midspan example. Select B, set the vertical force to −20 kN and press Enter. Each support carries 10 kN and the midspan moment is 30 kN·m. Open Equilibrium to follow the calculation.",
   ],
   [
@@ -22,7 +23,7 @@ const guide = [
     "Choose Word problem, try a template and change its numbers. Check the span, units and load position before solving. Draw custom structures on the canvas.",
   ],
   [
-    "از صفحهٔ خالی تا سازه",
+    "از صفحه‌ی خالی تا سازه",
     "Sketch a model",
     "نوع مدل و «رسم از صفر» را انتخاب کنید. دو سر عضو را کلیک کنید یا بکشید. Shift راستا را قفل می‌کند. Esc به انتخاب برمی‌گردد. برای اتصال یا بار بین دو گره، عضو را تقسیم کنید. تقاطع بدون گره اتصال نیست.",
     "Choose the model type and New sketch. Click endpoints or drag. Hold Shift to align, Esc to select. Split members for intermediate loads or joints. Crossing lines do not connect automatically.",
@@ -30,13 +31,13 @@ const guide = [
   [
     "تکیه‌گاه و بار را بشناسید",
     "Choose supports and loads",
-    "مفصل دو حرکت را می‌بندد، غلتک زمینی فقط حرکت قائم را و گیردار دوران را هم. بار رو به پایین منفی است. بار گستردهٔ مثبت در تیر افقی به پایین است. در خرپا نیرو را فقط به گره بدهید.",
+    "مفصل دو حرکت را می‌بندد، غلتک زمینی فقط حرکت قائم را و گیردار دوران را هم. بار رو به پایین منفی است. بار گسترده‌ی مثبت در تیر افقی به پایین است. در خرپا نیرو را فقط به گره بدهید.",
     "A pin blocks both translations. A floor roller blocks vertical motion. A fixed end also blocks rotation. Downward point loads are negative. A positive distributed load on a horizontal beam acts downwards. Apply truss forces at joints.",
   ],
   [
     "پاسخ را بخوانید",
     "Read the results",
-    "در نمای محوری، مثبت کشش و منفی فشار است. از نوار زیر نمودار برای خواندن مقدار در فاصلهٔ دلخواه استفاده کنید. شکل تغییر یافته بزرگ‌نمایی شده است. برای تحلیل ارتعاش، چگالی و مقطع را کنترل کنید.",
+    "در نمای محوری، مثبت کشش و منفی فشار است. از نوار زیر نمودار برای خواندن مقدار در فاصله‌ی دلخواه استفاده کنید. شکل تغییر یافته بزرگ‌نمایی شده است. برای تحلیل ارتعاش، چگالی و مقطع را کنترل کنید.",
     "Positive axial force is tension and negative is compression. Move the slider under a diagram to inspect a section. Deformed shapes are magnified. Check section and density before vibration analysis.",
   ],
   [
@@ -218,7 +219,7 @@ $("ask").onclick = () => {
     T("حل مسئله", "Solve a problem") +
     '</h2><p class="sub">' +
     T(
-      "یک مسئلهٔ تک‌بار با واحدها بنویسید. این ابزار الگوهای زیر را می‌شناسد. برای هندسه‌های دیگر، از مدل فعلی استفاده کنید.",
+      "یک مسئله‌ی تک‌بار با واحدها بنویسید. این ابزار الگوهای زیر را می‌شناسد. برای هندسه‌های دیگر، از مدل فعلی استفاده کنید.",
       "Use a single load with units. The offline reader supports the templates below. For other geometries solve the current sketch.",
     ) +
     '</p><div class="row">' +
@@ -354,7 +355,7 @@ function inversePanel(review) {
   review.innerHTML =
     "<p>" +
     T(
-      "مؤلفهٔ انتخابی با مجهول جایگزین می‌شود. سایر بارهای موجود ثابت می‌مانند. مقادیر علامت‌دار وارد کنید. نیروی محوری مثبت کشش است.",
+      "مؤلفه‌ی انتخابی با مجهول جایگزین می‌شود. سایر بارهای موجود ثابت می‌مانند. مقادیر علامت‌دار وارد کنید. نیروی محوری مثبت کشش است.",
       "The unknown replaces the selected component. All other loads stay fixed. Enter signed values. Positive axial force means tension.",
     ) +
     '</p><div class="fields"><label>' +
@@ -368,7 +369,7 @@ function inversePanel(review) {
     "</select></label>" +
     field(T("مقدار معلوم", "Known value"), "given", 5) +
     '</div><button class="primary" id="identify">' +
-    T("محاسبهٔ مجهول", "Find unknown") +
+    T("محاسبه‌ی مجهول", "Find unknown") +
     '</button><div id="identified"></div>';
   const region = $("identified");
   for (const id of ["unknown", "measurement", "given"]) $(id).oninput = () => region.replaceChildren();
@@ -420,7 +421,7 @@ let pending = null,
   animation = null;
 function engine(payload) {
   if (!bridge)
-    return Promise.reject(Error(T("نسخهٔ نصب‌شده را اجرا کنید.", "Run the installed application.")));
+    return Promise.reject(Error(T("نسخه‌ی نصب‌شده را اجرا کنید.", "Run the installed application.")));
   if (pending) return Promise.reject(Error(T("محاسبه در حال اجراست.", "Calculation in progress.")));
   return new Promise((resolve, reject) => {
     pending = { resolve, reject };
@@ -432,6 +433,10 @@ bridge?.addEventListener("message", (e) => {
   const request = pending;
   pending = null;
   const errors = {
+    key:T("کلید شخصی OPENAI_API_KEY در ویندوز تنظیم نشده یا معتبر نیست. از تشخیص آفلاین استفاده کنید.","Set a valid OPENAI_API_KEY in Windows or use offline mode."),
+    network:T("پاسخ سرویس تصویر دریافت نشد. اتصال، مدل و اعتبار API را بررسی کنید.","Vision unavailable. Check connectivity, model and API billing."),
+    image:T("تصویر ناقص است. فقط یک شکل را برش دهید.","Incomplete image. Crop to a single diagram."),
+    ocr:T("بسته OCR زبان انگلیسی ویندوز در دسترس نیست.","Windows English OCR is unavailable."),
     fixed: T("درجه آزادی انتخاب‌شده مقید است.", "The selected direction is restrained."),
     parameters: T(
       "پارامترهای بار، زمان و میرایی را بررسی کنید.",

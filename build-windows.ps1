@@ -12,9 +12,8 @@ if (!$ReuseEngine) {
     if ($LASTEXITCODE) {throw "Engine build failed"}
 }
 $out=New-Item -ItemType Directory -Force dist/Windows
-if (!(Test-Path dist/Windows/Dynamics) -or !$ReuseEngine) {
-    Copy-Item dist/Dynamics $out.FullName -Recurse -Force
-}
+New-Item -ItemType Directory -Force dist/Windows/Dynamics | Out-Null
+Copy-Item dist/Dynamics/* dist/Windows/Dynamics -Recurse -Force
 Copy-Item LICENSE $out.FullName
 $license=python -c "import sys,pathlib; print(pathlib.Path(sys.base_prefix)/'LICENSE.txt')"
 Copy-Item $license dist/Windows/Dynamics/Python-LICENSE.txt
@@ -40,7 +39,26 @@ $g.Dispose()
 $bitmap.Dispose()
 python windows/compose.py
 if ($LASTEXITCODE) {throw "UI build failed"}
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll windows\Host.cs
+$meta="$env:WINDIR\System32\WinMetadata"
+$runtime="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+$refs=@('Foundation','Globalization','Media','Graphics','Storage') | ForEach-Object {"/reference:$meta\Windows.$_.winmd"}
+$refs+="/reference:$runtime\System.Runtime.WindowsRuntime.dll"
+$refs+="/reference:$runtime\System.Runtime.dll"
+$refs+="/reference:System.Web.Extensions.dll"
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll $refs windows\Host.cs windows\LocalReader.cs
 if ($LASTEXITCODE) {throw "Windows host build failed"}
+$payload = (Resolve-Path dist/Windows).Path
+$lines = @()
+foreach ($part in @('ui','Dynamics')) {
+    $folder = Join-Path $payload $part
+    foreach ($file in (Get-ChildItem $folder -Recurse -File)) {
+        $lines += 'Delete "$INSTDIR' + $file.FullName.Substring($payload.Length).Replace('$','$$') + '"'
+    }
+    foreach ($dir in (Get-ChildItem $folder -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending)) {
+        $lines += 'RMDir "$INSTDIR' + $dir.FullName.Substring($payload.Length).Replace('$','$$') + '"'
+    }
+    $lines += 'RMDir "$INSTDIR\' + $part + '"'
+}
+Set-Content dist/installed-files.nsh $lines -Encoding utf8
 $compiler=Start-Process -FilePath $MakeNSIS -ArgumentList '/V2','windows\Setup.nsi' -NoNewWindow -PassThru -Wait
 if ($compiler.ExitCode) {throw "Installer build failed"}

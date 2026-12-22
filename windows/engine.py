@@ -80,8 +80,13 @@ def calculate(request):
 
 if __name__ == "__main__":
     try:
-        data = json.loads(sys.stdin.buffer.read(500000))
-        print(json.dumps(calculate(data), allow_nan=False))
+        data = json.loads(sys.stdin.buffer.read(6000000))
+        if data.get("action") == "vision":
+            from vision import read_image
+            response = read_image(data)
+        else:
+            response = calculate(data)
+        print(json.dumps(response, allow_nan=False))
     except Exception as exc:
         code = str(exc)
-        print(json.dumps({"error":code if code in ("fixed","steps","parameters") else "invalid"}))
+        print(json.dumps({"error":code if code in ("fixed","steps","parameters","network","key","image") else "invalid"}))

@@ -281,3 +281,71 @@ html[lang="en"] .metrics small {
     box-shadow: none;
   }
 }
+#photoDialog {
+  width: min(1080px, 96vw);
+  max-height: 92vh;
+}
+.photoPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 12px;
+  margin-block: 14px;
+}
+.photoPair canvas,
+.photoPair svg {
+  width: 100%;
+  height: 264px;
+  object-fit: contain;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#scanInfo {
+  color: #79511c;
+  font-size: 18px;
+}
+.editable {
+  overflow: auto;
+  max-height: 255px;
+}
+.editable input {
+  width: 88px;
+}
+.editable select {
+  width: 115px;
+}
+.editable table {
+  direction: ltr;
+}
+#photoFile {
+  max-width: 260px;
+}
+#worked .eq {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#photo {
+  color: #f6d8a6;
+  border-color: #c5ac784d;
+}
+#photo:hover {
+  color: #182d37;
+}
+html[lang="fa"] :is(p, small, label, .sub, summary, #hint) {
+  line-height: 1.72;
+}
+@media (max-width: 1260px) {
+  header {
+    gap: 2px;
+  }
+  header button,
+  html[lang="en"] header button {
+    padding-inline: 6px;
+  }
+  header .spacer {
+    display: none;
+  }
+  header .logo {
+    margin-inline-end: 6px;
+  }
+}

@@ -79,7 +79,15 @@ class MechFEM : Form {
             busy=true;
             string result;
             string payload=e.WebMessageAsJson;
-            try { result=await Task.Run(()=>RunEngine(payload)); }
+            try {
+                var parser=new System.Web.Script.Serialization.JavaScriptSerializer {MaxJsonLength=6000000};
+                var args=parser.Deserialize<System.Collections.Generic.Dictionary<string,object>>(payload);
+                if ((string)args["action"]=="ocr") {
+                    result=await LocalReader.Read((string)args["image"]);
+                } else {
+                    result=await Task.Run(()=>RunEngine(payload));
+                }
+            }
             catch { result="{\"error\":\"invalid\"}"; }
             busy=false;
             if(!IsDisposed)web.PostWebMessageAsJson(result);
@@ -94,7 +102,7 @@ class MechFEM : Form {
     }
 
     string RunEngine(string input) {
-        if(input.Length>200000)throw new InvalidDataException();
+        if(input.Length>6000000)throw new InvalidDataException();
         var info = new ProcessStartInfo(Path.Combine(root,"Dynamics","Dynamics.exe")){
             UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true, RedirectStandardOutput=true
         };

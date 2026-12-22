@@ -6,6 +6,26 @@
 
 ## Windows application
 
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](releases/windows-v0.2.0.md)
+
+Choose a writable installation directory in Setup. In **From photo**, drop
+one cropped, level image. The Windows OCR path looks for a horizontal beam
+with a single downward load or a symmetric triangular truss. It infers a
+support template and may estimate distances from pixels. Check every
+value in the editable preview before solving. The worked solution shows
+load resultants, support equilibrium, joint equations or member diagrams,
+and the numerical balance check.
+
+Online recognition is optional. Set a personal OPENAI_API_KEY in the Windows
+user environment, restart MechFEM and confirm each image submission. This
+sends a JPEG to the OpenAI Responses API and may incur charges. The default
+model is gpt-4.1, configurable via MECHFEM_VISION_MODEL. No credentials
+ship with the program. The model proposes geometry and loads only. Local
+numerical code computes results. Check the [image input guide](https://developers.openai.com/api/docs/guides/images-vision)
+and [structured output guide](https://developers.openai.com/api/docs/guides/structured-outputs)
+for model compatibility. Never commit keys or source photos.
+
+
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
 works by extracting the entire folder and launching MechFEM.exe.
@@ -39,7 +59,7 @@ NumPy and PyInstaller, the extracted Microsoft.Web.WebView2 NuGet package
 python -m pip install -e ".[test,visualization]" pyinstaller
 ./build-windows.ps1 -WebViewSDK C:\SDK\WebView2 -MakeNSIS C:\NSIS\Bin\makensis.exe
 python -m pytest
-node --test tests/studio.test.cjs
+node --test tests/studio.test.cjs tests/photo.test.cjs
 $check = Start-Process dist/Windows/MechFEM.exe -ArgumentList '--self-test' -Wait -PassThru
 $check.ExitCode
 ```
