@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc1 candidate notes](../releases/windows-v1.0.1rc1.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc2 candidate notes](../releases/windows-v1.0.1rc2.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -72,6 +72,9 @@ result tabs. Choose a member and station (x/L), then a top or bottom extreme
 fiber. The panel follows the live analysis and reports signed N, V and M,
 local normal/shear stress, principal stresses, von Mises and Tresca, and a
 rotatable Mohr circle without copying loads into a separate calculator.
+The active station is marked on the sketch. A signed normal-stress diagram
+shows the two extreme fibers; for a confirmed rectangular section the
+parabolic shear diagram and selected point are displayed too.
 For a truss, only uniform axial stress is used. To evaluate interior shear,
 explicitly confirm a solid rectangular section: A, I and c must agree with
 that geometry, otherwise the calculation is blocked. A new section resets

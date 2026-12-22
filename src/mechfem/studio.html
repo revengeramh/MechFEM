@@ -1559,6 +1559,7 @@
         const display = {factor: deformationMagnification((ans?.peaks.D || 0)/1000,z,46,scaleMode,$("deformScale").valueAsNumber),phase:deformPlayback.phase()};
         svg.innerHTML = sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, false, display);
         window.sketchWorkspace?.onDraw();
+        window.memberStressView?.onDraw();
       }
       $("deformScaleMode").onchange = draw;
       $("deformScale").oninput = draw;

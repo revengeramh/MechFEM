@@ -9,6 +9,7 @@ from windows.version import file_version, read_version
     ("1.0.0rc1", "1.0.0.0"),
     ("1.0.0", "1.0.0.0"),
     ("1.0.1rc1", "1.0.1.0"),
+    ("1.0.1rc2", "1.0.1.0"),
 ])
 def test_version_read_and_windows_metadata(tmp_path, version, expected):
     (tmp_path / "pyproject.toml").write_text(f'[project]\nversion = "{version}"\n')

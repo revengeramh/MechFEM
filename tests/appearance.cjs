@@ -122,3 +122,30 @@ test("Offline searchable Help Center supports both languages and contextual memb
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("Capture verified engineering workspace previews for review",{
+  skip:!process.env.MECHFEM_SCREENSHOTS
+},async()=>{
+  const fs=require("node:fs");const output=process.env.MECHFEM_SCREENSHOTS;
+  fs.mkdirSync(output,{recursive:true});
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:"dark",reducedMotion:"reduce"});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.selectOption("#preset","0");
+    assert.equal(await page.locator("#workspaceRibbon").isVisible(),true);
+    await page.screenshot({path:path.join(output,"sketch-en.png"),fullPage:true});
+    await page.locator("#material > summary").click();
+    await page.locator("#material details > summary").click();
+    await page.fill("#width","100");await page.fill("#height","200");await page.click("#rect");
+    await page.click("#msOpen");await page.check("#msRect");await page.fill("#msHeight","30");await page.fill("#msYield","250");
+    assert.equal(await page.locator("#msError").textContent(),"");assert.ok(await page.locator("#msDistribution line").count()>0);
+    await page.locator("#memberStress").screenshot({path:path.join(output,"member-stress-en.png")});
+    await page.click("#msHelpButton");assert.equal(await page.locator("#guide").isVisible(),true);
+    await page.locator("#guide").screenshot({path:path.join(output,"help-en.png")});
+    await page.click("#close");await page.click("#language");await page.waitForURL("**/studio.html");
+    await page.screenshot({path:path.join(output,"sketch-fa.png"),fullPage:true});
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

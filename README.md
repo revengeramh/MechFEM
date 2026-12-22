@@ -1,6 +1,6 @@
 # MechFEM
 
-**Source version: 1.0.1rc1 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc1.md).
+**Source version: 1.0.1rc2 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc2.md).
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
 
@@ -40,6 +40,15 @@
 **Sketch and reports** · [Dimension and constrain a sketch](docs/windows.md#precision-sketching), recover local drafts and [export PDF, Word or Excel reports](docs/windows.md#engineering-reports). Changing loads on a 100-node test frame took 5.49 ms per solve, down from 21.34 ms in our local benchmark. [Reproduce the measurement](docs/performance.md).
 
 ## Expanded engineering and desktop tools
+
+The refined sketch workspace groups engineering commands, allows view-only
+pan and zoom, and follows selected-member results. The contextual stress
+panel integrates the live solver's N/V/M with Mohr circle, normal-stress
+distribution and optional confirmed rectangular-section shear. A searchable
+offline Help Center is built from the full bilingual manuals. See
+[quality audit](docs/quality-audit.md), [Windows guide](docs/windows.md) and
+[Persian manual](GUIDE-FA.md).
+
 
 - Spatial free vibration with consistent mass, signed load-combination
   envelopes, exact simply-supported influence lines and moving axle trains,

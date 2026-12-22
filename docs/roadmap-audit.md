@@ -1,4 +1,4 @@
-# Expanded roadmap audit — 1.0.1rc1
+# Expanded roadmap audit — 1.0.1rc2
 
 This is an unpublished release candidate. Source, installer and Python
 package share a candidate version. The earlier 1.0.0 distribution was
@@ -79,6 +79,12 @@ continuum elements are not claimed. See [validation](../VALIDATION.md).
 | Abaqus INP | SI exported T2D2/T3D2/B23/B33 models; uniform true DLOAD, opt-in equivalent nodal loads for varying loads | Five actually solved Abaqus 2023 decks with 20 nonzero compared results, max relative difference <0.00001%; not arbitrary Abaqus interoperability |
 | Update check and delivery | Automatic optional stable-release check + user-selected, checksum-verified installer download | Native local fixture tests; live network behavior depends on GitHub reachability. No unsigned automatic execution |
 | Digital signature | Opt-in Authenticode signing and verification path, explicit unsigned-publication gate | Actual trusted publisher signing is **pending a valid authorized credential**. No signature is claimed for unsigned candidates |
+
+## Refinement candidate
+
+The `rc2` workspace adds live member-point stress and Mohr circle, signed
+stress diagrams, organized sketch controls, non-editing pan/zoom and
+offline searchable bilingual Help. See [quality audit](quality-audit.md).
 
 ## Release gate
 

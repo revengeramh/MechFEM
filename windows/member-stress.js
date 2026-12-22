@@ -15,7 +15,7 @@
       </div>
       <p class="sub" id="msAssumption"></p><p class="error" id="msError" role="status"></p>
       <div class="msResult"><div id="msTable" class="scrollTable" dir="ltr"></div>
-       <svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg></div>
+       <svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg></div><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg>
       <button id="msReport">${T("گزارش تنش نقطه‌ای","Point stress report")}</button>
     </div>`;
   $("output").after(panel);
@@ -36,10 +36,43 @@
       label(450,114,"σ (MPa)")+label(250,15,"τ (MPa)")+label(145,245,"σ₂ = "+show(o.q))+label(355,245,"σ₁ = "+show(o.p))+
       label(250,258,"C = "+show(c)+" MPa");
   }
+  function distribution(o,height,rectangle){
+    const y=h=>112-h*.8,ns=Math.max(Math.abs(o.normalTop),Math.abs(o.normalBottom),1e-12),
+      ss=Math.max(Math.abs(o.peakShear||0),1e-12),X=v=>160+110*v/ns,Q=v=>480+110*v/ss;
+    const label=(x,y,v)=>`<text x="${x}" y="${y}" text-anchor="middle">${v}</text>`;
+    const line=(x,y,a,b,color,w=1.5)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${color}" stroke-width="${w}"/>`;
+    const dot=(x,y,color)=>`<circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`;
+    const n=o.normalTop*(height+100)/200+o.normalBottom*(100-height)/200;
+    let html=label(160,20,"σx (MPa)")+line(160,32,160,192,"#8296a0")+line(30,112,290,112,"#8296a055")+
+      line(X(o.normalTop),32,X(o.normalBottom),192,"#279e90",3)+dot(X(n),y(height),"#e6a034")+
+      label(160,208,T("بالا: ","Top: ")+show(o.normalTop)+" · "+T("پایین: ","Bottom: ")+show(o.normalBottom))+
+      label(480,20,"τxy (MPa)");
+    if(rectangle){
+      const pts=Array.from({length:41},(_,i)=>{const h=-100+i*5;return Q(o.peakShear*(1-(h/100)**2))+","+y(h);}).join(" ");
+      html+=line(480,32,480,192,"#8296a0")+line(340,112,620,112,"#8296a055")+
+        `<polyline points="${pts}" fill="none" stroke="#279e90" stroke-width="3"/>`+
+        dot(Q(o.shear),y(height),"#e6a034")+label(480,208,"τ(y=0) = "+show(o.peakShear));
+    }else html+=label(480,112,T("هندسه لازم است","Geometry required"))+label(480,135,T("فقط تار بیرونی","Extreme fiber only"));
+    return html;
+  }
+  function renderMarker(){
+    svg.querySelector("#memberStressMarker")?.remove();
+    if(!panel.open||!snapshot||previousAns!==ans)return;
+    const i=+$("msMember").value,e=m.edges[i],p=$("msStation").valueAsNumber/100;
+    if(!e||!Number.isFinite(p)||p<0||p>1)return;
+    const a=point(m.nodes[e[0]]),b=point(m.nodes[e[1]]),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+    if(!L)return;
+    let x=a[0]+p*dx,y=a[1]+p*dy;
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="memberStressMarker";g.setAttribute("pointer-events","none");
+    const l=document.createElementNS(g.namespaceURI,"line");l.setAttribute("x1",x+dy/L*10);l.setAttribute("y1",y-dx/L*10);l.setAttribute("x2",x-dy/L*10);l.setAttribute("y2",y+dx/L*10);l.setAttribute("stroke","#e6a034");l.setAttribute("stroke-width","3");
+    const dot=document.createElementNS(g.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r","4");dot.setAttribute("fill","#e6a034");g.append(l,dot);svg.append(g);
+  }
+  window.memberStressView={onDraw:renderMarker};
+  panel.addEventListener("toggle",renderMarker);
   function calculate(){
-    snapshot=null;$("msReport").disabled=true;
+    snapshot=null;$("msReport").disabled=true;renderMarker();
     const tr=m?.kind==="truss",index=+$("msMember").value,member=ans?.members[index];
-    $("msError").textContent="";$("msTable").replaceChildren();$("msCircle").replaceChildren();
+    $("msError").textContent="";$("msTable").replaceChildren();$("msCircle").replaceChildren();$("msDistribution").replaceChildren();$("msDistribution").hidden=tr;
     if(!member)return;
     const p=$("msStation").valueAsNumber,angle=$("msAngle").valueAsNumber,S=$("msYield").value===""?null:$("msYield").valueAsNumber;
     const rectangle=!tr&&$("msRect").checked,height=rectangle?$("msHeight").valueAsNumber:+$("msFiber").value;
@@ -53,23 +86,23 @@
     try{
       const f=member.at(p*member.L/100),o=Strength.memberPoint(m.kind,m.section,f,height,rectangle,angle,S);
       const quantities=[["x (m)",f.x],["N (kN)",f.N],...(tr?[]:[["V (kN)",f.V],["M (kN·m)",f.M]]),
-        ["σx (MPa)",o.sx],["τxy (MPa)",o.shear],["σ₁ (MPa)",o.p],["σ₂ (MPa)",o.q],
+        ["σx (MPa)",o.sx],["τxy (MPa)",o.shear],...(tr?[]:[["σ top (MPa)",o.normalTop],["σ bottom (MPa)",o.normalBottom],...(rectangle?[["τ(y=0) (MPa)",o.peakShear]]:[])]),["σ₁ (MPa)",o.p],["σ₂ (MPa)",o.q],
         ["τmax, 3D (MPa)",o.absolute],["von Mises (MPa)",o.vm],["Tresca (MPa)",o.tr],
         ["σx′ (MPa)",o.xp],["σy′ (MPa)",o.yp],["τ′ (MPa)",o.tp],...(S===null?[]:[["n VM",o.nVM],["n Tresca",o.nT]])];
       $("msTable").innerHTML=table(["Quantity","Value"],quantities.map(([k,v])=>[k,show(v)]));
-      $("msCircle").innerHTML=circle(o);
+      $("msCircle").innerHTML=circle(o);if(!tr)$("msDistribution").innerHTML=distribution(o,height,rectangle);
       const inputs=[["Member",memberName(m.edges[index])],["x/L (%)",p],["y/c (%)",tr?"—":height],["θ (°)",angle],["A (cm²)",m.section[1]],["I (cm⁴)",m.section[2]],["c (mm)",m.section[3]],["Section model",tr?"Truss":rectangle?"Confirmed solid rectangle":"Extreme fiber"],...(S===null?[]:[["Yield (MPa)",S]])];
       snapshot={title:T("تنش نقطه‌ای عضو و دایره مور","Member point stress and Mohr circle"),model:{kind:m.kind},inputs,
         sections:[["Point stress",T("نتایج نقطه‌ای","Point results"),["Quantity","Value"],quantities]],
         steps:[$("msAssumption").textContent,"σx = N/A − My/I",...(rectangle?["τxy = −3V/(2A)(1 − (y/c)²)"]:[]),"C = (σx + σy)/2; R = hypot((σx − σy)/2, τxy)"],
-        note:T("فقط ارزیابی نقطه‌ای مدل خطی؛ ضریب تسلیم کنترل ایمنی سازه یا آیین‌نامه نیست.","Pointwise linear-model evaluation; yield ratio is not structural safety or design-code approval."),figures:[["#msCircle","Mohr circle"]]};
-      $("msReport").disabled=false;
+        note:T("فقط ارزیابی نقطه‌ای مدل خطی؛ ضریب تسلیم کنترل ایمنی سازه یا آیین‌نامه نیست.","Pointwise linear-model evaluation; yield ratio is not structural safety or design-code approval."),figures:[["#msCircle","Mohr circle"],...(!tr?[["#msDistribution","Section stress diagram"]]:[])]};
+      $("msReport").disabled=false;renderMarker();
     }catch(e){$("msError").textContent=e.message==="sectionGeometry"?T("A، I و c با مقطع مستطیلی توپر سازگار نیستند. حالت تار بیرونی را انتخاب کنید یا مدل مقطع را اصلاح کنید.","A, I and c are inconsistent with a solid rectangle. Use an extreme fiber or correct the section properties."):T("تنش نقطه‌ای قابل محاسبه نیست. ورودی‌ها را بررسی کنید.","Point stress unavailable. Check the inputs.");}
   }
   function sync(force=false){
     const ready=Boolean(ans?.members.length);open.disabled=!ready;$("msBody").hidden=!ready;
     $("msHelp").textContent=ready?T("از نتیجه حل فعلی استفاده می‌کند؛ عضو و موقعیت را تغییر دهید.","Uses the live solved model; select a member and station."):T("ابتدا مدل پایدار را حل کنید.","Solve a stable model first.");
-    if(!ready){snapshot=null;$("msReport").disabled=true;previousAns=null;return;}
+    if(!ready){snapshot=null;$("msReport").disabled=true;previousAns=null;renderMarker();return;}
     const section=JSON.stringify([m.kind,m.section]),selection=JSON.stringify(sel);
     if(section!==previousSection){$("msRect").checked=false;previousSection=section;}
     if(force||previousAns!==ans||previousSelection!==selection){

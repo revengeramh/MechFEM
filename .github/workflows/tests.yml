@@ -90,6 +90,13 @@ jobs:
       - run: python windows/compose.py
       - run: npm install --no-save --package-lock=false playwright-core@1.66.1
       - run: node --test --test-concurrency=1 tests/appearance.cjs tests/draft.cjs tests/learning.cjs
+        env:
+          MECHFEM_SCREENSHOTS: dist/ui-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-candidate-preview
+          if-no-files-found: error
+          path: dist/ui-review/
 
   windows-native:
     name: Build and verify native Windows executable

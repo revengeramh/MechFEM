@@ -285,7 +285,7 @@ function reportFigure(mode, source, selector) {
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("width", width);
   copy.setAttribute("height", height);
-  if (!selector) copy.querySelectorAll(".flow,#preview,#dots,rect[fill^='url'],#marker").forEach((v) => v.remove());
+  if (!selector) copy.querySelectorAll(".flow,#preview,#dots,rect[fill^='url'],#marker,#memberStressMarker").forEach((v) => v.remove());
   copy
     .querySelectorAll("text")
     .forEach((t) =>

@@ -615,8 +615,15 @@ test("Contextual Mohr circle follows live selected member and validates section 
     await page.fill("#msYield","250");assert.match(await page.locator("#msTable").textContent(),/n VM/);
     await page.fill("#msStation","101");assert.equal(await page.locator("#msReport").isDisabled(),true);
     await page.fill("#msStation","25");assert.equal(await page.locator("#msReport").isDisabled(),false);
-    await checkAnalysisReport(page,"#msReport",1,2);
+    assert.equal(await page.locator("#memberStressMarker").count(),1);
+    assert.ok(await page.locator("#msDistribution line").count()>0);
+    await checkAnalysisReport(page,"#msReport",2,2);
     assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
+    const shear=async()=>Number(await page.locator("#msTable tr").filter({hasText:"τxy (MPa)"}).locator("td").last().textContent());
+    const priorShear=await shear();
+    await page.evaluate(()=>update(()=>m.nodes[1][4]*=2));
+    await page.waitForFunction(old=>Math.abs(Number([...document.querySelectorAll("#msTable tr")].find(r=>r.textContent.includes("τxy (MPa)")).lastElementChild.textContent)-2*old)<1e-6,priorShear);
+    assert.equal(await page.locator("#msReport").isDisabled(),false);
     await page.evaluate(()=>{m.section[2]=5000;refresh();});
     await page.waitForFunction(()=>!document.querySelector("#msRect").checked);
     await page.check("#msRect");assert.match(await page.locator("#msError").textContent(),/inconsistent/);

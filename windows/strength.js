@@ -154,7 +154,10 @@ const Strength = (() => {
     }
     const o=stress(sx,0,shear,angle,yieldStrength??1);
     requireValue(Number.isFinite(sx)&&Number.isFinite(shear)&&Object.entries(o).every(([k,v])=>v===null||Number.isFinite(v)||(["nVM","nT"].includes(k)&&v===Infinity)));
-    return {sx,sy:0,shear,...o,nVM:yieldStrength===null?null:o.nVM,nT:yieldStrength===null?null:o.nT,
+    const axial=force.N*1000/area, bending=kind==="truss"?0:force.M*1e6*outer/inertia;
+    requireValue([axial-bending,axial+bending].every(Number.isFinite)&&(!rectangle||Number.isFinite(1500*force.V/area)));
+    return {sx,sy:0,shear,...o,normalTop:axial-bending,normalBottom:axial+bending,
+      peakShear:kind==="truss"?0:rectangle?-1500*force.V/area:null,nVM:yieldStrength===null?null:o.nVM,nT:yieldStrength===null?null:o.nT,
       rectangularMatch:matches,width:b,height:h};
   }
   return { solve, stress, section, memberPoint };

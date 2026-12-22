@@ -2,6 +2,21 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.1rc2 · unpublished refinement candidate
+
+- Reorganized sketch commands into a responsive ribbon, with viewport pan,
+  grid visibility, persistent ribbon state, resizable drawing space and
+  contextual member shortcuts.
+- Added live member-point Mohr circle, signed normal/shear stress, optional
+  yield ratios, stress distribution, station marker and report exports.
+  Interior shear is allowed only for explicitly confirmed consistent
+  rectangular geometry; no copied or guessed member forces.
+- Added comprehensive bilingual offline searchable Help, F1 and contextual
+  guidance, detailed tutorials and troubleshooting.
+- Added analytical/interaction checks, corrected tiny-view grid behavior,
+  updated repository release status and added actual Windows UI preview
+  capture. No stable publication or publisher signature is claimed.
+
 ## 1.0.1rc1 · unpublished release candidate
 
 - Completed the expanded 0.8/0.9 engineering roadmap within the documented scopes: spatial consistent-mass modal analysis, load combinations, exact moving-load envelopes, stress-life fatigue, geometric and uniaxial material nonlinearity, MITC4 plate bending and linear faceted shells.
