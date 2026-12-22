@@ -2,10 +2,16 @@ Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
-VIProductVersion "0.7.1.0"
+!ifndef MECHFEM_VERSION
+  !error "MECHFEM_VERSION must be provided by build-windows.ps1"
+!endif
+!ifndef MECHFEM_FILE_VERSION
+  !error "MECHFEM_FILE_VERSION must be provided by build-windows.ps1"
+!endif
+VIProductVersion "${MECHFEM_FILE_VERSION}"
 VIAddVersionKey "ProductName" "MechFEM"
 VIAddVersionKey "FileDescription" "MechFEM installer"
-VIAddVersionKey "FileVersion" "0.7.1"
+VIAddVersionKey "FileVersion" "${MECHFEM_VERSION}"
 VIAddVersionKey "LegalCopyright" "AmirMasouD Hadi"
 Name "MechFEM"
 OutFile "..\dist\MechFEM-Setup.exe"
@@ -44,7 +50,7 @@ Section
   CreateShortcut "$SMPROGRAMS\MechFEM.lnk" "$INSTDIR\MechFEM.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayName" "MechFEM"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayVersion" "0.7.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayVersion" "${MECHFEM_VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "DisplayIcon" "$INSTDIR\MechFEM.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MechFEM" "Publisher" "AmirMasouD Hadi"
 SectionEnd

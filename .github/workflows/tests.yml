@@ -111,3 +111,31 @@ jobs:
           if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
           ./build-windows.ps1 -WebViewSDK $sdk -MakeNSIS $nsis
           ./windows/verify-native.ps1
+          7z t dist/MechFEM-Setup.exe
+          if ($LASTEXITCODE) {throw 'Setup failed integrity check'}
+          7z a -tzip dist/MechFEM-Portable.zip ./dist/Windows/*
+          if ($LASTEXITCODE) {throw 'ZIP failed'}
+          Get-FileHash dist/MechFEM-Setup.exe,dist/MechFEM-Portable.zip | ForEach-Object { $_.Hash.ToLower()+'  '+(Split-Path $_.Path -Leaf) } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-candidate
+          if-no-files-found: error
+          path: |
+            dist/MechFEM-Setup.exe
+            dist/MechFEM-Portable.zip
+            dist/SHA256SUMS.txt
+
+  windows-distribution:
+    name: Fresh runner Windows distribution acceptance
+    needs: windows-native
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-candidate
+          path: candidate
+      - name: Verify the delivered distributions
+        shell: pwsh
+        run: ./windows/verify-distribution.ps1 -Artifacts candidate

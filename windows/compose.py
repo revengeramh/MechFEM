@@ -2,10 +2,12 @@
 from pathlib import Path
 import json
 import re
+from version import read_version
 
 root = Path(__file__).resolve().parent
 out = root.parent / "dist/Windows/ui"
 out.mkdir(parents=True, exist_ok=True)
+(out/"version.js").write_text("const APP_VERSION = " + json.dumps(read_version()) + ";\n", encoding="utf-8")
 base = (root.parent/"src/mechfem/studio.html").read_text(encoding="utf8")
 base = re.sub(r'<dialog id="guide">.*?</dialog>', '', base, flags=re.S)
 base = re.sub(r'<title>.*?</title>', '<title>MechFEM</title>', base)
@@ -48,7 +50,7 @@ for en in (False, True):
     <footer>''' + label("طراحی نرم‌افزار و دایرکتور","Software Designer & Director") + ''' · <b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></footer>
     <dialog id="guide"><button id="close">×</button><div id="guideContent"></div></dialog>
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
-    text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="space.js"></script><script src="strength.js"></script><script src="materials.js"></script><script src="academy.js"></script><script src="learn.js"></script></body>')
+    text = text.replace('</body>','<script src="version.js"></script><script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="space.js"></script><script src="strength.js"></script><script src="materials.js"></script><script src="academy.js"></script><script src="learn.js"></script></body>')
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
 for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js","extras.js","space.js","extras.css","design.css","draft.js","report.js","solid.js","strength.js","materials.js","materials.css","academy.js","learn.js","learn.css"]:
     (out/asset).write_bytes((root/asset).read_bytes())

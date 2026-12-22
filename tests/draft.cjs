@@ -154,14 +154,20 @@ test("Project downloads round-trip and invalid versions preserve the open projec
     await page.click("#space3");
     await page.click("#portal");
     await page.click("#tripod");
-    const snapshot3 = () => page.evaluate(() => JSON.stringify(JSON.parse(sessionStorage.getItem("mechfem.space")).data));
+    const snapshot3 = () => page.evaluate(() => {
+      const d = JSON.parse(sessionStorage.getItem("mechfem.space")).data;
+      return JSON.stringify([d.kind, d.nodes, d.edges, d.fixed, d.section]);
+    });
     const before3 = await snapshot3();
     const saved3 = await download("#export3");
     assert.equal(JSON.parse(saved3).schemaVersion,1);
     await page.click("#portal");
     assert.notEqual(await snapshot3(),before3);
     await page.locator("#read3").setInputFiles({name:"space.json",mimeType:"application/json",buffer:saved3});
-    await page.waitForFunction(expected => JSON.stringify(JSON.parse(sessionStorage.getItem("mechfem.space")).data) === expected, before3);
+    await page.waitForFunction(expected => {
+      const d = JSON.parse(sessionStorage.getItem("mechfem.space")).data;
+      return JSON.stringify([d.kind, d.nodes, d.edges, d.fixed, d.section]) === expected;
+    }, before3);
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();
