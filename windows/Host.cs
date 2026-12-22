@@ -103,8 +103,28 @@ class MechFEM : Form {
                 return;
             }
             if(e.WebMessageAsJson=="\"pdf\""){
-                if(verify)return;
                 bool ok=false;
+                if(verify) {
+                    var path=Path.Combine(Path.GetTempPath(),"MechFEM-"+Guid.NewGuid().ToString("N")+".pdf");
+                    try {
+                        var settings=env.CreatePrintSettings();
+                        settings.ShouldPrintBackgrounds=true;
+                        settings.ShouldPrintHeaderAndFooter=false;
+                        settings.PageWidth=8.2677;
+                        settings.PageHeight=11.6929;
+                        ok=await web.PrintToPdfAsync(path,settings);
+                        if(ok) {
+                            using(var file=File.OpenRead(path)) {
+                                var header=new byte[5];
+                                ok=file.Length>1024 && file.Read(header,0,header.Length)==5
+                                    && Encoding.ASCII.GetString(header)=="%PDF-";
+                            }
+                        }
+                    } catch { ok=false; }
+                    finally { try { File.Delete(path); } catch {} }
+                    if(!IsDisposed) await web.ExecuteScriptAsync("window.nativePdfResult="+(ok?"true":"false")+";window.pdfFinished(window.nativePdfResult)");
+                    return;
+                }
                 try {
                     using(var dlg=new SaveFileDialog {FileName="MechFEM-report.pdf",Filter="PDF |*.pdf"}) {
                         if(dlg.ShowDialog(this)==DialogResult.OK) {
@@ -139,7 +159,7 @@ class MechFEM : Form {
         };
         if(verify){
             Environment.ExitCode=2;
-            var timer=new Timer{Interval=30000};
+            var timer=new Timer{Interval=60000};
             timer.Tick+=(s,e)=>{timer.Stop(); Close();};
             timer.Start();
         }

@@ -770,6 +770,16 @@ if (checking && bridge) {
     if (Math.abs(column.factors[0] - 175.46) > .001) throw Error("buckling");
     const space = await engine({action:"space", model:spaceExample("truss3")});
     if (Math.abs(space.u[3][2] + 2.3077311e-5) > 1e-11) throw Error("space");
+    // Exercise the real WebView2 PDF export without opening a Save dialog.
+    replace(examples[7][1]);
+    await engineeringReport("plane");
+    if (!document.querySelector("#previewReport img")) throw Error("report");
+    window.nativePdfResult = undefined;
+    $("toPdf").click();
+    const deadline = Date.now() + 20000;
+    while (window.nativePdfResult === undefined && Date.now() < deadline)
+      await new Promise(resolve => setTimeout(resolve, 100));
+    if (window.nativePdfResult !== true) throw Error("pdf");
     bridge.postMessage("verified");
   })().catch(() => bridge.postMessage("failed"));
 }

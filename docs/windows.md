@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Public 0.7.1 release notes](../releases/windows-v0.7.1.md) · [Unpublished 1.0.0rc1 candidate notes](../releases/windows-v1.0.0rc1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -166,7 +166,7 @@ $check.ExitCode
 
 The installer is dist/MechFEM-Setup.exe. The native smoke test runs the
 question templates, inverse load calculation all three dynamics modes, a pinned column and a space truss.
-An exit code of zero indicates success. CI uses `windows/verify-native.ps1` to enforce the native check with a bounded timeout. The static interface is assembled
+An exit code of zero indicates success. The release-candidate native smoke also exercises WebView2 PDF printing to a temporary file and checks the PDF signature. The CI distribution check verifies checksums, runs the extracted portable and installed executable without Python in PATH, and checks that uninstall preserves a project file. CI uses `windows/verify-native.ps1` to enforce the native check with a bounded timeout. The static interface is assembled
 from src/mechfem/studio.html and the localized resources in windows/.
 When editing Persian strings, keep windows/en.json in sync.
 
@@ -184,3 +184,13 @@ node --test tests/appearance.cjs tests/draft.cjs tests/learning.cjs
 - **Mechanics** — The direct stiffness method assumes linear elasticity and small displacements. Truss joints are ideal pins. Beam and frame elements include axial motion and Euler–Bernoulli bending with rigid internal connections.
 - **Loads** — Enter all loads explicitly, including any self-weight.
 - **Results** — Peak displacement is a sampled estimate. Reported normal stress includes axial and bending effects. The linear solver excludes yielding and shear stress recovery. Separate point calculations are available under Strength of Materials. Code compliance is excluded.
+
+## Release procedure
+
+The sole build version is `project.version` in pyproject.toml. The Windows build
+uses it for the UI, reports and installer. Candidate branches run CI without
+publishing. The Windows release and PyPI workflows are separate, manual
+dispatches with an exact `expected_version` and `publish` defaulting to false.
+Publication is allowed only from main, after that workflow's checks and explicit
+opt-in; use the build-only setting for a dry run. Archive the tested artifact
+hashes and confirm version notes before publishing.

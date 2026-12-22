@@ -1,5 +1,7 @@
 # MechFEM
 
+**Development branch: 1.0.0rc1 release candidate.** The current public Windows release remains 0.7.1 until this candidate is reviewed and published; candidate test artifacts are in GitHub Actions.
+
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)

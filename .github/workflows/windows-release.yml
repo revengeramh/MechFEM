@@ -1,18 +1,25 @@
 name: Windows release
 on:
-  push:
-    branches: [main]
-    paths: ['releases/windows-v0.7.1.md']
   workflow_dispatch:
+    inputs:
+      expected_version:
+        description: Exact version from pyproject.toml (e.g. 1.0.0rc1)
+        type: string
+        required: true
+      publish:
+        description: Publish to GitHub Releases after acceptance passes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 concurrency:
-  group: windows-v0.7.1
+  group: windows-release-${{ inputs.expected_version }}
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main'
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
@@ -23,6 +30,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate release version
+        id: version
+        shell: pwsh
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+        run: |
+          $version = python windows/version.py
+          if ($LASTEXITCODE -or $version -ne $env:EXPECTED_VERSION) { throw 'Version does not match pyproject.toml' }
+          if (!(Test-Path "releases/windows-v$version.md")) { throw 'Release notes missing' }
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Test the engineering solvers
         shell: pwsh
         run: |
@@ -31,6 +48,17 @@ jobs:
           python -m pytest -q
           if ($LASTEXITCODE) { throw 'Python tests failed' }
           node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs tests/project-format.test.cjs
+          if ($LASTEXITCODE) {throw 'JavaScript tests failed'}
+          python tests/check_solver_parity.py
+          if ($LASTEXITCODE) {throw 'Solver parity failed'}
+          python -m examples.abaqus_comparison
+          if ($LASTEXITCODE) {throw 'Abaqus comparisons failed'}
+          python windows/compose.py
+          if ($LASTEXITCODE) {throw 'UI composition failed'}
+          npm install --no-save --package-lock=false playwright-core@1.66.1
+          if ($LASTEXITCODE) {throw 'Playwright installation failed'}
+          node --test --test-concurrency=1 tests/appearance.cjs tests/draft.cjs tests/learning.cjs
+          if ($LASTEXITCODE) {throw 'UI checks failed'}
       - name: Build Windows x64
         shell: pwsh
         run: |
@@ -57,11 +85,24 @@ jobs:
             dist/MechFEM-Portable.zip
             dist/SHA256SUMS.txt
             GUIDE-FA.md
-            releases/windows-v0.7.1.md
+            releases/windows-v${{ steps.version.outputs.version }}.md
+  acceptance:
+    needs: verify
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: candidate
+      - shell: pwsh
+        run: ./windows/verify-distribution.ps1 -Artifacts candidate/dist
   publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    needs: verify
+    needs: [verify, acceptance]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -70,5 +111,8 @@ jobs:
       - name: Publish the verified binaries
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          gh release create windows-v0.7.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MechFEM 0.7.1 · Windows x64" --notes-file releases/windows-v0.7.1.md dist/MechFEM-Setup.exe dist/MechFEM-Portable.zip dist/SHA256SUMS.txt GUIDE-FA.md
+          flags=()
+          [[ "$VERSION" != *rc* ]] || flags+=(--prerelease)
+          gh release create "windows-v$VERSION" "${flags[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MechFEM $VERSION · Windows x64" --notes-file "releases/windows-v$VERSION.md" dist/MechFEM-Setup.exe dist/MechFEM-Portable.zip dist/SHA256SUMS.txt GUIDE-FA.md
