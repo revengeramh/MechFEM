@@ -426,3 +426,25 @@ test("Unit converter edits planar model in US units without changing topology",a
     assert.ok(Math.abs(Number(await page.locator("#rho3").inputValue())-490*16.01846337396)<1e-6);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+test("DXF import previews and applies geometry atomically; export produces real DXF",async()=>{
+  const {spawnSync}=require("node:child_process"),fs=require("node:fs"),browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce"});page.setDefaultTimeout(30000);
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.exposeFunction("realDxfEngine",payload=>{
+      const p=spawnSync(process.env.PYTHON||"python",[path.resolve(__dirname,"../windows/engine.py")],{input:JSON.stringify(payload),encoding:"utf8",timeout:30000});
+      if(p.status!==0)throw Error(p.stderr||"Python failed");const r=JSON.parse(p.stdout);if(r.error)throw Error(r.detail||r.error);return r;
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>{engine=window.realDxfEngine;replace(examples[0][1]);});
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#exchange");
+    const raw=[0,"SECTION",2,"HEADER",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES",0,"LWPOLYLINE",90,3,70,1,10,0,20,0,10,2000,20,0,10,2000,20,1000,0,"CIRCLE",10,0,20,0,40,1,0,"ENDSEC",0,"EOF"].join("\n")+"\n";
+    await page.locator("#dxfFile").setInputFiles({name:"profile.dxf",mimeType:"text/plain",buffer:Buffer.from(raw)});await page.click("#dxfRead");await page.waitForFunction(()=>document.querySelector("#dxfError").textContent.includes("Unsupported"));
+    assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);await page.check("#dxfIgnore");await page.click("#dxfRead");await page.waitForSelector("#dxfApply");
+    assert.match(await page.locator("#dxfCounts").textContent(),/3 nodes.*3 members/);assert.match(await page.locator("#dxfImportReport").textContent(),/CIRCLE: 1/);assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
+    await page.click("#dxfApply");assert.deepEqual(await page.evaluate(()=>m.nodes),[[0,0,0,0,0,0],[2,0,0,0,0,0],[2,1,0,0,0,0]]);
+    await page.click("#exchange");await page.selectOption("#dxfOutUnit","mm");const pending=page.waitForEvent("download");await page.click("#dxfWrite");const download=await pending;assert.equal(download.suggestedFilename(),"MechFEM-geometry.dxf");const content=fs.readFileSync(await download.path(),"utf8");assert.match(content,/\$INSUNITS\s+70\s+4/);assert.equal((content.match(/\nLINE\n/g)||[]).length,3);
+    await page.keyboard.press("Escape");await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

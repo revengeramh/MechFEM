@@ -647,3 +647,39 @@ print(convert_units(2, 'kip', 'kN'))    # about 8.896443
 
 Reference: [NIST SP 811, Appendix B](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors)
 and [exact pound-force note](https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes).
+
+### DXF centerline exchange
+
+`read_dxf(text, unit=None, tolerance=1e-7, ignore_unsupported=False)` parses
+ASCII group-code DXF LINE, straight LWPOLYLINE and straight legacy 2D
+POLYLINE records into nodes in metres and zero-based member pairs. It reads
+supported `$INSUNITS` codes (m, mm, cm, in, ft, yd); unitless or unsupported
+units require an explicit override. Endpoints within the specified metric
+merge tolerance are shared, duplicate members are counted and removed, and
+ambiguous merges or zero-length members are refused. Intersections away
+from endpoints are not split. Curved bulges, nonplanar coordinates beyond
+tolerance, non-default extrusion/OCS and paper space are rejected. Other
+entity types can be ignored only with explicit opt-in and a returned count.
+`write_dxf(nodes, elements, unit="m")` writes R2000 LINE centerlines and
+unit metadata; input coordinates are always in metres. Isolated or coincident
+nodes are not represented and are rejected at export.
+
+```python
+from mechfem import read_dxf, write_dxf
+text = write_dxf([[0,0],[2,0],[2,1]], [[0,1],[1,2]], unit='mm')
+result = read_dxf(text)
+print(result['nodes'], result['elements'])
+```
+
+This is geometry-only interchange, not a comprehensive CAD reader; no loads,
+materials, constraints, layers, blocks or section shapes are reconstructed.
+An independent `ezdxf 1.4.5` round-trip read/audit and generated-polyline import
+were passed, with zero audit errors/fixes. Optional reproduction:
+`python -m pip install ezdxf==1.4.5` then `python tests/check_dxf_interop.py`.
+The core package does not depend on ezdxf. No proprietary CAD application
+was executed during this check.
+
+Documentation: [Autodesk LINE group codes](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm),
+[LWPOLYLINE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm),
+[POLYLINE](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-DXF/files/GUID-ABF6B778-BE20-4B49-9B58-A94E64CEFFF3.htm)
+and [HEADER unit code](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-A85E8E67-27CD-4C59-BE61-4DC9FADBE74A.htm).

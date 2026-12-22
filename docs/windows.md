@@ -335,3 +335,20 @@ Supports and connectivity remain unchanged. Files and solvers retain their
 existing metric unit conventions; the standard editor after applying and
 analysis result tables continue to show metric units. Planar changes can be
 undone. This is an alternate input editor, not a global unit-label toggle.
+
+### DXF geometry exchange
+
+Open **Exchange** to read an ASCII DXF (up to 1 MB) and preview planar LINE
+or straight polyline member centerlines. The default uses the drawing's
+INSUNITS if supported; select an explicit override when needed. Unknown
+entity types can be skipped only by checking the option; the preview reports
+what was ignored and how many duplicate members were removed. Curved bulges,
+nonplanar geometry and non-default extrusion axes are not approximated.
+Choose a planar frame or truss and confirm **Replace sketch geometry**.
+The action is undoable; it creates unloaded, unrestrained nodes, retains
+the current shared section, and replaces old loads and rules. Crossings
+remain unconnected until explicitly joined. Maximum 100 nodes/300 members.
+Export current sketch centerlines as an R2000 DXF with chosen units, without
+loads, materials, supports or isolated nodes. The native local engine reads
+and writes the file; no upload or account is needed. The source CAD text is
+not retained in the engine calculation cache.

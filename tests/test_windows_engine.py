@@ -222,3 +222,12 @@ def test_shell_bridge_cylinder_units_and_folded_model():
     r=engine.calculate(req);assert len(r['elements'])==8 and 'analytical_smooth' not in r
     req.update(kind="cylinder",nx=7)
     with pytest.raises(ValueError,match="parameters"):engine.calculate(req)
+
+
+def test_dxf_bridge_roundtrip_and_explicit_error():
+    import json
+    r=engine.calculate(dict(action="dxf_write",unit="mm",nodes=[[0,0],[2,3]],elements=[[0,1]]))
+    result=engine.calculate(dict(action="dxf_read",text=r['text'],unit=None,ignore_unsupported=False))
+    assert result['nodes']==[[0.,0.],[2.,3.]]
+    error=json.loads(engine.Engine().respond(json.dumps(dict(action="dxf_read",text="invalid"))))
+    assert error['error']=="dxf" and error['detail']

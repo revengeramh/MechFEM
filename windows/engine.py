@@ -15,6 +15,7 @@ from mechfem.space_modal import analyze_space_modal
 from mechfem.nonlinear import solve_nonlinear_truss, NonlinearConvergenceError
 from mechfem.plate import rectangular_plate
 from mechfem.shell import cylindrical_shell, folded_shell
+from mechfem.dxf import read_dxf, write_dxf
 
 
 def advanced(request):
@@ -89,7 +90,29 @@ def shell_analysis(request):
     return {k:v.tolist() if isinstance(v,np.ndarray) else v for k,v in r.items()}
 
 
+class DxfBridgeError(ValueError):
+    pass
+
+
+def dxf_exchange(request):
+    try:
+        unit=request.get("unit")
+        if unit is not None and not isinstance(unit,str):raise ValueError("Invalid drawing units.")
+        if request["action"]=="dxf_read":
+            text=request["text"]
+            if not isinstance(text,str) or len(text)>1000000:raise ValueError("DXF file exceeds 1 million characters.")
+            ignore=request.get("ignore_unsupported",False)
+            return read_dxf(text,unit=unit,ignore_unsupported=ignore,max_nodes=100,max_elements=300)
+        nodes,edges=request["nodes"],request["elements"]
+        if len(nodes)>100 or len(edges)>300:raise ValueError("DXF exceeds desktop model limits.")
+        return {"text":write_dxf(nodes,edges,unit=unit or "m")}
+    except (ValueError,TypeError,KeyError,IndexError,OverflowError) as exc:
+        raise DxfBridgeError(str(exc)) from exc
+
+
 def calculate(request):
+    if request["action"] in ("dxf_read","dxf_write"):
+        return dxf_exchange(request)
     if request["action"] == "shell":
         return shell_analysis(request)
     if request["action"] == "plate":
@@ -210,6 +233,9 @@ class Engine:
             if data.get("action") == "vision":
                 from vision import read_image
                 return json.dumps(read_image(data), allow_nan=False)
+            # File exchange is session-local but not memoized; avoid retaining source CAD text.
+            if data.get("action") in ("dxf_read","dxf_write"):
+                return json.dumps(dxf_exchange(data),allow_nan=False)
             key = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
             if key in self.cache:
                 self.cache[key] = self.cache.pop(key)
@@ -223,6 +249,8 @@ class Engine:
                 self.cache[key] = value
                 self.used += size
             return value
+        except DxfBridgeError as exc:
+            return json.dumps({"error":"dxf","detail":str(exc)[:250]})
         except Exception as exc:
             code = str(exc)
             known = ("fixed", "steps", "parameters", "network", "key", "image",
