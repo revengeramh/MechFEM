@@ -2,6 +2,24 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.0
+
+- Stabilized the existing documented educational and research workflow.
+- Retains the validated numerical methods and versioned project format from 1.0.0rc1.
+- Windows and Python distributions share a source version and explicit, separate
+  release gates. This marks a stable software interface, not a design certification.
+
+## 1.0.0rc1 · release candidate
+
+- Added independent JS/Python planar solver parity, transient verification,
+  and stricter dynamic input validation.
+- Versioned 2D and 3D project files; retained loading of legacy JSON files.
+- Added real UI roundtrip and bilingual report export tests, native executable
+  smoke checks, fresh-runner installer/portable acceptance, and installed
+  wheel/sdist analytical checks.
+- Unified application, report, and installer version metadata, and made both
+  release workflows explicitly opt in to publication.
+
 ## [0.7.1](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.7.1) · Windows
 
 - Standardized Persian ezafe after final heh in the interface, reports and Persian guide. Added a regression test for the packaged UI.

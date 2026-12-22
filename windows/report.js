@@ -349,7 +349,7 @@ async function engineeringReport(mode, source = {}) {
     const fig = (v, title) => (v ? `<figure><figcaption>${title}</figcaption><img src="${v.url}"></figure>` : "");
     const pretty = (x) => (typeof x === "number" ? String(+x.toPrecision(7)) : safeText(x));
     $("previewReport").innerHTML =
-      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.7.1 <span>${today}</span></div>
+      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; ${APP_VERSION} <span>${today}</span></div>
     <h1>${safeText(r.project)}</h1><b>${r.title}</b><p>${safeText(r.meta)}</p>
     ${fig(r.figure, r.title)}${fig(r.diagram, r.diagramName)}
     <div class="method">${r.steps.map((s) => '<p dir="auto">' + safeText(s) + "</p>").join("")}
@@ -471,7 +471,7 @@ function officeExport(r, excel) {
     const sheets = [
       {
         name: "Report",
-        head: ["MechFEM 0.7.1", r.title],
+        head: ["MechFEM " + APP_VERSION, r.title],
         rows: [[r.project], [r.meta], ...r.steps.map((s) => [s]), ...r.checks, [r.note]],
       },
       ...r.sections,
@@ -527,7 +527,7 @@ function officeExport(r, excel) {
     const para = (x, size = 21, color = "183648", bold = false) =>
       `<w:p><w:pPr>${/[\u0600-\u06ff]/.test(x) ? "<w:bidi/>" : ""}<w:spacing w:after="70"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:cs="B Nazanin"/>${bold ? "<w:b/>" : ""}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size + 3}"/></w:rPr><w:t xml:space="preserve">${safeText(x)}</w:t></w:r></w:p>`;
     let content =
-      para("MechFEM    /    0.7.1", 26, "13756C", true) +
+      para("MechFEM    /    " + APP_VERSION, 26, "13756C", true) +
       para(r.project, 40, "102F41", true) +
       para(r.title, 28) +
       para(r.meta);

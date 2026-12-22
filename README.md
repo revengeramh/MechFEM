@@ -1,9 +1,11 @@
 # MechFEM
 
+**Source version: 1.0.0.** The latest published Windows and PyPI distributions may have different versions; check the download or package metadata. Tested build artifacts are also available through GitHub Actions.
+
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/badge/Windows-v0.7.1-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)

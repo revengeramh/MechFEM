@@ -115,7 +115,7 @@ window.draft = (() => {
   $("file").accept = ".json,.mfem";
   $("save").onclick = () => {
     const snapshot = JSON.stringify(m);
-    downloadFile("MechFEM.mfem", JSON.stringify(m, null, 2), "application/json", () => {
+    downloadFile("MechFEM.mfem", encodeProject(m), "application/json", () => {
       if (JSON.stringify(m) === snapshot) saved = snapshot;
     });
     localDrafts.record("plane", m);

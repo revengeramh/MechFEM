@@ -755,6 +755,21 @@
         }
       }
 
+      // Keep the engineering model unchanged in memory. Both legacy raw JSON
+      // and the versioned project file use the same top-level model fields.
+      const PROJECT_SCHEMA_VERSION = 1;
+      function encodeProject(data) {
+        return JSON.stringify({ ...data, schemaVersion: PROJECT_SCHEMA_VERSION }, null, 2);
+      }
+      function decodeProject(text) {
+        const data = JSON.parse(text);
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Invalid project");
+        if (Object.hasOwn(data, "schemaVersion") && data.schemaVersion !== PROJECT_SCHEMA_VERSION)
+          throw Error("Unsupported project version");
+        delete data.schemaVersion;
+        return data;
+      }
+
       function factorStructure(K, free) {
         const fail = () => {
           throw Error(
@@ -2020,7 +2035,7 @@
       $("save").onclick = () => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
-          new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }),
+          new Blob([encodeProject(m)], { type: "application/json" }),
         );
         a.download = "MechFEM-" + m.kind + ".json";
         a.click();
@@ -2032,7 +2047,7 @@
         try {
           const f = $("file").files[0];
           if (!f || f.size > 500000) throw Error();
-          replace(JSON.parse(await f.text()));
+          replace(decodeProject(await f.text()));
         } catch {
           fail("فایل پروژه‌ی این برنامه معتبر نیست.");
         }

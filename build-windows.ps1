@@ -60,5 +60,9 @@ foreach ($part in @('ui','Dynamics')) {
     $lines += 'RMDir "$INSTDIR\' + $part + '"'
 }
 Set-Content dist/installed-files.nsh $lines -Encoding utf8
-$compiler=Start-Process -FilePath $MakeNSIS -ArgumentList '/V2','windows\Setup.nsi' -NoNewWindow -PassThru -Wait
+$version=python windows/version.py
+if ($LASTEXITCODE) {throw "Invalid application version"}
+$fileVersion=python windows/version.py --file-version
+if ($LASTEXITCODE) {throw "Invalid Windows version"}
+$compiler=Start-Process -FilePath $MakeNSIS -ArgumentList '/V2',"/DMECHFEM_VERSION=$version","/DMECHFEM_FILE_VERSION=$fileVersion",'windows\Setup.nsi' -NoNewWindow -PassThru -Wait
 if ($compiler.ExitCode) {throw "Installer build failed"}
