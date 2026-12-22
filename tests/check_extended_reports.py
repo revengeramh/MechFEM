@@ -60,6 +60,6 @@ def inspect(path, tables, figure_count, word):
 
 if __name__ == "__main__":
     word, excel, figure_count = sys.argv[1:]
-    tables = json.load(sys.stdin)
+    tables = json.load(sys.stdin.buffer)
     inspect(word, tables, int(figure_count), True)
     inspect(excel, tables, int(figure_count), False)
