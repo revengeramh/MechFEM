@@ -194,3 +194,16 @@ dispatches with an exact `expected_version` and `publish` defaulting to false.
 Publication is allowed only from main, after that workflow's checks and explicit
 opt-in; use the build-only setting for a dry run. Archive the tested artifact
 hashes and confirm version notes before publishing.
+
+### Spatial free vibration (0.8 development)
+
+Open **3D analysis**, choose a truss or frame, enter a positive density in
+kg/m³ and a maximum number of modes (1–12), then choose **3D modal analysis**.
+The frequency table contains up to the requested number of unconstrained
+modes. Select a mode to view its mass-normalized components and the exaggerated
+nodal translation overlay. Pure torsional modes may show no translation;
+their rotations remain in the table. Export the frequencies and selected
+mode as CSV. Use **Solve 3D** to return to the static result. Static loads
+are not included as prestress; consistent-mass Euler–Bernoulli assumptions
+apply, so refine the mesh and check convergence. Density and mode settings
+are session inputs; modal results are not saved in model files.

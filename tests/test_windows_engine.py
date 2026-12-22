@@ -149,3 +149,33 @@ def test_dynamic_rejects_unknown_geometry():
     req = request("unknown")
     with pytest.raises(ValueError, match="geometry"):
         engine.calculate(req)
+
+
+def space_modal_request():
+    return dict(action="space_modal", rho=7850, count=12,
+        model=dict(kind="truss3",nodes=[[0]*9,[2,0,0,0,0,0,0,0,0]],
+                   edges=[[0,1]],fixed=[[1]*3,[0,1,1]],section=[200,50,8000,6000,77,9000]))
+
+
+def test_space_modal_bridge_units_and_count():
+    result = engine.calculate(space_modal_request())
+    expected = np.sqrt(3*200e9/7850)/2/(2*np.pi)
+    assert result["hz"] == pytest.approx([expected])
+    assert np.shape(result["shapes"]) == (1,2,3)
+    assert result["shapes"][0][0] == [0,0,0]
+
+
+@pytest.mark.parametrize("change", [{"rho":0},{"rho":True},{"count":0},{"count":13},{"count":2.5},{"count":True}])
+def test_space_modal_bridge_rejects_bad_options(change):
+    with pytest.raises(ValueError,match="parameters"):
+        engine.calculate(dict(space_modal_request(), **change))
+
+
+def test_space_modal_frame_bridge_rotations():
+    req=space_modal_request()
+    req["model"].update(kind="frame3",fixed=[[1]*6,[1,1,1,0,1,1]])
+    result=engine.calculate(req)
+    expect=np.sqrt(3*77e9*9000/(7850*(8000+6000)))/2/(2*np.pi)
+    assert result["hz"] == pytest.approx([expect])
+    assert result["shapes"][0][1][:3] == [0,0,0]
+    assert abs(result["shapes"][0][1][3]) > 0

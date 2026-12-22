@@ -210,3 +210,47 @@ test("Word and Excel exports preserve bridge values in English and Persian", asy
     await browser.close();
   }
 });
+
+test("3D vibration uses the real Python bridge, selects modes and clears stale results", async () => {
+  const {spawnSync} = require("node:child_process");
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.setDefaultTimeout(20000);
+    const errors=[];
+    page.on("pageerror", e=>errors.push(e.message));
+    page.on("dialog", dialog=>dialog.accept());
+    await page.exposeFunction("realSpaceEngine", payload => {
+      const r=spawnSync(process.env.PYTHON || "python",
+        [path.resolve(__dirname,"../windows/engine.py")],
+        { input:JSON.stringify(payload),encoding:"utf8",timeout:20000 });
+      if(r.status!==0) throw Error(r.stderr || "Python bridge failed");
+      const data=JSON.parse(r.stdout);
+      if(data.error) throw Error(data.error);
+      return data;
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");
+    await page.evaluate(()=>{ engine=window.realSpaceEngine; });
+    await page.click("#space3");
+    await page.click("#modal3");
+    await page.waitForSelector("#spaceHz table");
+    assert.equal(await page.locator("#spaceMode option").count(),3);
+    const before=await page.locator("#spaceShape").textContent();
+    await page.selectOption("#spaceMode","1");
+    assert.notEqual(await page.locator("#spaceShape").textContent(),before);
+    assert.ok(await page.locator("#spacePlot [data-moved]").count()>0);
+    await page.fill("#rho3","1000");
+    assert.equal(await page.locator("#spaceHz").count(),0);
+    await page.click("#modal3");
+    await page.waitForSelector("#spaceHz");
+    await page.click("#portal");
+    await page.click("#modal3");
+    await page.waitForSelector("#spaceHz");
+    assert.equal(await page.locator("#spaceMode option").count(),6);
+    await page.click("#run3");
+    await page.waitForSelector("#report3");
+    assert.equal(await page.locator("#spaceHz").count(),0);
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+});

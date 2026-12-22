@@ -72,6 +72,10 @@ function validateSpace(v) {
   let data = spaceExample("truss3"),
     current = 3,
     result = null,
+    modalResult = null,
+    modeIndex = 0,
+    density3 = 7850,
+    count3 = 6,
     startNode = null,
     version = 0,
     dirty3 = false;
@@ -97,7 +101,7 @@ function validateSpace(v) {
     version++;
     dirty3 = true;
     localDrafts.record("space",data);
-    result = null;
+    result = modalResult = null;
     $("spaceOut").replaceChildren();
     $("spaceStatus").textContent = "";
     remember();
@@ -116,7 +120,7 @@ function validateSpace(v) {
     );
     dirty3 = false;
     startNode = null;
-    result = null;
+    result = modalResult = null;
     version++;
     yaw = -0.56;
     pitch = 0.38;
@@ -166,12 +170,13 @@ function validateSpace(v) {
             : warm;
       html += line(...pts[i], ...pts[j], color, 4, active ? 'class="underlay"' : "");
     }
-    if (result && $("showMoved").checked) {
-      const mag = Math.max(...result.u.map((r) => Math.hypot(...r.slice(0, 3))));
+    const moved = modalResult ? modalResult.shapes[modeIndex] : result?.u;
+    if (moved && $("showMoved").checked) {
+      const mag = Math.max(...moved.map((r) => Math.hypot(...r.slice(0, 3))));
       if (mag > 1e-16) {
-        const shifted = result.u.map((v, i) => project(v).map((x, j) => pts[i][j] + (x * 29) / mag));
+        const shifted = moved.map((v, i) => project(v).map((x, j) => pts[i][j] + (x * 29) / mag));
         for (const [i, j] of data.edges)
-          html += line(...shifted[i], ...shifted[j], accent, 2, 'stroke-dasharray="5 4"');
+          html += line(...shifted[i], ...shifted[j], accent, 2, 'stroke-dasharray="5 4" data-moved="true"');
       }
     }
     pts.forEach(([x, y], i) => {
@@ -256,12 +261,16 @@ function validateSpace(v) {
   function layout() {
     d.innerHTML =
       closeButton +
-      `<h2>${T("تحلیل استاتیکی سه‌بعدی", "3D static analysis")}</h2>
+      `<h2>${T("تحلیل سه‌بعدی سازه", "3D structural analysis")}</h2>
     <div class="row"><button id="tripod" class="${frame() ? "" : "active"}">${T("خرپای فضایی", "Space truss")}</button>
     <button id="portal" class="${frame() ? "active" : ""}">${T("قاب فضایی", "Space frame")}</button>
     <span class="spacer"></span><button id="blank3">${T("مدل خالی", "New model")}</button><button id="import3">${T("باز کردن", "Open")}</button><input type="file" accept=".json" id="read3" hidden>
     <button id="export3">${T("ذخیره", "Save")} JSON</button>
     <button id="run3" class="action">${T("حل سه‌بعدی", "Solve 3D")}</button></div>
+    <div class="row"><label>${T("چگالی (kg/m³)", "Density (kg/m³)")} <input id="rho3" type="number" min="0.000001" step="any" required value="${density3}"></label>
+    <label>${T("حداکثر مود", "Maximum modes")} <input id="count3" type="number" min="1" max="12" step="1" required value="${count3}"></label>
+    <button id="modal3" class="action">${T("تحلیل مودال سه‌بعدی", "3D modal analysis")}</button></div>
+    <p class="sub">${T("ارتعاش آزاد خطی، بدون اثر بارهای استاتیکی؛ برای همگرایی اعضا را تقسیم کنید.", "Linear free vibration, without static prestress; refine members and check convergence.")}</p>
     <div class="spaceLayout"><section class="step">
       <div class="row"><strong>${T("گره", "Node")}</strong><select id="nodeList"></select><button id="addNode">+ ${T("گره", "Node")}</button><button class="danger" id="removeNode">${T("حذف", "Delete")}</button></div>
       <div id="nodeFields" class="fields triple" dir="ltr"></div>
@@ -338,6 +347,15 @@ function validateSpace(v) {
         data.fixed[current][+restraint] = +el.checked;
         invalidate();
       }
+    };
+    for (const id of ["rho3","count3"]) $(id).oninput = () => {
+      version++;
+      if ($(id).checkValidity()) {
+        if(id === "rho3") density3 = $(id).valueAsNumber;
+        else count3 = $(id).valueAsNumber;
+      }
+      if (modalResult) { modalResult = null; $("spaceOut").replaceChildren(); draw3(); }
+      message("");
     };
     $("showMoved").onchange = draw3;
     $("addEdge").onclick = () => connect(+$("first3").value, +$("second3").value);
@@ -454,6 +472,7 @@ function validateSpace(v) {
       try {
         const r = await engine({ action: "space", model: data });
         if (id !== version) return;
+        modalResult = null;
         result = r;
         message("");
         draw3();
@@ -462,9 +481,52 @@ function validateSpace(v) {
         if (id === version) message(e.message);
       }
     };
+    $("modal3").onclick = async () => {
+      if (!valid()) return;
+      if (!data.edges.length) {
+        message(T("حداقل یک عضو اضافه کنید.", "Add a member first."));
+        return;
+      }
+      const id = ++version;
+      result = modalResult = null;
+      $("spaceOut").replaceChildren();
+      draw3();
+      message(T("در حال حل…", "Solving…"));
+      try {
+        const r = await engine({action:"space_modal", model:data, rho:density3, count:count3});
+        if (id !== version) return;
+        modalResult = r;
+        modeIndex = 0;
+        message("");
+        modalResults3();
+        draw3();
+      } catch(e) { if(id === version) message(e.message); }
+    };
     tip();
     editNode();
-    if (result) results3();
+    if (modalResult) modalResults3();
+    else if (result) results3();
+  }
+  function modalResults3() {
+    const {hz, shapes} = modalResult;
+    $("spaceOut").innerHTML = `<div class="row"><h3>${T("فرکانس طبیعی (Hz)", "Natural frequencies (Hz)")}</h3>
+      <label>${T("مود", "Mode")} <select id="spaceMode">${hz.map((v,i)=>`<option value="${i}">${i+1} · ${fmt(v)} Hz</option>`).join("")}</select></label>
+      <button id="modalCsv3">CSV ↓</button></div>
+      <div dir="ltr" class="scrollTable" id="spaceHz">${table(["Mode", "Hz"], hz.map((v,i)=>[i+1,v]))}</div>
+      <p>${T("شکل مود نرمال‌شده نسبت به جرم است، نه جابه‌جایی واقعی. مود پیچشی ممکن است فقط مؤلفه دورانی داشته باشد.", "Modes are mass-normalized, not physical displacements. Pure torsional modes may have only rotational components.")}</p>
+      <div dir="ltr" class="scrollTable" id="spaceShape"></div>`;
+    const modeColumns = ["Node","Ux","Uy","Uz",...(frame()?["Rx","Ry","Rz"]:[])];
+    const rows = i => shapes[i].map((r,j)=>[nameOf(j),...r]);
+    const selectMode = () => {
+      modeIndex = +$("spaceMode").value;
+      $("spaceShape").innerHTML = table(modeColumns,rows(modeIndex));
+      draw3();
+    };
+    $("spaceMode").value=modeIndex;
+    $("spaceMode").onchange=selectMode;
+    $("modalCsv3").onclick=()=>downloadFile("MechFEM-3D-modes.csv",
+      "\ufeff"+[["Mode","Hz"],...hz.map((v,i)=>[i+1,v]),[],["Selected mode",modeIndex+1],modeColumns,...rows(modeIndex)].map(r=>r.join(",")).join("\n"),"text/csv");
+    selectMode();
   }
   function results3() {
     const { u, reactions, axial, stress, ends } = result;

@@ -770,6 +770,8 @@ if (checking && bridge) {
     if (Math.abs(column.factors[0] - 175.46) > .001) throw Error("buckling");
     const space = await engine({action:"space", model:spaceExample("truss3")});
     if (Math.abs(space.u[3][2] + 2.3077311e-5) > 1e-11) throw Error("space");
+    const vibration3 = await engine({action:"space_modal", model:spaceExample("truss3"), rho:7850, count:6});
+    if (vibration3.hz.length !== 3 || !(vibration3.hz[0] > 0) || vibration3.shapes[0][0].some(Boolean)) throw Error("space_modal");
     // Exercise the real WebView2 PDF export without opening a Save dialog.
     replace(examples[7][1]);
     await engineeringReport("plane");
