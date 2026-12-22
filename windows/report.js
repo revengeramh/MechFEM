@@ -244,7 +244,7 @@ function reportData(mode, source) {
 
 function reportFigure(mode, source) {
   const el = $(
-    mode === "space"
+    mode === "strength" ? "sPlot" : mode === "space"
       ? "spacePlot"
       : mode === "buckle"
         ? "buckPlot"
@@ -292,7 +292,7 @@ async function engineeringReport(mode, source = {}) {
     fail(T("قبل از گزارش، مدل را حل کنید.", "Solve a stable model before creating a report."));
     return;
   }
-  const r = reportData(mode, { ...source, dataModel: source.payload?.model || source.data || m });
+  const r = source.report || reportData(mode, { ...source, dataModel: source.payload?.model || source.data || m });
   const d = reportDialog;
   d.innerHTML =
     closeButton +
@@ -303,7 +303,7 @@ async function engineeringReport(mode, source = {}) {
  ${mode === "plane" ? '<label><input type="checkbox" id="withMatrix"> ' + T("پیوست سختی", "Stiffness appendix") + "</label>" : ""}
  <span class="spacer"></span><small id="reportMsg"></small></div><article class="paper" id="previewReport"></article>`;
   d.showModal();
-  $("projectName").value = sessionStorage.getItem("title05" + mode) || r.title;
+  $("projectName").value = sessionStorage.getItem("title05" + mode + r.title) || r.title;
   $("analyst").value = sessionStorage.getItem("analyst05") || "";
   const buttons = [$("toPdf"), $("toWord"), $("toBook")];
   buttons.forEach((b) => (b.disabled = true));
@@ -334,14 +334,14 @@ async function engineeringReport(mode, source = {}) {
   function preview() {
     r.project = $("projectName").value.trim() || r.title;
     r.analyst = $("analyst").value.trim();
-    sessionStorage.setItem("title05" + mode, r.project);
+    sessionStorage.setItem("title05" + mode + r.title, r.project);
     sessionStorage.setItem("analyst05", r.analyst);
     r.meta = [
       r.analyst,
       today,
       r.model.kind,
-      r.model.nodes.length + T(" گره", " joints"),
-      r.model.edges.length + T(" عضو", " members"),
+      r.model.nodes && r.model.nodes.length + T(" گره", " joints"),
+      r.model.edges && r.model.edges.length + T(" عضو", " members"),
     ]
       .filter(Boolean)
       .join("   ·   ");
@@ -349,7 +349,7 @@ async function engineeringReport(mode, source = {}) {
     const fig = (v, title) => (v ? `<figure><figcaption>${title}</figcaption><img src="${v.url}"></figure>` : "");
     const pretty = (x) => (typeof x === "number" ? String(+x.toPrecision(7)) : safeText(x));
     $("previewReport").innerHTML =
-      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.5.0 <span>${today}</span></div>
+      `<div class="mast">△ &nbsp; MechFEM &nbsp; / &nbsp; 0.6.0 <span>${today}</span></div>
     <h1>${safeText(r.project)}</h1><b>${r.title}</b><p>${safeText(r.meta)}</p>
     ${fig(r.figure, r.title)}${fig(r.diagram, r.diagramName)}
     <div class="method">${r.steps.map((s) => '<p dir="auto">' + safeText(s) + "</p>").join("")}
@@ -471,7 +471,7 @@ function officeExport(r, excel) {
     const sheets = [
       {
         name: "Report",
-        head: ["MechFEM 0.5.0", r.title],
+        head: ["MechFEM 0.6.0", r.title],
         rows: [[r.project], [r.meta], ...r.steps.map((s) => [s]), ...r.checks, [r.note]],
       },
       ...r.sections,
@@ -527,7 +527,7 @@ function officeExport(r, excel) {
     const para = (x, size = 21, color = "183648", bold = false) =>
       `<w:p><w:pPr>${/[\u0600-\u06ff]/.test(x) ? "<w:bidi/>" : ""}<w:spacing w:after="70"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:cs="B Nazanin"/>${bold ? "<w:b/>" : ""}<w:color w:val="${color}"/><w:sz w:val="${size}"/><w:szCs w:val="${size + 3}"/></w:rPr><w:t xml:space="preserve">${safeText(x)}</w:t></w:r></w:p>`;
     let content =
-      para("MechFEM    /    0.5.0", 26, "13756C", true) +
+      para("MechFEM    /    0.6.0", 26, "13756C", true) +
       para(r.project, 40, "102F41", true) +
       para(r.title, 28) +
       para(r.meta);

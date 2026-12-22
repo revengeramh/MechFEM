@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## [0.6.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.6.0) · Windows
+
+- Added a bilingual Strength of Materials panel with an interactive Mohr circle, stress transformations and strain calculations, von Mises and Tresca comparisons and yield ratios.
+- Added circular shafts under combined loads, thermal restraint, rectangular beam stresses and closed thin cylinders.
+- Added section properties, symmetric section transfer to the planar sketch, member force import and PDF, Word and Excel reports.
+- Added eight analytical regression tests to both CI and release verification.
+
 ## [0.5.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v0.5.0) · Windows
 
 - Reused a sparse planar factorization for load edits and added a persistent numerical worker with bounded caching. [Performance measurements](docs/performance.md)

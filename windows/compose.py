@@ -36,7 +36,7 @@ for en in (False, True):
     text = text.replace('<button id="help">',buttons+'<button id="help">')
     text = text.replace('</head>', '<link rel="stylesheet" href="atelier.css">'
                         '<link rel="stylesheet" href="appearance.css">'
-                        '<link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="design.css">'
+                        '<link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="materials.css">'
                         '<script src="appearance.js"></script></head>')
     text = text.replace('<span class="tag" id="kind"></span>',
         '<span class="tag" id="kind"></span><span class="spacer"></span>'
@@ -48,7 +48,7 @@ for en in (False, True):
     <footer>''' + label("طراحی نرم‌افزار و دایرکتور","Software Designer & Director") + ''' · <b>امیرمسعود هادی</b> · <b dir="ltr">AmirMasouD Hadi</b></footer>
     <dialog id="guide"><button id="close">×</button><div id="guideContent"></div></dialog>
     <dialog id="photoDialog"></dialog><dialog id="problem"></dialog><dialog id="dynamics"></dialog>''')
-    text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="space.js"></script></body>')
+    text = text.replace('</body>','<script src="desktop.js"></script><script src="photo.js"></script><script src="extras.js"></script><script src="draft.js"></script><script src="report.js"></script><script src="solid.js"></script><script src="space.js"></script><script src="strength.js"></script><script src="materials.js"></script></body>')
     (out/("english.html" if en else "studio.html")).write_text(text,encoding="utf8")
-for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js","extras.js","space.js","extras.css","design.css","draft.js","report.js","solid.js"]:
+for asset in ["atelier.css","appearance.css","appearance.js","desktop.js","photo.js","extras.js","space.js","extras.css","design.css","draft.js","report.js","solid.js","strength.js","materials.js","materials.css"]:
     (out/asset).write_bytes((root/asset).read_bytes())

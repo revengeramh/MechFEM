@@ -3,7 +3,7 @@
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/badge/Windows-v0.5.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/badge/Windows-v0.6.0-18556a)](https://github.com/revengeramh/MechFEM/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
@@ -19,7 +19,15 @@
 
 [Four comparisons with Abaqus/Standard 2023](docs/abaqus/) cover 28 values from a bridge, a space truss, a 3D cantilever and a pinned column. The input decks, numerical excerpts and Python checks are included.
 
-**New in 0.5.0** · [Dimension and constrain a sketch](docs/windows.md#precision-sketching), recover local drafts and [export PDF, Word or Excel reports](docs/windows.md#engineering-reports). Changing loads on a 100-node test frame took 5.49 ms per solve, down from 21.34 ms in our local benchmark. [Reproduce the measurement](docs/performance.md).
+## Strength of Materials · 0.6.0
+
+[Explore the new tools](docs/windows.md#strength-of-materials) for plane stress, strain, shaft torsion, thermal restraint, rectangular beams, pressure vessels and section properties. Rotate the axes on an interactive Mohr circle and compare von Mises and Tresca yield ratios at a point.
+
+![Mohr circle for a plane stress example with principal stresses of 100 and 0 MPa](docs/images/strength.png)
+
+**Try it** · Open **Strength of Materials → Mohr circle**. With σx = 80, σy = 20 and τxy = 40 MPa, set θ to 45°. The new x face carries 90 MPa normal stress and −30 MPa shear. Rotate to 26.565° to bring shear close to zero.
+
+**Sketch and reports** · [Dimension and constrain a sketch](docs/windows.md#precision-sketching), recover local drafts and [export PDF, Word or Excel reports](docs/windows.md#engineering-reports). Changing loads on a 100-node test frame took 5.49 ms per solve, down from 21.34 ms in our local benchmark. [Reproduce the measurement](docs/performance.md).
 
 ## What happens when the truss gets shallower?
 
@@ -73,7 +81,7 @@ The example checks three depths against independent calculations and prints sign
 
 The Windows interface uses a [JavaScript planar static solver](src/mechfem/studio.html) and calls [Python for 3D statics, buckling and dynamics](windows/engine.py). The bridge case exercises both the Windows static implementation and the separate Python truss solver.
 
-**Scope.** The models assume linear elasticity and small displacements. Buckling is a linearized in-plane estimate. Dynamics uses the 2D sketch. The Windows interface uses one uniform symmetric section and accepts up to 100 nodes and 300 members. Self-weight must be entered as a load. An eigenvalue does not establish a safe working load. MechFEM provides no design-code or yielding checks.
+**Scope.** The models assume linear elasticity and small displacements. Buckling is a linearized in-plane estimate. Dynamics uses the 2D sketch. The Windows interface uses one uniform symmetric section and accepts up to 100 nodes and 300 members. Self-weight must be entered as a load. An eigenvalue does not establish a safe working load. Pointwise yield comparisons are separate from the linear solver. No plastic redistribution or design-code checks are included.
 
 [Theory](docs/theory.md) · [Python guide](docs/python.md) · [Examples](examples/) · [Windows guide and build](docs/windows.md) · [Change log](CHANGELOG.md) · [Report an issue](https://github.com/revengeramh/MechFEM/issues)
 

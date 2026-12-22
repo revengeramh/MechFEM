@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.5.0.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [Release notes](../releases/windows-v0.6.0.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -12,6 +12,26 @@ external browser tab, network service or account is needed. Choose a writable in
 ## Getting started
 
 The welcome panel can open the bridge example or the main workspace. The star link opens GitHub in your browser. No account action is automated. To revisit the greeting or undo **Don’t show again**, choose **Support → Show welcome message**. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
+
+## Strength of Materials
+
+Open **Strength of Materials** above the sketch. Each tab starts with editable example data. Change any input to recalculate, open **Equations & assumptions** for the model, or use **Reset example**. The yield strength and elastic constants are independent inputs. Confirm units and properties for each exercise. Save a PDF, Word or Excel report before leaving the app. These calculator inputs are separate from project files.
+
+| Tool | Exercise and interpretation |
+| --- | --- |
+| Mohr circle | Enter σx, σy and τxy in MPa. Positive θ rotates the axes counterclockwise. The stress radius rotates by −2θ. The blue point is the original x face and gold is the rotated face. The graph is centered on C. |
+| Strain & Hooke | Enter normal and engineering shear strains in microstrain. The isotropic plane-stress relation uses E in GPa and −1 < ν < 0.5. |
+| Shaft & combined loads | Use a uniform circular section with inner diameter zero for a solid shaft. Combine axial force, bending about one axis and torque. The circle and yield ratios use the upper surface. The table also gives equivalent stresses on the opposite side. |
+| Axial & thermal | Model uniform temperature change and an independent axial preload. The percentage specifies how much free thermal expansion is prevented. It does not solve for the stiffness of a support. |
+| Bending & shear | Choose a solved planar member and station from 0 to 100% along its length. **From sketch** copies N, V and M. Specify the actual solid rectangular width and depth separately. Positive V acts down on the positive cut face. Evaluate stresses at −100% (bottom), 0 (centroid) or +100% (top), or a point in between. |
+| Pressure vessel | Use a closed cylinder, mean radius at least ten wall thicknesses and internal gauge pressure. The hoop and longitudinal membrane stresses neglect radial stress and end effects. |
+| Section designer | Choose a rectangle, solid or hollow circle, rectangular tube, I or T section with sharp corners. The centroid is measured from the lower left of the enclosing rectangle. Moments are centroidal. **Apply to sketch** updates A, Ix and extreme-fiber distance for every planar member after confirmation. E is retained. Only symmetric shapes can be transferred. Undo restores the previous properties. |
+
+### Reading yield ratios
+
+The two displayed principal values describe the plane. For absolute shear and Tresca the third principal stress is zero. With in-plane principal stresses p and q, Tresca equivalent stress is max(p,q,0) − min(p,q,0). Von Mises equivalent stress is √(p² − pq + q²). The ratios n VM and n Tresca divide the specified uniaxial yield strength by the corresponding equivalent stress. A value of 1 indicates first yield by that criterion under proportional scaling. Zero equivalent stress gives ∞. A dash means no unique principal angle. These local comparisons do not locate a structure's critical point or establish allowable loads.
+
+[Analytical regression examples](../tests/strength.test.cjs) can be run with `node --test tests/strength.test.cjs`.
 
 ## Precision sketching
 
@@ -131,4 +151,4 @@ node --test tests/appearance.cjs tests/draft.cjs
 - **Windows editor** — Up to 100 nodes and 300 members with one shared symmetric section. The Python library has no equivalent editor limit.
 - **Mechanics** — The direct stiffness method assumes linear elasticity and small displacements. Truss joints are ideal pins. Beam and frame elements include axial motion and Euler–Bernoulli bending with rigid internal connections.
 - **Loads** — Enter all loads explicitly, including any self-weight.
-- **Results** — Peak displacement is a sampled estimate. Reported normal stress includes axial and bending effects. The app does not evaluate shear stress, yielding or code compliance.
+- **Results** — Peak displacement is a sampled estimate. Reported normal stress includes axial and bending effects. The linear solver excludes yielding and shear stress recovery. Separate point calculations are available under Strength of Materials. Code compliance is excluded.
