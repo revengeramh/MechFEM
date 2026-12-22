@@ -1,14 +1,16 @@
 # MechFEM
 
-**Source version: 1.0.0.** The latest published Windows and PyPI distributions may have different versions; check the download or package metadata. Tested build artifacts are also available through GitHub Actions.
+**Open-source computational mechanics and finite element analysis · Windows + Python**
+
+> **Release status:** The 1.0.0 public distribution was withdrawn. The validated 1.0.1rc1 candidate is available as a development artifact, not a public stable release. The default branch remains a historical source snapshot; current engineering development is on [the development branch](https://github.com/revengeramh/MechFEM/tree/doobi/engineering-0.8). Check package/release metadata before installing.
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases/latest)
+[![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
-**[Download for Windows](https://github.com/revengeramh/MechFEM/releases/latest)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
+**[Published Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [PyPI package](https://pypi.org/project/mechfem/) · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
 <a href="docs/bridge-depth.md">
   <picture>
@@ -16,6 +18,19 @@
     <img alt="Bridge truss in MechFEM. The top chord carries 11.25 kN in compression under a 15 kN midspan load." src="docs/images/bridge.png">
   </picture>
 </a>
+
+## Development candidate — 1.0.1rc1
+
+The candidate passed its 12-job test workflow, clean wheel/sdist installation, and native Windows installer and portable acceptance. It is an **unsigned review build**, not a stable public release. The candidate includes spatial modal analysis, nonlinear truss and uniaxial elastoplastic material response, MITC4 plate bending, linear faceted shells, load combinations, moving loads and fatigue. It also includes professional reports, project recovery, nominal catalog-profile rendering and DXF/Abaqus exchange. Methods have explicit scope limits and are not certified for engineering design.
+
+| Explore the candidate | Evidence |
+|---|---|
+| [Windows build and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51196525910/artifacts/17606170848) | [Windows and numerical tests](https://github.com/revengeramh/MechFEM/actions/runs/51196525910) |
+| [Python wheel and source candidate](https://github.com/revengeramh/MechFEM/actions/runs/51196525830/artifacts/17605866598) | [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51196525830) |
+| [Full roadmap and limitations](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/roadmap-audit.md) | [Five additional actual Abaqus-export comparisons](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/abaqus/exported/README.md) |
+| [Windows guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/windows.md) | [Persian user guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/GUIDE-FA.md) |
+
+Further user-interface and integrated stress-analysis refinements are under development. The links below document the historical default-branch workflow; see the development branch for candidate capabilities.
 
 [Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
 
@@ -55,7 +70,7 @@ Halving the depth doubles the top chord force. The same bending moment must be r
 
 ## Try the Windows app
 
-Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/releases/latest). For the portable version, extract the entire folder before launching **MechFEM.exe**. Windows x64, .NET Framework 4.8 and WebView2 Runtime are required. Python is bundled.
+Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/releases). For the portable version, extract the entire folder before launching **MechFEM.exe**. Windows x64, .NET Framework 4.8 and WebView2 Runtime are required. Python is bundled.
 
 1. Choose **Bridge truss** and open **Axial**. Check the sign and magnitude of the force in DE.
 2. Select D and E in turn. Set each Y coordinate to 1 m, then compare the forces and the **Deflection** table with the last row above.
