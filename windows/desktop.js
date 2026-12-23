@@ -499,7 +499,7 @@ function modeShape(data) {
   const xs=m.nodes.map(r=>r[0]),ys=m.nodes.map(r=>r[1]);
   const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
   const zoom=Math.min(650/(dx||1),170/(dy||.01)),cx=Math.min(...xs)+dx/2,cy=Math.min(...ys)+dy/2;
-  let paused=document.documentElement.dataset.motion==="off",curves=[],factor=1,paths=[],phase=0,last=null;
+  let paused=document.documentElement.dataset.motion==="off",curves=[],factor=1,paths=[],phase=0,last=null,lastDraw=0;
   function prepare(){
     const n=+$("modeNumber").value,u=data.shapes[n];
     curves=m.edges.map(([i,j])=>{
@@ -543,7 +543,7 @@ function modeShape(data) {
     if(!$("dynamics").open||!$("motion")?.isConnected)return;
     if(!paused){
       if(last!==null)phase+=Math.min(.1,(now-last)/1000)*2*Math.PI*(+$("modeSpeed").value);
-      last=now;drawMotion(Math.cos(phase));
+      last=now;if(now-lastDraw>=30){lastDraw=now;drawMotion(Math.cos(phase));}
     }
     animation=requestAnimationFrame(frame);
   }

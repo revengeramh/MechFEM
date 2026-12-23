@@ -408,7 +408,7 @@
   #cadSolveState{font-weight:600;color:var(--load,#a65a25)}
   #cadSolveState[data-solved=true]{color:var(--reaction,#12775a)}
   #cadResults{display:flex;flex-direction:column;min-height:0;border-radius:5px;flex:0 0 clamp(175px,28vh,285px);overflow:hidden}
-  #cadResults[data-size=expanded]{flex-basis:46vh}
+  #cadResults[data-size=expanded]{flex-basis:42vh}
   #cadResults[data-size=collapsed]{flex-basis:auto}
   #cadResults #metrics{margin:0;padding:3px 4px;border:0;border-radius:0;box-shadow:none;flex-shrink:0}
   #cadResults .metrics div{padding:3px 7px}
@@ -465,4 +465,63 @@
   #cadResultBody .msCharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px;align-items:center}
   #cadResultBody .msCharts svg{width:100%;height:auto;max-height:230px;border:1px solid var(--line);border-radius:5px}
   #cadResultBody .msDetails{padding:5px;border-top:1px solid var(--line);margin:7px 0}
+}
+/* A consistent native-style sans UI, distinct from printable report fonts. */
+@media screen{
+  body{--text:"Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif;font:14px/1.5 var(--text)}
+  html[lang=fa] body{font-size:15px;line-height:1.55}
+  body>header .logo,.brand{font-family:var(--text);letter-spacing:-.3px;font-weight:650}
+  body>header .logo svg{width:28px;height:28px}
+  body :is(button,input,select,textarea,output){font-family:var(--text)}
+  body :is(#board,#plot,#spacePlot,#motion,dialog svg) text{font-family:var(--text);font-variant-numeric:tabular-nums}
+  body :is(h1,h2,h3,h4){line-height:1.35;font-weight:650}
+  #modelPanel h2{font-size:17px}
+  #modelPanel h3{font-size:14px}
+  #modelPanel button,#modelPanel select,#modelPanel input{font-size:13px;border-radius:4px;padding:5px 7px}
+  #modelPanel .fields{gap:7px}
+  #modelPanel .sub,#modelPanel small{font-size:12px}
+  #modelPanel .row:has(#selected){margin:0;padding:7px 10px}
+  #modelPanel details.card>summary{font-size:14px;padding:8px 10px}
+  #workspace .bar .tag{font-size:12px;padding:4px 9px;border-radius:4px}
+  #workspace #tools .spacer{flex:1}
+  #workspace #tools button,#workspace #precision button{border-radius:4px}
+  #workspace #tools label input,#workspace #precision label input{margin:0}
+  #workspace #board text{paint-order:stroke;stroke-width:2px;stroke-linejoin:round}
+  dialog{font-size:14px;border:1px solid var(--line);border-radius:8px;max-height:92dvh}
+  dialog .fields{gap:8px 12px}
+  dialog button,dialog select,dialog input{border-radius:5px}
+  dialog h2{font-size:21px;margin:6px 0 12px}
+  dialog h3{font-size:16px}
+  dialog .scrollTable{overscroll-behavior:contain}
+}
+@media screen{
+  #cadSelectionActions{display:flex;gap:3px;flex-wrap:wrap}
+  #cadSelectionActions button{font-size:11px;padding:2px 6px;border-radius:4px;line-height:1.35}
+  #workspace #board #cadHover text{stroke-width:0;font:12px var(--text)}
+  #workspace #board #cadHover{pointer-events:none}
+  #workspace .sketchStatus{flex-wrap:wrap}
+}
+@media screen{
+  .cadModelCounts{display:block;font-weight:400;font-size:11px;margin-top:3px}
+}
+@media screen{
+  #cadResultBody[data-stress=true] #output{display:none}
+  #cadResultBody[data-stress=true] #memberStress{margin:0;border:0}
+  #cadResultBody #msBody:not([hidden]){display:grid;grid-template-columns:minmax(255px,.85fr) minmax(0,1.25fr);gap:10px;align-items:start}
+  #cadResultBody .msControls,#cadResultBody .msVisual{min-width:0}
+  #cadResultBody .msControls .msFields{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #cadResultBody .msControls .msFields label{font-size:12px;min-width:0}
+  #cadResultBody .msControls .msFields input,#cadResultBody .msControls .msFields select{font-size:12px;padding:4px 5px}
+  #cadResultBody #msHelp{font-size:12px;margin:2px 0 5px}
+  #cadResultBody #msAssumption,#cadResultBody #msError{font-size:11px;margin:3px 0}
+  #cadResultBody .msSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cadResultBody .msSummary div{padding:3px 5px}
+  #cadResultBody .msSummary b{font-size:13px}
+  #cadResultBody .msVisual .msCharts{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));align-items:start}
+  #cadResultBody .msVisual .msCharts svg{min-height:0;height:auto}
+  #cadResultBody .msDetails{margin:4px 0;padding:4px 0}
+  #msReport{font-size:12px;padding:4px 7px}
+}
+@media screen and (max-width:850px){
+  #cadResultBody #msBody:not([hidden]){grid-template-columns:1fr}
 }

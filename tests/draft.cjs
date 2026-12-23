@@ -721,8 +721,50 @@ test("Planar modal result player uses actual eigenmodes and preserves static mod
     await page.uncheck("#modeReference");assert.equal(await page.locator("#modeOriginal").isVisible(),false);
     await page.click("#pause");assert.equal(await page.locator("#pause").getAttribute("aria-pressed"),"true");
     await page.click("#pause");assert.equal(await page.locator("#pause").getAttribute("aria-pressed"),"false");
+    if(process.env.MECHFEM_SCREENSHOTS){
+      const fs=require("node:fs");fs.mkdirSync(process.env.MECHFEM_SCREENSHOTS,{recursive:true});
+      await page.locator("#dynamics").screenshot({path:path.join(process.env.MECHFEM_SCREENSHOTS,"modal-en.png")});
+    }
     assert.equal(await page.locator("#dynamicResult").isVisible(),true);
     await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
+test("Draw a cantilever from blank using CAD canvas and contextual property navigation",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce",viewport:{width:1440,height:900}});
+    page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.selectOption("#type","beam");await page.click("#blank");
+    const canvasPoint=async xy=>{
+      const b=await page.locator("#board").boundingBox(),p=await page.evaluate(x=>point(x),xy);
+      return [b.x+p[0],b.y+p[1]];
+    };
+    await page.mouse.click(...await canvasPoint([0,0]));
+    await page.waitForFunction(()=>m.nodes.length===1);
+    await page.mouse.move(...await canvasPoint([2,0]));
+    assert.match(await page.locator("#cadHover text").textContent(),/2 m/);
+    await page.mouse.click(...await canvasPoint([2,0]));
+    await page.waitForFunction(()=>m.edges.length===1);
+    await page.keyboard.press("Escape");
+    await page.locator("#cadJoints .cadTreeRow").first().click();
+    await page.locator("#cadSelectionActions button").filter({hasText:"Restraint"}).click();
+    await page.selectOption("#v2","3");
+    await page.locator("#cadJoints .cadTreeRow").last().click();
+    await page.locator("#cadSelectionActions button").filter({hasText:"Joint load"}).click();
+    await page.fill("#v4","-10");await page.press("#v4","Tab");
+    await page.click("#run");
+    const result=await page.evaluate(()=>{
+      if(!ans)return null;
+      const L=dist(m.nodes[0],m.nodes[1]),E=m.section[0]*1e9,I=m.section[2]*1e-8;
+      return {length:L,computed:ans.u[4],analytical:-10000*L**3/(3*E*I)};
+    });
+    assert.ok(result);assert.ok(Math.abs(result.length-2)<1e-8);
+    assert.ok(Math.abs(result.computed-result.analytical)<1e-9);
+    assert.equal(await page.locator("#cadSolveState").textContent(),"Solved");
+    await page.click('[data-view="D"]');assert.ok(await page.locator("#board [data-deformed]").count()>0);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });

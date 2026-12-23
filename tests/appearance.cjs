@@ -142,6 +142,7 @@ test("Capture verified engineering workspace previews for review",{
     await page.click("#msOpen");await page.check("#msRect");await page.fill("#msHeight","30");await page.fill("#msYield","250");
     assert.equal(await page.locator("#msError").textContent(),"");assert.ok(await page.locator("#msDistribution line").count()>0);
     await page.locator("#memberStress").screenshot({path:path.join(output,"member-stress-en.png")});
+    await page.screenshot({path:path.join(output,"member-workspace-en.png"),fullPage:true});
     await page.click("#msHelpButton");assert.equal(await page.locator("#guide").isVisible(),true);
     await page.locator("#guide").screenshot({path:path.join(output,"help-en.png")});
     await page.click("#close");await page.click("#language");await page.waitForURL("**/studio.html");

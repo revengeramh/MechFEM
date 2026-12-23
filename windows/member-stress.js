@@ -4,20 +4,20 @@
   panel.id="memberStress";panel.className="memberStress pad";
   panel.innerHTML=`<summary>${T("مقاومت مصالح عضو انتخابی · دایره مور","Selected member strength · Mohr circle")}</summary>
     <p class="sub" id="msHelp"></p><div id="msBody" hidden>
-      <div class="msFields">
+      <section class="msControls"><div class="msFields">
         <label>${T("عضو","Member")} <select id="msMember"></select></label>
-        <label>x/L (%) <div class="msRange"><input id="msStationSlider" aria-label="x/L (%)" type="range" min="0" max="100" step="1" value="50"><input id="msStation" type="number" min="0" max="100" step="any" value="50"></div></label>
+        <label>x/L (%) <div class="msRange"><input id="msStationSlider" aria-label="x/L (%)" type="range" min="0" max="100" step="1" value="50"><input id="msStation" aria-label="x/L exact (%)" type="number" min="0" max="100" step="any" value="50"></div></label>
         <label>${T("تار مقطع","Section point")} <select id="msFiber"><option value="100">${T("تار بالایی","Top fiber")}</option><option value="-100">${T("تار پایینی","Bottom fiber")}</option></select></label>
         <label id="msRectLabel"><input id="msRect" type="checkbox"> ${T("تأیید مقطع مستطیلی توپر","Confirm solid rectangular section")}</label>
         <label id="msHeightLabel" hidden>y/c (%) <input id="msHeight" type="number" min="-100" max="100" value="0" step="any"></label>
-        <label>θ (°) <div class="msRange"><input id="msAngleSlider" aria-label="θ (°)" type="range" min="-180" max="180" step="1" value="0"><input id="msAngle" type="number" step="any" value="0"></div></label>
+        <label>θ (°) <div class="msRange"><input id="msAngleSlider" aria-label="θ (°)" type="range" min="-180" max="180" step="1" value="0"><input id="msAngle" aria-label="θ exact (°)" type="number" step="any" value="0"></div></label>
         <label>${T("تنش تسلیم اختیاری","Optional yield strength")} (MPa) <input id="msYield" type="number" min="0" step="any" placeholder="—"></label>
       </div>
       <p class="sub" id="msAssumption"></p><p class="error" id="msError" role="status"></p>
-      <div id="msSummary" class="msSummary" dir="ltr"></div>
-      <div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div>
+      <div id="msSummary" class="msSummary" dir="ltr"></div></section>
+      <section class="msVisual"><div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div>
       <details class="msDetails"><summary>${T("جدول کامل مقادیر","Full numeric results")}</summary><div id="msTable" class="scrollTable" dir="ltr"></div></details>
-      <button id="msReport">${T("گزارش تنش نقطه‌ای","Point stress report")}</button>
+      <button id="msReport">${T("گزارش تنش نقطه‌ای","Point stress report")}</button></section>
     </div>`;
   $("output").after(panel);
   const open=document.createElement("button");open.id="msOpen";open.type="button";open.textContent=T("دایره مور عضو","Member Mohr circle");
@@ -77,7 +77,7 @@
     if(!member)return;
     const p=$("msStation").valueAsNumber,angle=$("msAngle").valueAsNumber,S=$("msYield").value===""?null:$("msYield").valueAsNumber;
     if(Number.isFinite(p))$("msStationSlider").value=String(p);
-    if(Number.isFinite(angle))$("msAngleSlider").value=String(((angle+180)%360+360)%360-180);
+    if(Number.isFinite(angle))$("msAngleSlider").value=String(angle>=-180&&angle<=180?angle:((angle+180)%360+360)%360-180);
     const rectangle=!tr&&$("msRect").checked,height=rectangle?$("msHeight").valueAsNumber:+$("msFiber").value;
     $("msHeightLabel").hidden=!rectangle;$("msFiber").disabled=rectangle||tr;
     $("msAssumption").textContent=tr?T("خرپای مفصلی: فقط تنش محوری یکنواخت.","Pin-jointed truss: uniform axial stress only."):

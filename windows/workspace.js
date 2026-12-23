@@ -79,6 +79,12 @@
   });
   document.addEventListener("pointerdown",e=>{if(!searchBox.contains(e.target))closeSearch();});
   const tools=$("tools"),stage=$("stage");
+  for(const [key,shortcut] of [["select","V"],["line","B"],["split","S"]]){
+    const button=tools.querySelector('[data-tool="'+key+'"]');
+    button.title=button.textContent.trim()+" ("+shortcut+")";
+    button.setAttribute("aria-keyshortcuts",shortcut);
+  }
+  $("exact").setAttribute("aria-keyshortcuts","L");$("fit").setAttribute("aria-keyshortcuts","F");
   const pan=document.createElement("button");pan.id="panTool";pan.type="button";pan.textContent=T("حرکت نما","Pan");
   pan.title=T("کشیدن نما بدون تغییر مدل؛ کلید وسط ماوس نیز فعال است.","Move view without editing; middle mouse also pans.");
   tools.insertBefore(pan,$("fit"));
@@ -147,6 +153,10 @@
     const key=JSON.stringify([m.nodes,m.edges,sel,m.kind]);
     if(key===treeKey)return;treeKey=key;
     $("cadTreeSummary").textContent=m.kind.toUpperCase()+" · "+m.nodes.length+" "+T("گره","joints")+" · "+m.edges.length+" "+T("عضو","members");
+    const counts=document.createElement("small");counts.className="cadModelCounts";counts.dir=document.documentElement.dir;
+    const supports=m.nodes.filter(n=>n[2]).length,loads=m.nodes.filter(n=>n.slice(3).some(Boolean)).length+m.edges.filter(e=>e.slice(2).some(Boolean)).length;
+    counts.textContent=T("تکیه‌گاه‌ها: ","Supports: ")+supports+" · "+T("محل بارها: ","Loaded entities: ")+loads;
+    $("cadTreeSummary").append(counts);
     $("cadJointSummary").textContent=T("گره‌ها","Joints")+" ("+m.nodes.length+")";
     $("cadMemberSummary").textContent=T("اعضا","Members")+" ("+m.edges.length+")";
     for(const [type,rows,list] of [["n",m.nodes,$("cadJoints")],["e",m.edges,$("cadMembers")]]){
@@ -155,8 +165,10 @@
       rows.forEach((v,i)=>{
         const btn=document.createElement("button");btn.type="button";btn.dataset.index=String(i);btn.dataset.entity=type;
         btn.className="cadTreeRow";btn.setAttribute("aria-pressed",String(sel?.[0]===type&&sel[1]===i));
-        const icon=document.createElement("span");icon.className="cadTreeIcon";icon.textContent=type==="n"?"○":"╱";
+        const icon=document.createElement("span");icon.className="cadTreeIcon";icon.textContent=type==="n"?(v[2]?"◇":v.slice(3).some(Boolean)?"↓":"○"):"╱";
         const title=document.createElement("span");title.textContent=type==="n"?nameOf(i):memberName(v);
+        if(type==="n"&&v[2])btn.title=T("گره مقید","Restrained joint");
+        else if(v.slice(type==="n"?3:2).some(Boolean))btn.title=T("دارای بار","Loaded entity");
         const detail=document.createElement("small");detail.dir="ltr";
         detail.textContent=type==="n"?fmt(v[0])+", "+fmt(v[1]):fmt(dist(m.nodes[v[0]],m.nodes[v[1]]))+" m";
         btn.append(icon,title,detail);
@@ -185,14 +197,67 @@
   }
   expand.onclick=()=>setResultSize(resultsCard.dataset.size==="expanded"?"normal":"expanded");
   collapse.onclick=()=>setResultSize(resultsCard.dataset.size==="collapsed"?"normal":"collapsed");
-  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");$("memberStress").scrollIntoView({block:"nearest"});},true);
-  $("views").addEventListener("click",e=>{if(e.target.closest("[data-view]")&&resultsCard.dataset.size==="collapsed")setResultSize("normal");});
+  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;},true);
+  $("memberStress").addEventListener("toggle",()=>{body.dataset.stress=String($("memberStress").open);body.scrollTop=0;});
+  $("blank").addEventListener("click",()=>{if(!m.nodes.length){$("memberStress").open=false;body.dataset.stress="false";setResultSize("collapsed");}});
+  $("run").addEventListener("click",()=>{if($("memberStress").open){$("memberStress").open=false;body.dataset.stress="false";}if(resultsCard.dataset.size!=="normal")setResultSize("normal");},true);
+  $("views").addEventListener("click",e=>{
+    if(!e.target.closest("[data-view]"))return;
+    if(resultsCard.dataset.size==="collapsed")setResultSize("normal");
+    if($("memberStress").open){$("memberStress").open=false;body.dataset.stress="false";setResultSize("normal");}
+    body.scrollTop=0;
+  });
   setResultSize("normal");
   const status=document.createElement("span");status.id="cadSolveState";status.setAttribute("role","status");info.prepend(status);
+  const quick=document.createElement("div");quick.id="cadSelectionActions";info.insertBefore(quick,info.querySelector(".spacer"));
+  let quickKey="";
+  function actionField(id){
+    if(aside.hidden)$("modelPanelToggle").click();
+    const el=$(id);if(!el)return;
+    el.closest("details")?.setAttribute("open","");
+    el.focus({preventScroll:true});el.scrollIntoView({block:"nearest"});
+  }
+  function updateQuick(){
+    const key=JSON.stringify([sel,!!ans,m?.kind]);
+    if(key===quickKey)return;quickKey=key;quick.replaceChildren();
+    if(!sel)return;
+    const commands=sel[0]==="n"?[[T("تکیه‌گاه","Restraint"),()=>actionField("v2")],[T("بار گره","Joint load"),()=>actionField("v4")]]:
+      [...(m.kind==="truss"?[]:[[T("بار گسترده","Member load"),()=>actionField("q0")]]),
+        [T("تقسیم دقیق","Split at distance"),()=>actionField("cut")],...(ans?[[T("دایره مور","Mohr"),()=>$("msOpen").click()]]:[])];
+    for(const [label,action] of commands){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;quick.append(b);}
+  }
+  // Non-modal CAD hover highlights and live drawing dimensions. These are
+  // SVG adornments only and never change entities, constraints or results.
+  const svgNS="http://www.w3.org/2000/svg";
+  function hoverClear(){svg.querySelector("#cadHover")?.remove();}
+  svg.addEventListener("pointerleave",hoverClear);
+  svg.addEventListener("pointermove",e=>{
+    hoverClear();
+    if(e.buttons||panning||held||dragPan)return;
+    const p=eventPos(e);
+    const g=document.createElementNS(svgNS,"g");g.id="cadHover";g.setAttribute("pointer-events","none");
+    const shape=(tag,attrs)=>{const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));g.append(el);return el;};
+    if(tool==="select"){
+      const i=nearest(p),edge=hit(p);
+      if(i>=0){const [x,y]=point(m.nodes[i]);shape("circle",{cx:x,cy:y,r:12,fill:"none",stroke:"var(--accent,#197caa)","stroke-width":2.5});}
+      else if(edge){const [a,b]=m.edges[edge[0]],v=point(m.nodes[a]),w=point(m.nodes[b]);
+        shape("line",{x1:v[0],y1:v[1],x2:w[0],y2:w[1],stroke:"var(--accent,#197caa)","stroke-width":7,opacity:.45});}
+      else return;
+    }else if(tool==="line"&&start!==null){
+      const a=m.nodes[start],b=endpoint(p,e.shiftKey),dx=b[0]-a[0],dy=b[1]-a[1];
+      const [x,y]=point(b),length=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
+      const label=fmt(length)+" m  ·  "+fmt(angle)+"°";
+      const tx=Math.max(8,Math.min(W-150,x+14)),ty=Math.max(12,Math.min(H-25,y+20));
+      shape("rect",{x:tx,y:ty,width:142,height:24,rx:4,fill:"var(--surface,white)",stroke:"var(--accent,#197caa)"});
+      const t=shape("text",{x:tx+7,y:ty+16,fill:"var(--ink,#173a4d)","font-size":12,"stroke-width":0});t.textContent=label;
+    }else return;
+    svg.append(g);
+  });
+
   function updateModelStatus(){
     status.textContent=ans?T("حل شده","Solved"):T("مدل کامل نیست","Model incomplete");
     status.dataset.solved=String(!!ans);
-    updateTree();
+    updateTree();updateQuick();
   }
   const observer=new MutationObserver(updateModelStatus);
   observer.observe($("props"),{childList:true});
