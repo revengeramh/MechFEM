@@ -160,6 +160,8 @@
   // viewport is measurable, then preserve the user's pan/zoom on resizes.
   let initialFit=true;
   function resize(){
+    // A mobile viewport can resize while the initial model is being restored.
+    if(!m)return;
     const width=svg.clientWidth,height=svg.clientHeight;
     if(width<1||height<1)return;
     if(initialFit&&width>150&&height>120){initialFit=false;fit();draw();return;}
@@ -240,7 +242,7 @@
   // for views that otherwise only have a numeric table. The live sketch
   // remains in the side-by-side mode; it is never modified by this preview.
   function renderResultDiagram(){
-    const visible=resultsCard.dataset.size==="expanded"&&ans?.members.length&&["R","N","stress","eq"].includes(view)&&!$("memberStress").open;
+    const visible=Boolean(m)&&resultsCard.dataset.size==="expanded"&&ans?.members.length&&["R","N","stress","eq"].includes(view)&&!$("memberStress").open;
     resultDiagram.style.display=visible?"block":"none";
     if(!visible){resultDiagram.replaceChildren();return;}
     const width=Math.max(320,Math.min(1050,body.clientWidth-30)),height=260;
@@ -300,7 +302,7 @@
     collapse.setAttribute("aria-expanded",String(mode!=="collapsed"));
     collapse.textContent=mode==="collapsed"?T("نمای نتایج","Result details"):T("بازگشت به اسکچ","Back to sketch");
     $("modelPanelToggle").hidden=mode!=="collapsed";
-    if(changed)requestAnimationFrame(()=>{if(resultsCard.dataset.size===mode&&svg.clientWidth>150&&svg.clientHeight>120){fit();draw();}});
+    if(changed)requestAnimationFrame(()=>{if(m&&resultsCard.dataset.size===mode&&svg.clientWidth>150&&svg.clientHeight>120){fit();draw();}});
     resultCaption();
     if(changed&&mode!=="collapsed")resultFeedback();
   }

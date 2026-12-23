@@ -1161,6 +1161,7 @@
         if (z) draw();
       }
       function fit() {
+        if (!m) return;
         W = svg.clientWidth;
         H = svg.clientHeight;
         const xs = m.nodes.map((r) => r[0]),
@@ -1517,6 +1518,7 @@
       );
       function stopDeformation() { deformPlayback.stop(); }
       function draw() {
+        if (!m) return;
         if (!canPlayDeformation() && deformPlayback.running()) stopDeformation();
         $("deformControls").hidden = !ans || view !== "D";
         $("deformPlay").setAttribute("aria-pressed", deformPlayback.running());

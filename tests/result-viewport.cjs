@@ -8,7 +8,7 @@ for(const [width,height] of sizes)test("All result panels remain reachable "+wid
  const b=await launchBrowser();
  try{
   const page=await b.newPage({viewport:{width,height},reducedMotion:"reduce"});
-  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const errors=[];page.on("pageerror",e=>errors.push(e.stack||e.message));
   await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/"+(width===1280||width===820?"studio.html":"english.html"))).href);
   await page.click("#begin");await page.evaluate(()=>replace(model("beam",[node(0,0,3),node(2,0,0,0,-10)],[bar(0,1)])));
   const before=await page.evaluate(()=>JSON.stringify([m,ans.R,ans.peaks]));
@@ -43,12 +43,14 @@ for(const [width,height] of sizes)test("All result panels remain reachable "+wid
 for(const [width,height,file] of [[390,844,"studio.html"],[820,1180,"english.html"],[844,390,"english.html"]])test("Android mobile results "+width+"x"+height,async()=>{
  const b=await launchBrowser();try{
   const p=await b.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
-  const errors=[];p.on("pageerror",e=>errors.push(e.message));
+  const errors=[];p.on("pageerror",e=>errors.push(e.stack||e.message));
   await p.addInitScript(()=>{window.AndroidMechFEM={message(){},save(){},contact(){},hasFont(){return false},chooseFont(){},print(){},open(){}}});
   await p.goto(pathToFileURL(path.resolve(__dirname,"../android/app/src/main/assets/ui/"+file)).href);
   await p.click("#begin");await p.evaluate(()=>replace(model("beam",[node(0,0,3),node(2,0,0,0,-10)],[bar(0,1)])));
   assert.equal(await p.locator("body").evaluate(e=>e.classList.contains("android-app")),true);
   await p.click("#mobileResults");await p.waitForTimeout(100);
+  // Simulate a resize callback between navigation and model initialization.
+  await p.evaluate(()=>{const modelBefore=m;try{m=undefined;window.sketchWorkspace.resize();fit();draw();}finally{m=modelBefore;}});
   const old=await p.evaluate(()=>JSON.stringify([m,ans.R,ans.peaks]));
   const check=async(selector)=>{
    await p.locator(selector).last().evaluate(el=>el.scrollIntoView({block:"center",behavior:"auto"}));
