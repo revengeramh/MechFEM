@@ -6,7 +6,7 @@ Sketch a structure, solve it, visualize the results, and check the engineering b
 
 [![Version](https://img.shields.io/badge/version-1.0.1-1b7b76)](https://github.com/revengeramh/MechFEM/releases) [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/mechfem)](https://pypi.org/project/mechfem/) [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
-**[Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [Python package](https://pypi.org/project/mechfem/) · [User guide (English)](docs/windows.md) · [راهنمای فارسی](GUIDE-FA.md) · [Validation](VALIDATION.md)
+**[Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [Python package](https://pypi.org/project/mechfem/) · [User guide (English)](docs/windows.md) · [راهنمای فارسی PDF](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf) · [راهنمای متنی](GUIDE-FA.md) · [Validation](VALIDATION.md)
 
 ## See MechFEM in action
 
@@ -86,7 +86,7 @@ Selected commercial-solver references were actually run in Abaqus/Standard 2023:
 
 ## Documentation and support
 
-- [Windows guide](docs/windows.md) · [Persian user guide](GUIDE-FA.md) · [Python API](docs/python.md)
+- [Windows guide](docs/windows.md) · [Persian user guide (PDF)](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf) · [Persian text](GUIDE-FA.md) · [Python API](docs/python.md)
 - [Theoretical foundation](docs/theory.md) · [Numerical verification](VALIDATION.md) · [Release notes](releases/windows-v1.0.1.md) · [Changelog](CHANGELOG.md)
 - [Report reproducible issues](https://github.com/revengeramh/MechFEM/issues) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 

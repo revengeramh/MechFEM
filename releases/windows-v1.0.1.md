@@ -26,3 +26,8 @@ python -m pip install "mechfem[visualization]==1.0.1"
 The release workflow verifies the exact source version and builds, checks the numerical and UI regression suites, verifies native executables and tests the distribution on a fresh Windows runner. The independent Python package workflow validates and installs the wheel and source distribution. See [VALIDATION.md](https://github.com/revengeramh/MechFEM/blob/main/VALIDATION.md) and [the scope audit](https://github.com/revengeramh/MechFEM/blob/main/docs/roadmap-audit.md). Results are limited to the documented model assumptions, and MechFEM is not a design-code or structural-safety certification.
 
 MIT license. Software Designer & Director: AmirMasouD Hadi.
+
+## User resources
+
+- [Persian user manual — PDF](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf)
+- [Software overview — Full HD MP4](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-1.0.1-Overview.mp4)
