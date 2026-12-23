@@ -160,3 +160,24 @@ body.android-app{--text:"Nazanin UI","Times New Roman","Noto Naskh Arabic","Noto
   #mobileAbout p{margin:10px 0;line-height:1.6}
   #mobileAboutClose{float:inline-end;min-width:44px}
 }
+@media screen{
+  body.android-app #cadResultToolbar{position:sticky;top:0;z-index:5}
+  body.android-app #cadResults:not([hidden]){scroll-margin-top:calc(var(--result-toolbar-height,130px) + 10px)}
+  body.android-app #cadResultBody{overflow:visible;min-height:0;flex:auto;scrollbar-gutter:auto}
+  body.android-app #cadResultBody #msBody:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr)}
+  body.android-app #cadResultBody .msVisual{display:contents}
+  body.android-app #cadResultBody .msCharts{grid-row:1;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+  body.android-app #cadResultBody .msControls{grid-row:2}
+  body.android-app #cadResultBody .msSummary{grid-row:3}
+  body.android-app #cadResultBody .msDetails{grid-row:4}
+  body.android-app #cadResultBody #msReport{grid-row:5;justify-self:start}
+}
+@media screen{
+  body.android-app #workspace .layout[data-results=normal]>.cadMain>.card:first-child{scroll-margin-top:calc(var(--result-toolbar-height,130px) + 10px)}
+}
+@media screen and (max-height:539px){
+ body.android-app #cadResultToolbar{position:static}
+ body.android-app #cadResults:not([hidden]),body.android-app #workspace .layout[data-results=normal]>.cadMain>.card:first-child{scroll-margin-top:8px}
+ body.android-app #cadResultBody .msCharts svg{max-height:clamp(115px,48dvh,230px)}
+ body.android-app #cadResultDiagram{height:clamp(140px,55dvh,240px)}
+}

@@ -1,10 +1,10 @@
-# MechFEM for Android 1.0.1
+# MechFEM for Android 1.0.2
 
-The mobile edition of MechFEM, with local, offline model solving, bilingual interface, touch-friendly sketch and result views, searchable full-screen guidance, project files, on-device English OCR and Android print/PDF support. The source snapshot is derived from the verified Windows/Python 1.0.1 core (commit `6ef1cc81e3ed2d9ddf9ca09efbf375d93b1dd767`); it contains the composed mobile assets and the exact common solver source for reproducibility.
+The mobile edition of MechFEM, with local, offline model solving, bilingual interface, touch-friendly sketch and result views, searchable full-screen guidance, project files, on-device English OCR and Android print/PDF support. The source snapshot is derived from the common Windows/Python 1.0.2 source; it contains the composed mobile assets and the exact common solver source for reproducibility.
 
 ## Install
 
-[Official Android release](https://github.com/revengeramh/MechFEM/releases/tag/android-v1.0.1). Android 7.0+ (API 24), a maintained Android System WebView recommended.
+[Official Android release](https://github.com/revengeramh/MechFEM/releases/tag/android-v1.0.2). Android 7.0+ (API 24), a maintained Android System WebView recommended.
 
 - **universal64.apk**: ARM64 and x86-64 (modern phones/tablets and compatible emulators).
 - **legacy32.apk**: ARMv7 and x86 (older 32-bit devices).
@@ -32,3 +32,5 @@ Builds are unsigned by default. Sign only with your own protected key; never com
 439 upstream Python tests passed on both supported host Python/NumPy configurations; 43 numerical Node tests passed. Mobile Chromium integration checked six display sizes, both languages, help and navigation, font import rendering, results and export, and used the real solver via a test bridge. An earlier candidate was tested on Honor 200 and the owner approved RC2. Native execution on all supported combinations has not been verified. APK signatures and archive/architecture checks are not Google approval. See [Validation](../VALIDATION.md) and [Theory](../docs/theory.md).
 
 The solver is educational/research software, not a certified structural design tool. Use independent numerical verification, consistent units and applicable engineering standards before relying on a result.
+
+Version 1.0.2 adds a pointwise longitudinal stress contour and a vertically accessible result workspace on phones and tablets, including landscape. The native APKs retain the existing application ID and release certificate.

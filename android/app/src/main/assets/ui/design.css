@@ -751,3 +751,55 @@
 @keyframes mfemTitleShine{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
 @keyframes mfemHelpSelect{from{box-shadow:inset 0 0 0 5px #35c5aa60}to{box-shadow:none}}
 @media print{#cadMotionMark,#cadSolveState::before{display:none!important}}
+
+/* Result viewport: one scroll surface with the active result first. */
+@media screen {
+  body:not([data-result-mode=collapsed]) #cadSketchIntro{display:none!important}
+  #cadResults #cadResultBody{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-gutter:stable;scroll-padding-block:8px}
+  #cadResultBody #metrics{margin-top:8px;overflow:visible}
+  #cadResultBody[data-stress=true] #metrics{display:none!important}
+  #cadResultBody .msCharts{margin:0 0 6px}
+  #cadResultBody .msCharts svg{display:block;max-height:clamp(115px,30dvh,280px);object-fit:contain}
+  #workspace .layout[data-results=expanded] #cadResultBody #msCircle,
+  #workspace .layout[data-results=expanded] #cadResultBody .msVisual .msCharts svg{max-height:clamp(115px,32dvh,300px)}
+  #cadResultBody .msCharts #msDistribution{margin-top:0}
+  #cadResultBody .msCharts svg[hidden]{display:none}
+  #cadResultBody #plot,
+  #workspace .layout[data-results=expanded] #cadResultBody #plot{height:clamp(110px,29dvh,310px);max-width:100%}
+  #cadResultBody #memberStress summary{padding:3px 0}
+  #cadResultBody #msHelp{margin:0 0 3px}
+  #cadResultBody .msSummary{margin-top:6px}
+}
+@media screen and (min-width:900px) and (min-height:540px){
+  #cadResults #cadResultBody{overscroll-behavior-y:contain}
+  #cadResultBody .msVisual{min-height:0}
+  #cadResultBody[data-stress=true] .msCharts{position:sticky;top:0;z-index:2;background:var(--surface,white)}
+}
+@media screen and (max-width:899px),screen and (max-height:539px){
+  #cadResultToolbar{position:sticky;top:0;z-index:5}
+  #workspace .layout[data-results]:not([data-results=collapsed]) #cadResults{height:auto;max-height:none;min-height:0;overflow:visible;scroll-margin-top:calc(var(--result-toolbar-height,130px) + 10px)}
+  #workspace .layout[data-results]:not([data-results=collapsed]) #cadResultBody{overflow:visible;max-height:none;min-height:0;flex:auto;scrollbar-gutter:auto}
+  #workspace .layout[data-results=normal]>.cadMain,
+  #workspace .layout[data-results=expanded]>.cadMain{grid-template-rows:auto auto}
+  #cadResultBody #msBody:not([hidden]),#workspace .layout[data-results=expanded] #cadResultBody[data-stress=true] #msBody:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr)}
+  #cadResultBody .msVisual{display:contents}
+  #cadResultBody .msCharts{grid-row:1;grid-template-columns:minmax(0,1fr);gap:8px}
+  #cadResultBody .msControls{grid-row:2}
+  #cadResultBody .msSummary{grid-row:3}
+  #cadResultBody .msDetails{grid-row:4}
+  #cadResultBody #msReport{grid-row:5;justify-self:start}
+  #cadResultBody .msCharts svg{max-height:none}
+}
+@media screen and (max-width:899px),screen and (max-height:539px){
+  #workspace .layout[data-results=normal]>.cadMain>.card:first-child{scroll-margin-top:calc(var(--result-toolbar-height,130px) + 10px)}
+}
+@media screen{
+  #cadResultDiagram{width:100%;height:clamp(155px,28dvh,260px);max-width:100%;margin-bottom:8px;box-sizing:border-box;border:1px solid var(--line);border-radius:5px;background:var(--paper,#fff)}
+  #cadResultDiagram text{fill:var(--ink,#243a45);font-size:13px;font-variant-numeric:tabular-nums}
+}
+@media screen and (max-width:899px){#cadResultDiagram{height:clamp(225px,34dvh,300px)}}
+@media screen and (max-height:539px){
+  #cadResultToolbar{position:static}
+  #workspace .layout[data-results]:not([data-results=collapsed]) #cadResults,
+  #workspace .layout[data-results=normal]>.cadMain>.card:first-child{scroll-margin-top:8px}
+}

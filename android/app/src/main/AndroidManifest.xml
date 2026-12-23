@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+    <application android:label="@string/app_info_name" android:description="@string/app_description" android:icon="@drawable/mechfem_icon"
+        android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/AppTheme"
+        android:supportsRtl="true">
+        <meta-data android:name="org.mechfem.DEVELOPER" android:value="AmirMasouD Hadi"/>
+        <meta-data android:name="org.mechfem.PROJECT" android:value="MechFEM"/>
+        <activity android:name=".MainActivity" android:label="@string/app_name" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1533,7 +1533,7 @@
       $("deformPlay").onclick = () => deformPlayback.toggle();
       document.addEventListener("visibilitychange",()=>{if(document.hidden&&deformPlayback.running()){stopDeformation();draw();}});
 
-      function sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, teaching = false, deformation = null) {
+      function sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, teaching = false, deformation = null, diagramId = null) {
         const point = ([x, y]) => [ox + x * z, oy - y * z];
         const teal = "var(--reaction, #008578)",
           orange = "var(--load, #cf5a24)",
@@ -1554,7 +1554,17 @@
         const diagram = ans && ["V", "M", "D", "N", "stress"].includes(view);
         const deformationFactor = deformation?.factor ?? deformationMagnification((ans?.peaks.D || 0)/1000,z,46,"auto",1);
         const phase = deformation?.phase ?? 1;
-        const stressColor = value => "hsl(" + (160 - (150 * value) / (ans.peaks.stress || 1)) + ",75%,var(--stress-lightness, 40%))";
+        // All members and the legend share the same absolute normal-stress scale.
+        const stressPeak = ans?.peaks.stress || 0;
+        const stressColor = value => {
+          const fraction = stressPeak > 0 ? Math.max(0, Math.min(1, value / stressPeak)) : 0;
+          return "hsl(" + (220 * (1 - fraction)) + ",85%,var(--stress-lightness, 40%))";
+        };
+        const stressPrefix = diagramId ?? (teaching ? "study-stress" : "board-stress");
+        const stressGradient = (id, x1, y1, x2, y2, stops) =>
+          '<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">' +
+          stops.map(([offset,value])=>'<stop offset="'+Math.max(0,Math.min(1,offset))+'" stop-color="'+stressColor(value)+'" data-stress-mpa="'+value+'"/>').join("") +
+          '</linearGradient></defs>';
 
         m.edges.forEach((edge, k) => {
           const [i, j, a, b] = edge,
@@ -1577,14 +1587,34 @@
             });
             if (view === "N" || view === "stress") {
               const value = view === "N" ? r.N : Math.max(...r.samples.map((p) => p.stress));
-              const color =
-                view === "N"
-                  ? value < 0
-                    ? orange
-                    : "var(--tension, #216bc4)"
-                  : stressColor(value);
+              let color;
+              if (view === "N") {
+                color = value < 0 ? orange : "var(--tension, #216bc4)";
+              } else {
+                const id = stressPrefix + "-member-" + k;
+                // Use solved stations, including interior moment extrema. No
+                // additional FEM elements or changes to the numerical solution.
+                const stops = r.samples.map(p => [p.x / r.L, p.stress]);
+                // A zero of M is a cusp in |M|. Include it exactly rather
+                // than interpolating across a sign reversal between stations.
+                for (let n=1;n<r.samples.length;n++) {
+                  const left=r.samples[n-1],right=r.samples[n];
+                  if ((left.M<0 && right.M>0)||(left.M>0 && right.M<0)) {
+                    let lo=left.x,hi=right.x;
+                    for(let iteration=0;iteration<40;iteration++){
+                      const mid=(lo+hi)/2;
+                      if((r.at(mid).M<0)===(left.M<0))lo=mid;else hi=mid;
+                    }
+                    const zero=r.at((lo+hi)/2);
+                    stops.push([zero.x/r.L,zero.stress]);
+                  }
+                }
+                stops.sort((a,b)=>a[0]-b[0]);
+                html += stressGradient(id,x,y,X,Y,stops);
+                color = "url(#"+id+")";
+              }
               html +=
-                line(x, y, X, Y, color, 6) +
+                line(x, y, X, Y, color, 6, view === "stress" ? 'data-stress-member="'+k+'"' : "") +
                 txt(
                   (x + X) / 2 - 18 * s,
                   (y + Y) / 2 - 14 * c,
@@ -1751,8 +1781,15 @@
           html += '<g id="stressLegend" direction="ltr"><rect x="'+(left-6)+'" y="'+top+'" width="'+width+'" height="73" rx="4" fill="var(--joint,white)" opacity=".93"/>';
           html += txt(left,top+15,m.kind === "truss" ? "Member axial stress" : "Outer-fiber normal stress","start");
           html += txt(left,top+31,"|σₓ|max (MPa)","start");
-          for(let k=0;k<5;k++)html+='<rect x="'+(left+barWidth*k/5)+'" y="'+(top+37)+'" width="'+(barWidth/5)+'" height="10" fill="'+stressColor(peak*k/4)+'"/>';
-          html+=txt(left,top+64,"0","start")+txt(left+barWidth,top+64,fmt(peak),"end")+"</g>";
+          const legendId=stressPrefix+"-legend";
+          const legendStops=Array.from({length:21},(_,k)=>[k/20,peak*k/20]);
+          html+=stressGradient(legendId,left,top+37,left+barWidth,top+37,legendStops);
+          html+='<rect x="'+left+'" y="'+(top+37)+'" width="'+barWidth+'" height="10" fill="url(#'+legendId+')"/>';
+          html+=txt(left,top+64,"0","start");
+          if(peak>0){
+            html+=txt(left+barWidth/2,top+64,fmt(peak/2),"middle")+txt(left+barWidth,top+64,fmt(peak),"end");
+          }
+          html+="</g>";
         }
         return teaching ? html.replace(/<defs>.*?<\/defs><rect.*?\/>/, "") : html + '<g id="preview"></g>';
       }

@@ -7,7 +7,7 @@
   const $id=id=>document.getElementById(id);
   const banner=document.createElement("div");
   banner.id="androidBuild";
-  banner.textContent=label("اندروید • نسخه ی ۱.۰.۱ • محاسبات آفلاین","Android • 1.0.1 • Offline analysis");
+  banner.textContent=label("اندروید • نسخه ی "+APP_VERSION+" • محاسبات آفلاین","Android • "+APP_VERSION+" • Offline analysis");
   document.querySelector("header").append(banner);
   if(typeof AndroidMechFEM.hasFont==="function"){
     const style=document.createElement("style");document.head.append(style);
@@ -30,7 +30,7 @@
   // Local project identity, visible to both languages, independent of installer source.
   const about=document.createElement("dialog");about.id="mobileAbout";about.setAttribute("aria-labelledby","mobileAboutTitle");
   about.innerHTML='<button id="mobileAboutClose" type="button" aria-label="'+label("بستن","Close")+'">×</button><h2 id="mobileAboutTitle">MechFEM</h2>'+
-    '<p class="mobileAboutVersion">1.0.1 Android</p><p>'+label("توسعه‌دهنده و مدیر پروژه","Project developer & director")+'</p>'+
+    '<p class="mobileAboutVersion">'+APP_VERSION+' Android</p><p>'+label("توسعه‌دهنده و مدیر پروژه","Project developer & director")+'</p>'+
     '<h3>امیرمسعود هادی</h3><h3 dir="ltr">AmirMasouD Hadi</h3><p>'+label("نرم‌افزار متن‌باز تحلیل اجزای محدود • مجوز MIT","Open-source finite element analysis • MIT license")+'</p>'+
     '<p>'+label("محاسبات آفلاین روی دستگاه شما انجام می‌شوند. این بسته هنوز در گوگل‌پلی منتشر نشده است.","Numerical analysis runs offline on your device. This build has not been published on Google Play.")+'</p>';
   document.body.append(about);

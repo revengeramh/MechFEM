@@ -25,7 +25,7 @@
         <p id="msRectInputError" class="error" role="status"></p>
       </section>
       </section>
-      <section class="msVisual"><p id="msPreviewNotice" class="msPreviewNotice" role="status" hidden></p><div id="msSummary" class="msSummary" dir="ltr"></div><div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div>
+      <section class="msVisual"><p id="msPreviewNotice" class="msPreviewNotice" role="status" hidden></p><div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div><div id="msSummary" class="msSummary" dir="ltr"></div>
       <details class="msDetails"><summary>${T("جدول کامل مقادیر","Full numeric results")}</summary><div id="msTable" class="scrollTable" dir="ltr"></div></details>
       <button id="msReport">${T("گزارش تنش نقطه‌ای","Point stress report")}</button></section>
     </div>`;
