@@ -10,18 +10,20 @@ Sketch a structure, solve it, visualize the results, and check the engineering b
 
 ## See MechFEM in action
 
-![MechFEM solved beam in drawing and result views](https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-results.png)
+**[Watch the 58-second Full HD software introduction (MP4)](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-1.0.1-Overview.mp4)** — real model creation, analytical verification, result views, Mohr circle, modal playback and help.
+
+![MechFEM solved beam in drawing and result views](https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/v1.0.1-results.png)
 
 The persistent results toolbar turns a drawing into an engineering workspace: reactions, axial force, shear, bending moment, displacement, normal or axial stress, and equilibrium. **Large details** expands the result across the workspace, while **Split view** restores the drawing and results side by side. The selected-member Mohr circle works directly with the solved member station.
 
 <table>
-<tr><td><img alt="Persian sketch and header support" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-sketch-fa.png"></td><td><img alt="Full-width result workspace" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-large.png"></td></tr>
+<tr><td><img alt="Persian sketch and header support" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/v1.0.1-sketch-fa.png"></td><td><img alt="Full-width result workspace" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/v1.0.1-large.png"></td></tr>
 <tr><td align="center">Bilingual sketch workspace</td><td align="center">Full-width results</td></tr>
-<tr><td><img alt="Member-point Mohr circle and stress distributions" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-mohr.png"></td><td><img alt="Searchable Help Center with vertical scrolling" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-help-scroll.png"></td></tr>
+<tr><td><img alt="Member-point Mohr circle and stress distributions" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/v1.0.1-mohr.png"></td><td><img alt="Searchable Help Center with vertical scrolling" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/v1.0.1-help-scroll.png"></td></tr>
 <tr><td align="center">Integrated mechanics of materials</td><td align="center">Independent scrollable offline help</td></tr>
 </table>
 
-These are actual Windows interface captures from the verified engineering UI, not design mockups. The animated emblem is illustrative and does not represent a calculated load history.
+These are actual Windows interface captures from the verified 1.0.1 engineering UI, not design mockups. The animated emblem is illustrative and does not represent a calculated load history.
 
 ## Capabilities
 
@@ -38,7 +40,7 @@ These are actual Windows interface captures from the verified engineering UI, no
 
 ## Windows installation
 
-1. Download the installer or portable package from [Releases](https://github.com/revengeramh/MechFEM/releases). Compare the download's SHA-256 with the provided manifest before running it.
+1. Download the [1.0.1 installer](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-Setup.exe) or [portable ZIP](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-Portable.zip) from the [official release](https://github.com/revengeramh/MechFEM/releases/tag/windows-v1.0.1). Compare the download's SHA-256 with the provided manifest before running it.
 2. Run `MechFEM-Setup.exe`, or extract the entire portable ZIP and open `MechFEM.exe`.
 3. Windows x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime are required. Python is bundled, and ordinary analysis runs offline.
 
@@ -76,7 +78,7 @@ The two supports each carry 5 kN vertically. The bottom member carries 5 kN in t
 
 ## Verification, validation & scope
 
-The project includes documented analytical comparisons, mesh convergence, signed force/energy and equilibrium checks, independent Python/JavaScript solver parity, real browser interaction, fresh-runner Windows installer/portable acceptance, and clean wheel/sdist installs. The engineering reference suite includes **439 Python tests, 43 JavaScript numerical tests and 30 composed Windows UI checks**. Exact release runs are visible in [GitHub Actions](https://github.com/revengeramh/MechFEM/actions).
+The project includes documented analytical comparisons, mesh convergence, signed force/energy and equilibrium checks, independent Python/JavaScript solver parity, real browser interaction, fresh-runner Windows installer/portable acceptance, and clean wheel/sdist installs. The engineering reference suite includes **439 Python tests, 43 JavaScript numerical tests and 30 composed Windows UI checks**. The exact stable source passed the [12-job main test workflow](https://github.com/revengeramh/MechFEM/actions/runs/51226169470), [Windows publication and fresh-runner acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51226292711), and [PyPI build and publication](https://github.com/revengeramh/MechFEM/actions/runs/51226369452). A fresh install directly from PyPI was checked against the three-bar truss analytical reference.
 
 Selected commercial-solver references were actually run in Abaqus/Standard 2023: [four earlier cases](docs/abaqus/) and [five additional exported cases](docs/abaqus/exported/README.md) with 20 nonzero compared results within 0.00001% relative difference of the stated references. See [validation](VALIDATION.md), [quality audit](docs/quality-audit.md), [scope audit](docs/roadmap-audit.md) and [performance measurements](docs/performance.md).
 
