@@ -1,0 +1,61 @@
+name: MechFEM 1.0.1 presentation media
+on:
+  push:
+    branches: [doobi/media-1.0.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recording:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - shell: pwsh
+        run: |
+          python -m pip install -e .
+          python windows/compose.py
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install ffmpeg
+          node tools/record-demo.cjs
+          if ($LASTEXITCODE) {throw 'Recording workflow failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-recording
+          path: demo-output/
+  manual:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - shell: pwsh
+        env:
+          MECHFEM_SCREENSHOTS: demo-output/screenshots
+        run: |
+          python -m pip install -e .
+          python windows/compose.py
+          npm install --no-save --package-lock=false playwright-core@1.66.1
+          node --test --test-concurrency=1 --test-name-pattern='Capture verified engineering workspace previews for review|Planar modal result player uses actual eigenmodes' tests/appearance.cjs tests/draft.cjs
+          if ($LASTEXITCODE) {throw 'Screenshot verification failed'}
+          python tools/build-fa-manual.py demo-output/screenshots
+          if ($LASTEXITCODE) {throw 'Guide rendering failed'}
+          node tools/print-fa-manual.cjs
+          if ($LASTEXITCODE) {throw 'PDF rendering failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-persian-manual
+          path: demo-output/
