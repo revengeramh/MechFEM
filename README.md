@@ -1,6 +1,6 @@
 # MechFEM
 
-**Source version: 1.0.1rc2 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc2.md).
+**Source version: 1.0.1rc3 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc3.md).
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
 
@@ -20,6 +20,10 @@
 [Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
 
 [Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
+
+## Canvas-first CAD workspace
+
+Use the Sketch, Model, Analysis and Advanced command tabs, the searchable command field, the structure tree, and the docked result views. Select a joint or member directly from the tree or drawing; use the property panel to edit it. Expand the result dock for Mohr diagrams or collapse its table to maximize the canvas. Planar normal modes include mode navigation, visual amplitude, playback speed and undeformed reference visibility.
 
 ## Learn & test · 0.7.0
 

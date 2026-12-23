@@ -6,16 +6,17 @@
     <p class="sub" id="msHelp"></p><div id="msBody" hidden>
       <div class="msFields">
         <label>${T("عضو","Member")} <select id="msMember"></select></label>
-        <label>x/L (%) <input id="msStation" type="number" min="0" max="100" step="any" value="50"></label>
+        <label>x/L (%) <div class="msRange"><input id="msStationSlider" aria-label="x/L (%)" type="range" min="0" max="100" step="1" value="50"><input id="msStation" type="number" min="0" max="100" step="any" value="50"></div></label>
         <label>${T("تار مقطع","Section point")} <select id="msFiber"><option value="100">${T("تار بالایی","Top fiber")}</option><option value="-100">${T("تار پایینی","Bottom fiber")}</option></select></label>
         <label id="msRectLabel"><input id="msRect" type="checkbox"> ${T("تأیید مقطع مستطیلی توپر","Confirm solid rectangular section")}</label>
         <label id="msHeightLabel" hidden>y/c (%) <input id="msHeight" type="number" min="-100" max="100" value="0" step="any"></label>
-        <label>θ (°) <input id="msAngle" type="number" step="any" value="0"></label>
+        <label>θ (°) <div class="msRange"><input id="msAngleSlider" aria-label="θ (°)" type="range" min="-180" max="180" step="1" value="0"><input id="msAngle" type="number" step="any" value="0"></div></label>
         <label>${T("تنش تسلیم اختیاری","Optional yield strength")} (MPa) <input id="msYield" type="number" min="0" step="any" placeholder="—"></label>
       </div>
       <p class="sub" id="msAssumption"></p><p class="error" id="msError" role="status"></p>
-      <div class="msResult"><div id="msTable" class="scrollTable" dir="ltr"></div>
-       <svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg></div><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg>
+      <div id="msSummary" class="msSummary" dir="ltr"></div>
+      <div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div>
+      <details class="msDetails"><summary>${T("جدول کامل مقادیر","Full numeric results")}</summary><div id="msTable" class="scrollTable" dir="ltr"></div></details>
       <button id="msReport">${T("گزارش تنش نقطه‌ای","Point stress report")}</button>
     </div>`;
   $("output").after(panel);
@@ -72,9 +73,11 @@
   function calculate(){
     snapshot=null;$("msReport").disabled=true;renderMarker();
     const tr=m?.kind==="truss",index=+$("msMember").value,member=ans?.members[index];
-    $("msError").textContent="";$("msTable").replaceChildren();$("msCircle").replaceChildren();$("msDistribution").replaceChildren();$("msDistribution").hidden=tr;
+    $("msError").textContent="";$("msSummary").replaceChildren();$("msTable").replaceChildren();$("msCircle").replaceChildren();$("msDistribution").replaceChildren();$("msDistribution").hidden=tr;
     if(!member)return;
     const p=$("msStation").valueAsNumber,angle=$("msAngle").valueAsNumber,S=$("msYield").value===""?null:$("msYield").valueAsNumber;
+    if(Number.isFinite(p))$("msStationSlider").value=String(p);
+    if(Number.isFinite(angle))$("msAngleSlider").value=String(((angle+180)%360+360)%360-180);
     const rectangle=!tr&&$("msRect").checked,height=rectangle?$("msHeight").valueAsNumber:+$("msFiber").value;
     $("msHeightLabel").hidden=!rectangle;$("msFiber").disabled=rectangle||tr;
     $("msAssumption").textContent=tr?T("خرپای مفصلی: فقط تنش محوری یکنواخت.","Pin-jointed truss: uniform axial stress only."):
@@ -90,6 +93,10 @@
         ["τmax, 3D (MPa)",o.absolute],["von Mises (MPa)",o.vm],["Tresca (MPa)",o.tr],
         ["σx′ (MPa)",o.xp],["σy′ (MPa)",o.yp],["τ′ (MPa)",o.tp],...(S===null?[]:[["n VM",o.nVM],["n Tresca",o.nT]])];
       $("msTable").innerHTML=table(["Quantity","Value"],quantities.map(([k,v])=>[k,show(v)]));
+      for(const [label,value] of [["σ₁",o.p],["σ₂",o.q],["τmax (3D)",o.absolute],["von Mises",o.vm]]) {
+        const card=document.createElement("div"),name=document.createElement("small"),number=document.createElement("b");
+        name.textContent=label;number.textContent=show(value)+" MPa";card.append(name,number);$("msSummary").append(card);
+      }
       $("msCircle").innerHTML=circle(o);if(!tr)$("msDistribution").innerHTML=distribution(o,height,rectangle);
       const inputs=[["Member",memberName(m.edges[index])],["x/L (%)",p],["y/c (%)",tr?"—":height],["θ (°)",angle],["A (cm²)",m.section[1]],["I (cm⁴)",m.section[2]],["c (mm)",m.section[3]],["Section model",tr?"Truss":rectangle?"Confirmed solid rectangle":"Extreme fiber"],...(S===null?[]:[["Yield (MPa)",S]])];
       snapshot={title:T("تنش نقطه‌ای عضو و دایره مور","Member point stress and Mohr circle"),model:{kind:m.kind},inputs,
@@ -116,6 +123,7 @@
       calculate();
     }
   }
+  for(const [slider,input] of [["msStationSlider","msStation"],["msAngleSlider","msAngle"]])$(slider).addEventListener("input",()=>{$(input).value=$(slider).value;calculate();});
   for(const id of ["msStation","msFiber","msRect","msHeight","msAngle","msYield"])$(id).addEventListener("input",calculate);
   $("msMember").onchange=()=>{
     sel=["e",+$("msMember").value];inspector();draw();results();calculate();

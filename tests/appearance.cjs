@@ -87,7 +87,7 @@ test("Update status presents only valid version labels and never runs an install
   try{
     const page=await browser.newPage({reducedMotion:"reduce"});const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
-    await page.click("#begin");await page.click("#support");
+    await page.click("#begin");await page.click('[data-cad-tab="learn"]');await page.click("#support");
     assert.equal(await page.locator("#checkRelease").isDisabled(),true);
     await page.evaluate(()=>window.mechfemUpdateStatus({state:"available",version:"<unsafe>"}));
     assert.equal(await page.locator("#newReleaseBadge").isVisible(),false);

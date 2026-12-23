@@ -14,7 +14,7 @@ test("Lessons preserve the sketch, hints withhold solutions and a timed attempt 
     await page.click("#begin");
     const snapshot = () => page.evaluate(() => JSON.stringify([m, ans.u, view, historyStack]));
     const before = await snapshot();
-    await page.click("#learn");
+    await page.click('[data-cad-tab="learn"]');await page.click("#learn");
     await page.selectOption("#aModel", "7");
     await page.selectOption("#aMethod", "cut");
     assert.ok((await page.locator("#aLines").textContent()).includes("Isolate"));

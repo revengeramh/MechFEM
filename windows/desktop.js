@@ -483,91 +483,71 @@ bridge?.addEventListener("message", (e) => {
   else request.resolve(e.data);
 });
 function modeShape(data) {
-  const out = $("dynamicResult");
-  out.innerHTML =
-    '<div class="row"><select id="modeNumber">' +
-    data.hz
-      .map(
-        (f, i) =>
-          '<option value="' + i + '">' + T("مود ", "Mode ") + (i + 1) + " · " + fmt(f) + " Hz</option>",
-      )
-      .join("") +
-    '</select><button id="pause">' +
-    T("توقف", "Pause") +
-    "</button><small>" +
-    T("دامنه و سرعت نمایش نرمال شده‌اند.", "Normalized shape and playback speed.") +
-    '</small></div><svg id="motion" viewBox="0 0 800 285"></svg>' +
-    table(
-      [T("مود", "Mode"), "f (Hz)", "ω (rad/s)", "T (s)"],
-      data.hz.map((f, i) => [i + 1, f, 2 * Math.PI * f, 1 / f]),
-    );
-  const xs = m.nodes.map((r) => r[0]),
-    ys = m.nodes.map((r) => r[1]);
-  const dx = Math.max(...xs) - Math.min(...xs),
-    dy = Math.max(...ys) - Math.min(...ys);
-  const zoom = Math.min(650 / (dx || 1), 170 / (dy || 0.01)),
-    cx = Math.min(...xs) + dx / 2,
-    cy = Math.min(...ys) + dy / 2;
-  let paused = document.documentElement.dataset.motion === "off",
-    curves = [],
-    factor = 1;
-  function prepare() {
-    const u = data.shapes[+$("modeNumber").value];
-    curves = m.edges.map(([i, j]) => {
-      const [x, y] = m.nodes[i],
-        vx = m.nodes[j][0] - x,
-        vy = m.nodes[j][1] - y,
-        L = Math.hypot(vx, vy);
-      const c = vx / L,
-        s = vy / L;
-      const drift = ((u[j][1] - u[i][1]) * c - (u[j][0] - u[i][0]) * s) / L;
-      return Array.from({ length: 31 }, (_, index) => {
-        const t = index / 30;
-        const bend =
-          m.kind === "truss"
-            ? 0
-            : L * ((u[i][2] - drift) * t * (1 - t) ** 2 + (u[j][2] - drift) * t * t * (t - 1));
-        return [
-          400 + zoom * (x + t * vx - cx),
-          140 - zoom * (y + t * vy - cy),
-          (1 - t) * u[i][0] + t * u[j][0] - s * bend,
-          -((1 - t) * u[i][1] + t * u[j][1] + c * bend),
-        ];
+  const out=$("dynamicResult");
+  out.innerHTML=`<div class="modeToolbar">
+    <button id="modePrevious" aria-label="${T("مود قبلی","Previous mode")}">‹</button>
+    <label>${T("مود","Mode")} <select id="modeNumber">${data.hz.map((f,i)=>'<option value="'+i+'">'+T("مود ","Mode ")+(i+1)+" · "+fmt(f)+" Hz</option>").join("")}</select></label>
+    <button id="modeNext" aria-label="${T("مود بعدی","Next mode")}">›</button>
+    <button id="pause" aria-pressed="false"></button>
+    <label>${T("دامنه نمایشی","Visual amplitude")} <input id="modeAmplitude" type="range" min="0" max="200" value="100" step="5"><output id="modeAmplitudeValue">100%</output></label>
+    <label>${T("سرعت نمایش","Playback speed")} <select id="modeSpeed"><option value=".25">0.25 Hz</option><option value=".5" selected>0.5 Hz</option><option value="1">1 Hz</option><option value="2">2 Hz</option></select></label>
+    <label><input id="modeReference" type="checkbox" checked> ${T("شکل اولیه","Reference shape")}</label>
+    <span id="modeFrequency" dir="ltr"></span></div>
+    <p class="sub">${T("دامنه و سرعت فقط برای نمایش نرمال شده‌اند، نه جابه‌جایی یا فرکانس واقعی حرکت.","Shape amplitude and playback speed are normalized for visualization; neither is physical response amplitude or playback frequency.")}</p>
+    <svg id="motion" viewBox="0 0 800 285" role="img" aria-label="${T("شکل مود","Mode shape")}"><g id="modeOriginal"></g><g id="modeDeformed"></g></svg>
+    <div id="modeTable">${table([T("مود","Mode"),"f (Hz)","ω (rad/s)","T (s)"],data.hz.map((f,i)=>[i+1,f,2*Math.PI*f,1/f]))}</div>`;
+  const xs=m.nodes.map(r=>r[0]),ys=m.nodes.map(r=>r[1]);
+  const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
+  const zoom=Math.min(650/(dx||1),170/(dy||.01)),cx=Math.min(...xs)+dx/2,cy=Math.min(...ys)+dy/2;
+  let paused=document.documentElement.dataset.motion==="off",curves=[],factor=1,paths=[],phase=0,last=null;
+  function prepare(){
+    const n=+$("modeNumber").value,u=data.shapes[n];
+    curves=m.edges.map(([i,j])=>{
+      const [x,y]=m.nodes[i],vx=m.nodes[j][0]-x,vy=m.nodes[j][1]-y,L=Math.hypot(vx,vy),c=vx/L,s=vy/L;
+      const drift=((u[j][1]-u[i][1])*c-(u[j][0]-u[i][0])*s)/L;
+      return Array.from({length:31},(_,index)=>{
+        const t=index/30,bend=m.kind==="truss"?0:L*((u[i][2]-drift)*t*(1-t)**2+(u[j][2]-drift)*t*t*(t-1));
+        return [400+zoom*(x+t*vx-cx),140-zoom*(y+t*vy-cy),
+          (1-t)*u[i][0]+t*u[j][0]-s*bend,-((1-t)*u[i][1]+t*u[j][1]+c*bend)];
       });
     });
-    factor = 36 / (Math.max(...curves.flat().map((p) => Math.hypot(p[2], p[3]))) || 1);
-    drawMotion(1);
+    factor=36/(Math.max(...curves.flat().map(p=>Math.hypot(p[2],p[3])))||1);
+    $("modeOriginal").innerHTML=curves.map(row=>poly(row.map(([x,y])=>[x,y]),"#a1aeb1","none",2)).join("");
+    $("modeDeformed").innerHTML=curves.map(row=>poly(row.map(([x,y])=>[x,y]),"var(--curve, #10695e)","none",4)).join("");
+    paths=[...$("modeDeformed").querySelectorAll("polyline")];
+    $("modePrevious").disabled=n===0;$("modeNext").disabled=n===data.hz.length-1;
+    $("modeFrequency").textContent=fmt(data.hz[n])+" Hz";
+    $("modeTable").querySelectorAll("tbody tr").forEach((row,i)=>row.classList.toggle("modeSelected",i===n));
+    phase=0;last=null;drawMotion(1);
   }
-  function drawMotion(t) {
-    $("motion").innerHTML = curves
-      .map(
-        (row) =>
-          poly(
-            row.map(([x, y]) => [x, y]),
-            "#a1aeb1",
-            "none",
-            2,
-          ) +
-          poly(
-            row.map(([x, y, u, v]) => [x + factor * t * u, y + factor * t * v]),
-            "var(--curve, #10695e)",
-            "none",
-            4,
-          ),
-      )
-      .join("");
+  function drawMotion(t){
+    const scale=factor*t*(+$("modeAmplitude").value/100);
+    paths.forEach((path,i)=>path.setAttribute("points",curves[i].map(([x,y,u,v])=>(x+scale*u).toFixed(3)+","+(y+scale*v).toFixed(3)).join(" ")));
   }
-  $("modeNumber").onchange = prepare;
-  prepare();
-  if (paused) $("pause").textContent = T("پخش", "Play");
-  $("pause").onclick = () => {
-    paused = !paused;
-    $("pause").textContent = paused ? T("پخش", "Play") : T("توقف", "Pause");
-    if (paused) drawMotion(1);
-  };
-  animation = setInterval(() => {
-    if (!paused) drawMotion(Math.cos(performance.now() / 350));
-  }, 40);
+  function updatePlay(){
+    $("pause").textContent=paused?T("پخش","Play"):T("توقف","Pause");
+    $("pause").setAttribute("aria-pressed",String(!paused));
+  }
+  $("modeNumber").onchange=prepare;
+  $("modePrevious").onclick=()=>{$("modeNumber").value=String(+$("modeNumber").value-1);prepare();};
+  $("modeNext").onclick=()=>{$("modeNumber").value=String(+$("modeNumber").value+1);prepare();};
+  $("modeTable").querySelectorAll("tbody tr").forEach((row,i)=>{
+    row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>{$("modeNumber").value=String(i);prepare();};
+    row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();row.click();}};
+  });
+  $("modeAmplitude").oninput=()=>{$("modeAmplitudeValue").textContent=$("modeAmplitude").value+"%";drawMotion(paused?1:Math.cos(phase));};
+  $("modeReference").onchange=()=>$("modeOriginal").style.display=$("modeReference").checked?"":"none";
+  $("pause").onclick=()=>{paused=!paused;last=null;updatePlay();if(paused)drawMotion(1);};
+  prepare();updatePlay();
+  function frame(now){
+    if(!$("dynamics").open||!$("motion")?.isConnected)return;
+    if(!paused){
+      if(last!==null)phase+=Math.min(.1,(now-last)/1000)*2*Math.PI*(+$("modeSpeed").value);
+      last=now;drawMotion(Math.cos(phase));
+    }
+    animation=requestAnimationFrame(frame);
+  }
+  animation=requestAnimationFrame(frame);
 }
 function showHistory(data) {
   const sweep = !!data.phase,
@@ -688,7 +668,7 @@ $("vibrate").onclick = () => {
     ) || Array.from($("source").options).find((o) => o.value.endsWith(",1"));
   if (preferred) $("source").value = $("target").value = preferred.value;
   const clear = () => {
-    clearInterval(animation);
+    cancelAnimationFrame(animation);animation=null;
     $("dynamicResult").hidden = true;
   };
   const settings = () => {
@@ -719,7 +699,7 @@ $("vibrate").onclick = () => {
   };
   $("analysis").onchange = settings;
   d.oninput = (e) => {
-    if (!["series", "modeNumber", "probe"].includes(e.target.id)) clear();
+    if (!["series", "modeNumber", "probe", "modeAmplitude", "modeSpeed", "modeReference"].includes(e.target.id)) clear();
   };
   d.onclose = clear;
   settings();

@@ -361,3 +361,108 @@
 .memberQuickActions strong{width:100%;font-size:.8rem;opacity:.8}
 .memberQuickActions button{font-size:.8rem;padding:5px 7px}
 @media(max-width:730px){#stage{height:390px;min-height:270px}.ribbonGroup{flex-basis:160px}.sketchStatus{flex-wrap:wrap}}
+
+/* Canvas-first CAD workspace. Docked controls do not scroll the whole app. */
+@media screen {
+  #workspace:has(.cadMain){padding:8px 12px 4px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  body:has(.cadMain)>header{padding:7px 12px;gap:4px}
+  body:has(.cadMain)>header .logo{font-size:21px;min-width:0;margin-inline-end:8px}
+  body:has(.cadMain)>header button{font-size:14px;padding:4px 8px;white-space:nowrap}
+  body:has(.cadMain)>footer{font-size:11px;padding:4px 12px;margin:0}
+  #workspace .bar{margin:0;gap:6px;padding:4px 8px;min-height:36px;border:1px solid var(--line);background:var(--surface,white);border-radius:5px}
+  #workspace .bar button,#workspace .bar select{font-size:13px;padding:4px 7px}
+  #workspaceRibbon{display:block;flex-shrink:0;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--surface,white);overflow:visible}
+  #cadTabs{display:flex;gap:2px;overflow-x:auto;background:var(--raised,#f0f3f5);border-bottom:1px solid var(--line);padding:2px 6px 0}
+  #cadTabs button{border:0;border-radius:4px 4px 0 0;padding:6px 16px;font-size:13px;font-weight:600;white-space:nowrap}
+  #cadTabs button[aria-selected=true]{background:var(--surface,white)!important;color:var(--accent,#13625c);box-shadow:inset 0 -3px var(--accent,#13625c)}
+  #workspaceRibbon .cadCommandPane{padding:7px 10px;min-height:42px;border:0;border-radius:0;margin:0}
+  #cadSketchIntro{font-size:13px;display:flex;align-items:center;color:var(--caption,#45636b)}
+  #workspaceRibbon .cadCommandPane[hidden],#workspaceRibbon[hidden],#cadCommandMatches[hidden],#cadResultBody[hidden]{display:none!important}
+  .ribbonCommands button{font-size:13px;padding:5px 12px;border-radius:5px}
+  .cadSearch{position:relative;min-width:140px;max-width:230px;flex:0 1 190px}
+  #cadCommandSearch{width:100%;font-size:13px;padding:6px 8px}
+  #cadCommandMatches{position:absolute;inset-inline:0;top:100%;z-index:60;background:var(--surface,white);border:1px solid var(--line);box-shadow:0 8px 32px #0003;border-radius:5px;padding:4px;display:grid;gap:3px}
+  #cadCommandMatches button{text-align:start;white-space:normal}
+  #cadCommandMatches span{font-size:13px;padding:6px}
+  #workspace .layout{min-height:0;gap:6px;align-items:stretch}
+  #workspace .layout>.cadMain{display:flex;flex-direction:column;min-width:0;min-height:0;gap:6px}
+  .cadMain>.card:first-child{display:flex;flex-direction:column;flex:1;min-height:240px;overflow:hidden;border-radius:5px}
+  #modelPanel{min-width:0;overflow:auto;scrollbar-width:thin}
+  #modelPanel .card{border-radius:5px;box-shadow:none;margin:0 0 6px}
+  .cadPanelTitle{font-size:12px;font-weight:700;background:var(--raised,#edf2f4)!important;color:var(--ink,#243a45);padding:7px 10px;border:0;box-shadow:none}
+  #cadFeatureTree{padding:0 0 6px}
+  #cadTreeSummary{font-size:12px;font-weight:600;padding:7px 10px;color:var(--caption,#4c6672);direction:ltr}
+  #cadFeatureTree summary{font-size:13px;font-weight:600;padding:5px 10px;cursor:pointer}
+  .cadTreeList{max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:2px 5px}
+  #cadFeatureTree .cadTreeRow{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:start;padding:4px 6px;border:1px solid transparent;border-radius:3px;font-size:13px}
+  #cadFeatureTree .cadTreeRow[aria-pressed=true]{background:var(--selection,#d7e9f4)!important;border-color:var(--accent,#2475ad);font-weight:600}
+  .cadTreeRow small{font-size:11px;opacity:.78}
+  .cadTreeIcon{color:var(--accent,#137d73)}
+  .cadPropertyManager #props{padding:6px 10px}
+  #workspace #tools,#workspace #precision{padding:4px 7px;gap:4px;flex-wrap:wrap}
+  #workspace #tools button,#workspace #precision button,#workspace #tools label,#workspace #precision label{font-size:12px;padding:4px 6px;line-height:1.35}
+  #workspace #precision output{font-size:11px;min-height:0}
+  #workspace #stage{flex:1;height:auto;min-height:180px;max-height:none;resize:none;background:var(--paper,#fff)}
+  #workspace #hint{font-size:12px;padding:5px 8px;flex-shrink:0}
+  #workspace .sketchStatus{padding:4px 8px;font-size:11px;flex-shrink:0}
+  #cadSolveState{font-weight:600;color:var(--load,#a65a25)}
+  #cadSolveState[data-solved=true]{color:var(--reaction,#12775a)}
+  #cadResults{display:flex;flex-direction:column;min-height:0;border-radius:5px;flex:0 0 clamp(175px,28vh,285px);overflow:hidden}
+  #cadResults[data-size=expanded]{flex-basis:46vh}
+  #cadResults[data-size=collapsed]{flex-basis:auto}
+  #cadResults #metrics{margin:0;padding:3px 4px;border:0;border-radius:0;box-shadow:none;flex-shrink:0}
+  #cadResults .metrics div{padding:3px 7px}
+  #cadResults .metrics b{font-size:15px}
+  #cadResults .metrics small{font-size:11px}
+  .cadResultToolbar{display:flex;align-items:center;gap:3px;flex-shrink:0;border-block:1px solid var(--line);padding:3px 5px;flex-wrap:wrap}
+  .cadResultToolbar #views{flex:1;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-start;border:0;padding:0}
+  .cadResultToolbar button,#cadResults #msOpen{font-size:12px;padding:4px 6px;margin:0;white-space:nowrap}
+  #cadResultBody{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+  #cadResultBody #output{padding:6px 10px;font-size:13px}
+  #cadResultBody #memberStress{padding:5px 10px}
+  #cadResultBody .msFields{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px}
+  #cadResultBody .msResult{display:grid;grid-template-columns:minmax(210px,1fr) minmax(240px,1.3fr);gap:10px;align-items:start}
+  #cadResultBody .msResult .scrollTable{max-height:270px;overflow:auto}
+  #cadResultBody #msCircle{width:100%;max-height:270px}
+}
+@media screen and (min-width:1000px) and (min-height:750px){
+  body:has(.cadMain){display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+  #workspace:has(.cadMain){flex:1;min-height:0;overflow:hidden}
+  #workspace .layout{flex:1;overflow:hidden}
+  #workspace .layout.resizableLayout:not([data-collapsed=true]){grid-template-columns:minmax(0,min(var(--panel-width,304px),45%)) 7px minmax(0,1fr)}
+  #workspace .layout .panelSplitter{width:7px;border-radius:3px}
+}
+@media screen and (max-width:999px),screen and (max-height:749px){
+  #workspace #stage{min-height:330px;height:48vh;flex:none}
+  #cadResults{max-height:420px;flex-basis:260px}
+  #cadResults[data-size=expanded]{max-height:620px;flex-basis:520px}
+}
+@media screen{
+  #dynamics{width:min(1060px,95vw);max-width:95vw}
+  .modeToolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px;background:var(--raised,#f0f3f5);border-radius:5px}
+  .modeToolbar label{display:flex;align-items:center;gap:5px;font-size:13px}
+  .modeToolbar input[type=range]{width:100px}
+  #modeFrequency{font-weight:bold;font-variant-numeric:tabular-nums;padding-inline:8px;color:var(--accent,#13665c)}
+  #motion{display:block;width:100%;height:auto;max-height:42vh}
+  #modeTable{overflow:auto;max-height:22vh}
+  #modeTable tbody tr{cursor:pointer}
+  #modeTable tr.modeSelected{background:var(--selection,#d7e9f4);font-weight:bold}
+}
+@media screen{
+  #workspace:has(.cadMain){width:100%;max-width:none;box-sizing:border-box;margin:0}
+  #workspace #modelPanel{display:block;align-content:start}
+  #workspace #modelPanel[hidden]{display:none}
+  #workspace .cadPanelTitle{font-size:13px;font-weight:700}
+}
+@media screen{
+  #cadResultBody .msRange{display:flex;align-items:center;gap:4px;direction:ltr}
+  #cadResultBody .msRange input[type=range]{width:75px;flex:1;min-width:40px;padding:0}
+  #cadResultBody .msRange input[type=number]{width:75px;max-width:50%}
+  #cadResultBody .msSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:5px;margin:6px 0}
+  #cadResultBody .msSummary div{display:grid;gap:1px;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--raised,#f2f6f7)}
+  #cadResultBody .msSummary small{font-size:11px}
+  #cadResultBody .msSummary b{font-size:15px;color:var(--accent,#13665c)}
+  #cadResultBody .msCharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:5px;align-items:center}
+  #cadResultBody .msCharts svg{width:100%;height:auto;max-height:230px;border:1px solid var(--line);border-radius:5px}
+  #cadResultBody .msDetails{padding:5px;border-top:1px solid var(--line);margin:7px 0}
+}

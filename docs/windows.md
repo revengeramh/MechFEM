@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc2 candidate notes](../releases/windows-v1.0.1rc2.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc3 candidate notes](../releases/windows-v1.0.1rc3.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -12,6 +12,12 @@ external browser tab, network service or account is needed. Choose a writable in
 ## Getting started
 
 The **Home** welcome panel opens a new 2D sketch, 3D analysis, photo reader, learning center, the example library or appearance settings. Recent local recovery drafts can be opened directly, or view the full recovery list. **Try bridge** opens the bridge example; **Get started** returns to the workspace. The star link opens GitHub in your browser; no account action is automated. Reopen Home any time, or choose **Support → Show welcome message**. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
+
+## CAD workspace and result dock
+
+The Sketch tab keeps direct drawing controls visible. Model, Analysis, Advanced and Learn & Help tabs reveal only the relevant commands. Search by visible command name, or press / to focus the command field. V switches to selection, B starts member drawing, S splits an existing member, L opens length and angle, F fits the view. The structure tree selects joints and members without modifying the model; edit exact values in the property panel. Collapse or expand the result table independently of the drawing. Click Member Mohr circle to inspect the solved member in the expanded result dock; move the station and angle sliders or enter precise numeric values. The detailed table remains available below the diagrams.
+
+Normal modes now provide previous/next mode, a selectable frequency table, normalized visual amplitude and playback speed, and a toggle for the original shape. These controls do not modify the solved modes, physical frequencies, or static project.
 
 ## Learn & test
 

@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.1rc3 · unpublished CAD usability candidate
+
+- Canvas-first workspace with tabbed command manager, command search, model tree and docked results.
+- Rapid contextual member-point stress controls, principal-result summary and compact plots with expandable numeric details.
+- Planar normal mode playback uses persistent SVG paths, selectable modes, normalized amplitude/speed and reference toggle.
+- Engineering solvers and sign conventions unchanged. Windows acceptance and release artifacts must be checked before approval.
+
 ## 1.0.1rc2 · unpublished refinement candidate
 
 - Reorganized sketch commands into a responsive ribbon, with viewport pan,

@@ -87,7 +87,7 @@ test("Planar and spatial panels resize, collapse and persist without editing pro
     await page.click("#modelPanelToggle");await page.reload();await page.click("#begin");
     assert.equal(await page.locator("#modelPanel").isVisible(),false);
     await page.click("#modelPanelToggle");assert.ok(Math.abs(await width()-widened)<1);
-    await page.click("#space3");await page.click("#portal");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#space3");await page.click("#portal");
     const spaceBefore=await page.evaluate(()=>sessionStorage.getItem("mechfem.space"));
     const spaceWidth=()=>page.locator("#spatialPanel").evaluate(el=>el.getBoundingClientRect().width);
     const start=await spaceWidth();
@@ -183,7 +183,7 @@ test("Precision editing, load interpolation, recovery and report appendix", asyn
     await page.click("#redo");
     assert.deepEqual(await data(), moved);
     await page.reload();
-    await page.click("#recovery");
+    await page.click('[data-cad-tab="model"]');await page.click("#recovery");
     await page.locator("#shelf .draftRow").first().click();
     assert.deepEqual(await data(), moved);
     await page.click("#print");
@@ -246,7 +246,7 @@ test("Project downloads round-trip and invalid versions preserve the open projec
     await page.waitForSelector("#notice", { state:"visible" });
     assert.equal(await result(), before);
 
-    await page.click("#space3");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#space3");
     await page.click("#portal");
     await page.click("#tripod");
     const snapshot3 = () => page.evaluate(() => {
@@ -327,7 +327,7 @@ test("3D vibration uses the real Python bridge, selects modes and clears stale r
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");
     await page.evaluate(()=>{ engine=window.realSpaceEngine; });
-    await page.click("#space3");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#space3");
     await page.click("#modal3");
     await page.waitForSelector("#spaceHz table");
     assert.equal(await page.locator("#spaceMode option").count(),3);
@@ -375,7 +375,7 @@ test("Load combinations edit independent load cases, preserve sketch and export 
     await page.click("#begin");
     await page.evaluate(()=>replace(examples[0][1]));
     const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
-    await page.click("#loadCases");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#loadCases");
     await page.selectOption("#lcCase","1");
     await page.fill('#lcLoads input[data-field="nodal"][data-row="1"][data-col="1"]',"5");
     await page.click("#lcRun");
@@ -405,7 +405,7 @@ test("Moving load dialogue shows exact governing moment and invalidates on edit"
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");
-    await page.click("#influence");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#influence");
     await page.waitForSelector("#infCsv");
     const rows=page.locator("#infEnvelope tbody tr");
     assert.equal(await rows.count(),4);
@@ -425,7 +425,7 @@ test("Fatigue dialog checks Miner estimate, enables Goodman and rejects extrapol
     const page=await browser.newPage({reducedMotion:"reduce"});
     page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
-    await page.click("#begin");await page.click("#fatigue");await page.waitForSelector("#fatCsv");
+    await page.click("#begin");await page.click('[data-cad-tab="advanced"]');await page.click("#fatigue");await page.waitForSelector("#fatCsv");
     assert.equal(Number(await page.locator("#fatTotal").textContent()),.3);
     await checkAnalysisReport(page,"#fatReport",1,3,true);
     await page.fill("#fatBlocks","160,100,100000");assert.equal(await page.locator("#fatTotal").count(),0);
@@ -448,7 +448,7 @@ test("Nonlinear truss dialog uses real engine and preserves sketch",async()=>{
     });
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>{engine=window.realNonlinearEngine;replace(examples[0][1]);});
-    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#nonlinear");await page.click("#nlRun");await page.waitForSelector("#nlCsv");
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click('[data-cad-tab="advanced"]');await page.click("#nonlinear");await page.click("#nlRun");await page.waitForSelector("#nlCsv");
     const rows=page.locator("#nlNodes tbody tr");assert.equal(await rows.count(),3);assert.ok(Number(await rows.nth(2).locator("td").nth(2).textContent())<0);
     await page.fill("#nlSteps","40");assert.equal(await page.locator("#nlCsv").count(),0);await page.click("#nlRun");await page.waitForSelector("#nlCsv");
     await page.selectOption("#nlCase","plastic");assert.equal(await page.locator("#nlCsv").count(),0);
@@ -472,7 +472,7 @@ test("Plate dialog uses actual MITC4 engine and pressure/mesh inputs",async()=>{
     });
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>{engine=window.realPlateEngine;replace(examples[0][1]);});
-    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#plate");await page.click("#plRun");await page.waitForSelector("#plCsv");
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click('[data-cad-tab="advanced"]');await page.click("#plate");await page.click("#plRun");await page.waitForSelector("#plCsv");
     assert.ok(Math.abs(Number(await page.locator("#plCenter").textContent())-.14021)<.002);
     assert.equal(await page.locator("#plOut [data-plate-cell]").count(),64);assert.equal(await page.locator("#plAnalytic").count(),1);
     await checkAnalysisReport(page,"#plReport",1,5);
@@ -493,7 +493,7 @@ test("Shell dialog uses native facet solver, cylinder benchmark and folded mesh"
     });
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>{engine=window.realShellEngine;replace(examples[0][1]);});
-    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#shell");await page.click("#shRun");await page.waitForSelector("#shCsv");
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click('[data-cad-tab="advanced"]');await page.click("#shell");await page.click("#shRun");await page.waitForSelector("#shCsv");
     assert.ok(Math.abs(Number(await page.locator("#shRadial").textContent())-.0004903926)<1e-8);
     assert.equal(await page.locator("#shOut [data-shell-cell]").count(),32);
     await checkAnalysisReport(page,"#shReport",1,8);
@@ -510,11 +510,11 @@ test("Reference catalog applies chosen properties, protects unsupported axes and
     page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>replace(examples[0][1]));const before=await page.evaluate(()=>m.section.slice());
-    await page.click("#catalog");await page.selectOption("#catSection","UPN 200");await page.selectOption("#catAxis","minor");assert.equal(await page.locator("#catApply").isDisabled(),true);
+    await page.click('[data-cad-tab="model"]');await page.click("#catalog");await page.selectOption("#catSection","UPN 200");await page.selectOption("#catAxis","minor");assert.equal(await page.locator("#catApply").isDisabled(),true);
     await page.selectOption("#catAxis","major");await page.selectOption("#catSection","IPE 200");await page.check("#catUseMaterial");await page.selectOption("#catMaterial","S355JR");
     await page.fill("#catThickness","141");assert.equal(await page.locator("#catApply").isDisabled(),true);await page.fill("#catThickness","8.5");await page.click("#catApply");
     assert.deepEqual(await page.evaluate(()=>m.section.slice()),[210,28.5,1940,100]);await page.keyboard.press("Control+z");assert.deepEqual(await page.evaluate(()=>m.section.slice()),before);
-    await page.click("#space3");await page.click("#portal");await page.locator("details").filter({has:page.locator("#catalog3")}).locator("summary").click();await page.click("#catalog3");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#space3");await page.click("#portal");await page.locator("details").filter({has:page.locator("#catalog3")}).locator("summary").click();await page.click("#catalog3");
     await page.selectOption("#catSection","SHS 150x150x5");assert.equal(await page.locator("#catApply").isDisabled(),true);
     await page.selectOption("#catSection","IPE 200");await page.click("#catApply");
     assert.equal(Number(await page.locator('input[data-prop="1"]').inputValue()),28.5);assert.equal(Number(await page.locator('input[data-prop="5"]').inputValue()),6.92);
@@ -544,14 +544,14 @@ test("Unit converter edits planar model in US units without changing topology",a
     page.on("dialog",d=>d.accept());const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>replace(examples[0][1]));const before=await page.evaluate(()=>JSON.stringify(m));
-    await page.click("#units");await page.selectOption("#unitFrom","in");await page.selectOption("#unitTo","mm");assert.match(await page.locator("#unitResult").textContent(),/25.4 mm/);
+    await page.click('[data-cad-tab="model"]');await page.click("#units");await page.selectOption("#unitFrom","in");await page.selectOption("#unitTo","mm");assert.match(await page.locator("#unitResult").textContent(),/25.4 mm/);
     await page.click("#unitModelTab");await page.selectOption("#unitSystem","us");
     assert.ok(Math.abs(Number(await page.locator('[data-model-unit="n1-0"]').inputValue())-3/.3048)<1e-10);
     await page.fill('[data-model-unit="n1-4"]',"-2");await page.selectOption("#unitSystem","metric");assert.ok(Math.abs(Number(await page.locator('[data-model-unit="n1-4"]').inputValue())+8.896443230521)<1e-10);
     assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);await page.click("#unitApply");
     assert.ok(Math.abs(await page.evaluate(()=>m.nodes[1][4])+8.896443230521)<1e-10);assert.deepEqual(await page.evaluate(()=>m.edges),JSON.parse(before).edges);
     await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
-    await page.click("#space3");await page.locator("details").filter({has:page.locator("#units3")}).locator("summary").click();await page.click("#units3");await page.click("#unitModelTab");await page.selectOption("#unitSystem","us");
+    await page.click('[data-cad-tab="analysis"]');await page.click("#space3");await page.locator("details").filter({has:page.locator("#units3")}).locator("summary").click();await page.click("#units3");await page.click("#unitModelTab");await page.selectOption("#unitSystem","us");
     await page.fill('[data-model-unit="rho"]',"490");await page.click("#unitApply");
     assert.ok(Math.abs(Number(await page.locator("#rho3").inputValue())-490*16.01846337396)<1e-6);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
@@ -568,13 +568,13 @@ test("DXF import previews and applies geometry atomically; export produces real 
     });
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>{engine=window.realDxfEngine;replace(examples[0][1]);});
-    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#exchange");
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click('[data-cad-tab="model"]');await page.click("#exchange");
     const raw=[0,"SECTION",2,"HEADER",9,"$INSUNITS",70,4,0,"ENDSEC",0,"SECTION",2,"ENTITIES",0,"LWPOLYLINE",90,3,70,1,10,0,20,0,10,2000,20,0,10,2000,20,1000,0,"CIRCLE",10,0,20,0,40,1,0,"ENDSEC",0,"EOF"].join("\n")+"\n";
     await page.locator("#dxfFile").setInputFiles({name:"profile.dxf",mimeType:"text/plain",buffer:Buffer.from(raw)});await page.click("#dxfRead");await page.waitForFunction(()=>document.querySelector("#dxfError").textContent.includes("Unsupported"));
     assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);await page.check("#dxfIgnore");await page.click("#dxfRead");await page.waitForSelector("#dxfApply");
     assert.match(await page.locator("#dxfCounts").textContent(),/3 nodes.*3 members/);assert.match(await page.locator("#dxfImportReport").textContent(),/CIRCLE: 1/);assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);
     await page.click("#dxfApply");assert.deepEqual(await page.evaluate(()=>m.nodes),[[0,0,0,0,0,0],[2,0,0,0,0,0],[2,1,0,0,0,0]]);
-    await page.click("#exchange");await page.selectOption("#dxfOutUnit","mm");const pending=page.waitForEvent("download");await page.click("#dxfWrite");const download=await pending;assert.equal(download.suggestedFilename(),"MechFEM-geometry.dxf");const content=fs.readFileSync(await download.path(),"utf8");assert.match(content,/\$INSUNITS\s+70\s+4/);assert.equal((content.match(/\nLINE\n/g)||[]).length,3);
+    await page.click('[data-cad-tab="model"]');await page.click("#exchange");await page.selectOption("#dxfOutUnit","mm");const pending=page.waitForEvent("download");await page.click("#dxfWrite");const download=await pending;assert.equal(download.suggestedFilename(),"MechFEM-geometry.dxf");const content=fs.readFileSync(await download.path(),"utf8");assert.match(content,/\$INSUNITS\s+70\s+4/);assert.equal((content.match(/\nLINE\n/g)||[]).length,3);
     await page.keyboard.press("Escape");await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
@@ -590,11 +590,11 @@ test("Abaqus export creates B23 and B33 decks and requires explicit varying-load
     });
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");await page.evaluate(()=>{engine=window.realAbaqusEngine;replace(examples[3][1]);});
-    const before=await page.evaluate(()=>JSON.stringify(m));await page.click("#exchange");await page.click("#abaqusExport");
+    const before=await page.evaluate(()=>JSON.stringify(m));await page.click('[data-cad-tab="model"]');await page.click("#exchange");await page.click("#abaqusExport");
     await page.click("#abWrite");assert.match(await page.locator("#abStatus").textContent(),/explicit/);await page.check("#abEquivalent");
     let pending=page.waitForEvent("download");await page.click("#abWrite");let file=await pending;assert.equal(file.suggestedFilename(),"MechFEM-B23.inp");let content=fs.readFileSync(await file.path(),"utf8");assert.match(content,/type=B23/);assert.match(content,/WARNING: varying line loads/);assert.match(content,/\*Cload/);
     assert.equal(await page.evaluate(()=>JSON.stringify(m)),before);await page.keyboard.press("Escape");await page.keyboard.press("Escape");
-    await page.click("#space3");await page.click("#portal");await page.click("#abaqus3");pending=page.waitForEvent("download");await page.click("#abWrite");file=await pending;content=fs.readFileSync(await file.path(),"utf8");assert.match(content,/type=B33/);assert.match(content,/MEMBER_1/);assert.deepEqual(errors,[]);
+    await page.click('[data-cad-tab="analysis"]');await page.click("#space3");await page.click("#portal");await page.click("#abaqus3");pending=page.waitForEvent("download");await page.click("#abWrite");file=await pending;content=fs.readFileSync(await file.path(),"utf8");assert.match(content,/type=B33/);assert.match(content,/MEMBER_1/);assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
 
@@ -660,6 +660,69 @@ test("Grouped sketch tools, viewport pan, grid and member shortcuts preserve eng
     await page.mouse.click(b.x+member[0],b.y+member[1]);
     await page.locator('[data-quick="mohr"]').click();assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
     assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
+test("CAD command tabs, feature tree and result dock keep solved data unchanged",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce",viewport:{width:1440,height:900}});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    assert.equal(await page.locator('[data-cad-tab="sketch"]').getAttribute("aria-selected"),"true");
+    assert.equal(await page.locator("#vibrate").isVisible(),false);
+    await page.click('[data-cad-tab="analysis"]');
+    assert.equal(await page.locator("#vibrate").isVisible(),true);assert.equal(await page.locator("#fatigue").isVisible(),false);
+    await page.click('[data-cad-tab="sketch"]');
+    assert.equal(await page.locator("#cadJoints .cadTreeRow").count(),await page.evaluate(()=>m.nodes.length));
+    await page.locator("#cadJoints .cadTreeRow").last().click();
+    assert.equal(await page.locator("#cadJoints .cadTreeRow").last().getAttribute("aria-pressed"),"true");
+    await page.click("#cadMemberSummary");await page.locator("#cadMembers .cadTreeRow").first().click();
+    assert.equal(await page.evaluate(()=>sel[0]),"e");
+    await page.click("#cadCollapseResults");
+    assert.equal(await page.locator("#cadResultBody").isVisible(),false);
+    await page.click('[data-view="D"]');assert.equal(await page.locator("#cadResultBody").isVisible(),true);
+    await page.click("#msOpen");
+    assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"expanded");
+    assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
+    const canvas=await page.locator("#board").boundingBox();assert.ok(canvas.width>500&&canvas.height>=170);
+    await page.click("#cadExpandResults");assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"normal");
+    await page.fill("#cadCommandSearch","Vibration");
+    assert.equal(await page.locator("#cadCommandMatches button").count(),1);
+    await page.locator("#cadCommandMatches button").first().click();assert.equal(await page.locator("#dynamics").isVisible(),true);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
+test("Planar modal result player uses actual eigenmodes and preserves static model",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"reduce",viewport:{width:1440,height:900}});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.exposeFunction("realModalEngine",payload=>{
+      const r=require("node:child_process").spawnSync(process.env.PYTHON||"python",[path.resolve(__dirname,"../windows/engine.py")],{input:JSON.stringify(payload),encoding:"utf8",timeout:20000});
+      if(r.status!==0)throw Error(r.stderr||"Python bridge failed");
+      const data=JSON.parse(r.stdout);if(data.error)throw Error(data.error);return data;
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>{replace(examples[1][1]);engine=window.realModalEngine;});
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    await page.click('[data-cad-tab="analysis"]');await page.click("#vibrate");await page.click("#calculate");
+    await page.waitForSelector("#modeNumber");assert.ok(await page.locator("#modeNumber option").count()>1);
+    const points=()=>page.locator("#modeDeformed polyline").evaluateAll(els=>els.map(el=>el.getAttribute("points")));
+    const initial=await points();await page.click("#modeNext");assert.notDeepEqual(await points(),initial);
+    await page.locator("#modeAmplitude").press("Home");assert.equal(await page.locator("#modeAmplitudeValue").textContent(),"0%");
+    const stationary=await points();await page.locator("#modeAmplitude").press("End");assert.notDeepEqual(await points(),stationary);
+    await page.uncheck("#modeReference");assert.equal(await page.locator("#modeOriginal").isVisible(),false);
+    await page.click("#pause");assert.equal(await page.locator("#pause").getAttribute("aria-pressed"),"true");
+    await page.click("#pause");assert.equal(await page.locator("#pause").getAttribute("aria-pressed"),"false");
+    assert.equal(await page.locator("#dynamicResult").isVisible(),true);
+    await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
