@@ -682,13 +682,15 @@ test("CAD command tabs, feature tree and result dock keep solved data unchanged"
     assert.equal(await page.locator("#cadJoints .cadTreeRow").last().getAttribute("aria-pressed"),"true");
     await page.click("#cadMemberSummary");await page.locator("#cadMembers .cadTreeRow").first().click();
     assert.equal(await page.evaluate(()=>sel[0]),"e");
-    await page.click("#cadCollapseResults");
     assert.equal(await page.locator("#cadResultBody").isVisible(),false);
+    await page.click("#cadCollapseResults");assert.equal(await page.locator("#cadResultBody").isVisible(),true);
+    await page.click("#cadCollapseResults");assert.equal(await page.locator("#cadResultBody").isVisible(),false);
     await page.click('[data-view="D"]');assert.equal(await page.locator("#cadResultBody").isVisible(),true);
     await page.click("#msOpen");
     assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"expanded");
     assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
     const canvas=await page.locator("#board").boundingBox();assert.ok(canvas.width>500&&canvas.height>=170);
+    const resultBox=await page.locator("#cadResults").boundingBox();assert.ok(resultBox.width>600&&resultBox.y<canvas.y+100);
     await page.click("#cadExpandResults");assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"normal");
     await page.fill("#cadCommandSearch","Vibration");
     assert.equal(await page.locator("#cadCommandMatches button").count(),1);
@@ -766,5 +768,44 @@ test("Draw a cantilever from blank using CAD canvas and contextual property navi
     assert.equal(await page.locator("#cadSolveState").textContent(),"Solved");
     await page.click('[data-view="D"]');assert.ok(await page.locator("#board [data-deformed]").count()>0);
     assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});
+
+
+test("Result commands and model help remain reachable at 1280x720 in both languages",async()=>{
+  const browser=await launchBrowser();
+  try{
+    for(const file of ["english.html","studio.html"]){
+      const page=await browser.newPage({reducedMotion:"reduce",viewport:{width:1280,height:720}});
+      const errors=[];page.on("pageerror",e=>errors.push(e.message));
+      await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui",file)).href,{waitUntil:"domcontentloaded",timeout:60000});
+      await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
+      const model=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+      await page.click("#cadModelGuide");
+      assert.equal(await page.locator("#cadModelGuideDialog").isVisible(),true);
+      assert.ok((await page.locator("#lesson").textContent()).length>0);
+      await page.click("#more");assert.equal(await page.locator("#guide").isVisible(),true);
+      await page.fill("#helpSearch",file==="studio.html"?"پوسته":"shell");
+      const help=await page.locator("#helpArticle").evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
+      assert.ok(help.scroll<=help.client+1,JSON.stringify(help));
+      await page.click("#close");
+      for(const key of ["R","N","V","M","D","stress","eq"]){
+        await page.locator('[data-view="'+key+'"]').click();
+        const bounds=await page.evaluate(()=>{
+          const r=document.querySelector("#cadResultToolbar").getBoundingClientRect(),data=document.querySelector("#cadResults").getBoundingClientRect(),b=document.querySelector("#board").getBoundingClientRect();
+          return {top:r.top,bottom:r.bottom,dataTop:data.top,dataBottom:data.bottom,bTop:b.top,scroll:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight};
+        });
+        assert.ok(bounds.top>=0&&bounds.bottom<bounds.bTop&&bounds.dataTop<bounds.height/2&&bounds.dataBottom<=bounds.height+1&&bounds.scroll<=bounds.width+1,JSON.stringify(bounds));
+        assert.ok(await page.locator("#output table").count()>0);
+      }
+      await page.click("#msOpen");
+      assert.equal(await page.locator("#msCircle").isVisible(),true);
+      assert.ok(await page.locator("#msCircle circle").count()>0);
+      const overflow=await page.locator("#cadResultBody").evaluate(e=>[e.scrollWidth,e.clientWidth]);
+      assert.ok(overflow[0]<=overflow[1]+1,JSON.stringify(overflow));
+      await page.click("#cadCollapseResults");assert.equal(await page.locator("#modelPanel").isVisible(),true);
+      assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),model);
+      assert.deepEqual(errors,[]);await page.close();
+    }
   }finally{await browser.close();}
 });

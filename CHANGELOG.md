@@ -2,6 +2,12 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.1rc4 · unpublished results-workspace candidate
+
+- Moved static result commands above the drawing, with a dedicated side-by-side results workspace, expanded Mohr details and one-click return to the sketch.
+- Moved model-specific help into its own dialog; responsive searchable help with wrapped text and tables.
+- Added bilingual compact-window acceptance coverage without changing mechanical calculations.
+
 ## 1.0.1rc3 · unpublished CAD usability candidate
 
 - Canvas-first workspace with tabbed command manager, command search, model tree and docked results.

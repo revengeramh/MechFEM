@@ -1,6 +1,6 @@
 # MechFEM
 
-**Source version: 1.0.1rc3 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc3.md).
+**Source version: 1.0.1rc4 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc4.md).
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
 

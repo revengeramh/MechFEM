@@ -137,6 +137,8 @@ test("Capture verified engineering workspace previews for review",{
     await page.click("#begin");await page.selectOption("#preset","0");
     assert.equal(await page.locator("#workspaceRibbon").isVisible(),true);
     await page.screenshot({path:path.join(output,"sketch-en.png"),fullPage:true});
+    await page.click("[data-view=M]");await page.screenshot({path:path.join(output,"results-en.png"),fullPage:true});
+    await page.click("#cadCollapseResults");await page.click("#cadModelGuide");await page.locator("#cadModelGuideDialog").screenshot({path:path.join(output,"model-guide-en.png")});await page.click("#cadModelGuideClose");
     await page.locator("#material > summary").click();
     await page.locator("#material details > summary").click();
     await page.fill("#width","100");await page.fill("#height","200");await page.click("#rect");
@@ -146,7 +148,7 @@ test("Capture verified engineering workspace previews for review",{
     await page.screenshot({path:path.join(output,"member-workspace-en.png"),fullPage:true});
     await page.click("#msHelpButton");assert.equal(await page.locator("#guide").isVisible(),true);
     await page.locator("#guide").screenshot({path:path.join(output,"help-en.png")});
-    await page.click("#close");await page.click("#language");await page.waitForURL("**/studio.html");
+    await page.click("#close");await page.click("#cadCollapseResults");await page.click("#language");await page.waitForURL("**/studio.html");
     await page.waitForFunction(()=>m.nodes.length>1&&Math.max(...m.nodes.map(r=>point(r)[0]))-Math.min(...m.nodes.map(r=>point(r)[0]))>100);
     await page.screenshot({path:path.join(output,"sketch-fa.png"),fullPage:true});
     assert.deepEqual(errors,[]);

@@ -185,39 +185,68 @@
     }
   }
   const main=stage.closest(".layout").querySelector(":scope > div");main.classList.add("cadMain");
-  const resultsCard=$("output").closest("section"),metric=$("metrics");resultsCard.id="cadResults";
+  // Keep the result selector above the drawing. A dedicated results workspace
+  // shares the actual sketch, while the property tree returns on demand.
+  const layoutRoot=stage.closest(".layout"),resultsCard=$("output").closest("section"),metric=$("metrics");
+  resultsCard.id="cadResults";
   const body=document.createElement("div");body.id="cadResultBody";body.append($("output"),$("memberStress"));
-  const toolbar=document.createElement("div");toolbar.className="cadResultToolbar";
-  toolbar.append($("views"),$("msOpen"));
-  const expand=document.createElement("button");expand.type="button";expand.id="cadExpandResults";expand.textContent=T("بزرگ کردن","Expand");
-  const collapse=document.createElement("button");collapse.type="button";collapse.id="cadCollapseResults";collapse.textContent=T("جدول","Table");
-  toolbar.append(expand,collapse);
-  resultsCard.replaceChildren(metric,toolbar,body);
-  function setResultSize(mode){
-    resultsCard.dataset.size=mode;
-    body.hidden=mode==="collapsed";
-    expand.setAttribute("aria-pressed",String(mode==="expanded"));
-    expand.textContent=mode==="expanded"?T("نمای عادی","Normal"):T("بزرگ کردن","Expand");
-    collapse.setAttribute("aria-expanded",String(mode!=="collapsed"));
-    collapse.textContent=mode==="collapsed"?T("نمایش جدول","Show table"):T("جمع کردن","Collapse");
+  const toolbar=document.createElement("nav");toolbar.id="cadResultToolbar";toolbar.className="cadResultToolbar";
+  toolbar.setAttribute("aria-label",T("نتایج تحلیل","Analysis results"));
+  const title=document.createElement("strong");title.textContent=T("نتایج","Results");toolbar.append(title,$("views"),$("msOpen"));
+  const expand=document.createElement("button");expand.type="button";expand.id="cadExpandResults";
+  const collapse=document.createElement("button");collapse.type="button";collapse.id="cadCollapseResults";
+  const guideButton=document.createElement("button");guideButton.id="cadModelGuide";guideButton.type="button";
+  guideButton.textContent=T("راهنمای مدل","Model guide");
+  toolbar.append(expand,collapse,guideButton);
+  ribbon.after(toolbar);
+  const caption=document.createElement("h2");caption.id="cadResultTitle";
+  resultsCard.replaceChildren(caption,metric,body);
+  const guideCard=$("lesson").closest("details"),modelGuide=document.createElement("dialog");
+  modelGuide.id="cadModelGuideDialog";modelGuide.setAttribute("aria-labelledby","cadModelGuideTitle");
+  const guideHeader=document.createElement("header");guideHeader.className="cadDialogHeader";
+  const guideTitle=document.createElement("h2");guideTitle.id="cadModelGuideTitle";guideTitle.textContent=guideButton.textContent;
+  const guideClose=document.createElement("button");guideClose.id="cadModelGuideClose";guideClose.type="button";
+  guideClose.textContent=T("بستن","Close");guideClose.onclick=()=>modelGuide.close();guideHeader.append(guideTitle,guideClose);
+  const guideBody=document.createElement("div");guideBody.className="cadDialogBody";guideBody.append($("lesson"),$("more"));
+  modelGuide.append(guideHeader,guideBody);document.body.append(modelGuide);guideCard.remove();
+  // Closing this local help before opening the searchable guide avoids stacked dialogs.
+  $("more").addEventListener("click",()=>modelGuide.close(),true);
+  guideButton.onclick=()=>{if(!modelGuide.open)modelGuide.showModal();};
+  function resultCaption(){
+    caption.textContent=$("memberStress").open?T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle"):
+      ($("views").querySelector(".active")?.textContent||T("نتایج تحلیل","Analysis results"));
   }
+  function setResultSize(mode){
+    resultsCard.dataset.size=mode;layoutRoot.dataset.results=mode;
+    resultsCard.hidden=mode==="collapsed";body.hidden=mode==="collapsed";
+    expand.setAttribute("aria-pressed",String(mode==="expanded"));
+    expand.textContent=mode==="expanded"?T("نمای دوپنجره","Split view"):T("جزئیات بزرگ","Large details");
+    collapse.setAttribute("aria-expanded",String(mode!=="collapsed"));
+    collapse.textContent=mode==="collapsed"?T("نمای نتایج","Result details"):T("بازگشت به اسکچ","Back to sketch");
+    $("modelPanelToggle").hidden=mode!=="collapsed";
+    resultCaption();
+  }
+  function closeStress(){$("memberStress").open=false;body.dataset.stress="false";resultCaption();}
+  function openSketch(){closeStress();setResultSize("collapsed");}
   expand.onclick=()=>setResultSize(resultsCard.dataset.size==="expanded"?"normal":"expanded");
-  collapse.onclick=()=>setResultSize(resultsCard.dataset.size==="collapsed"?"normal":"collapsed");
-  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;},true);
-  $("memberStress").addEventListener("toggle",()=>{body.dataset.stress=String($("memberStress").open);body.scrollTop=0;});
-  $("blank").addEventListener("click",()=>{if(!m.nodes.length){$("memberStress").open=false;body.dataset.stress="false";setResultSize("collapsed");}});
-  $("run").addEventListener("click",()=>{if($("memberStress").open){$("memberStress").open=false;body.dataset.stress="false";}if(resultsCard.dataset.size!=="normal")setResultSize("normal");},true);
+  collapse.onclick=()=>resultsCard.dataset.size==="collapsed"?setResultSize("normal"):openSketch();
+  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;caption.textContent=T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle");},true);
+  $("memberStress").addEventListener("toggle",()=>{body.dataset.stress=String($("memberStress").open);body.scrollTop=0;resultCaption();});
+  $("blank").addEventListener("click",openSketch,true);
+  $("preset").addEventListener("change",openSketch,true);
+  $("run").addEventListener("click",()=>{closeStress();setResultSize("normal");},true);
   $("views").addEventListener("click",e=>{
     if(!e.target.closest("[data-view]"))return;
-    if(resultsCard.dataset.size==="collapsed")setResultSize("normal");
-    if($("memberStress").open){$("memberStress").open=false;body.dataset.stress="false";setResultSize("normal");}
-    body.scrollTop=0;
+    closeStress();setResultSize("normal");body.scrollTop=0;resultCaption();
   });
-  setResultSize("normal");
+  tabs.addEventListener("click",e=>{if(e.target.closest('[data-cad-tab="sketch"]'))openSketch();});
+  tools.addEventListener("click",e=>{if(e.target.closest('[data-tool="line"],[data-tool="split"]'))openSketch();});
+  setResultSize("collapsed");
   const status=document.createElement("span");status.id="cadSolveState";status.setAttribute("role","status");info.prepend(status);
   const quick=document.createElement("div");quick.id="cadSelectionActions";info.insertBefore(quick,info.querySelector(".spacer"));
   let quickKey="";
   function actionField(id){
+    openSketch();
     if(aside.hidden)$("modelPanelToggle").click();
     const el=$(id);if(!el)return;
     el.closest("details")?.setAttribute("open","");
@@ -263,7 +292,7 @@
   function updateModelStatus(){
     status.textContent=ans?T("حل شده","Solved"):T("مدل کامل نیست","Model incomplete");
     status.dataset.solved=String(!!ans);
-    updateTree();updateQuick();
+    updateTree();updateQuick();resultCaption();
   }
   const observer=new MutationObserver(updateModelStatus);
   observer.observe($("props"),{childList:true});

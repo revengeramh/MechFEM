@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc3 candidate notes](../releases/windows-v1.0.1rc3.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc4 candidate notes](../releases/windows-v1.0.1rc4.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -15,7 +15,7 @@ The **Home** welcome panel opens a new 2D sketch, 3D analysis, photo reader, lea
 
 ## CAD workspace and result dock
 
-The Sketch tab keeps direct drawing controls visible. Model, Analysis, Advanced and Learn & Help tabs reveal only the relevant commands. Search by visible command name, or press / to focus the command field. V switches to selection, B starts member drawing, S splits an existing member, L opens length and angle, F fits the view. Hover highlights nodes and members; when drawing, a live length and angle callout follows the endpoint. The structure tree selects joints and members without modifying the model; edit exact values in the property panel or use contextual restraint/load/stress shortcuts in the status bar. Collapse or expand the result table independently of the drawing. Click Member Mohr circle to inspect the solved member in the expanded result dock; move the station and angle sliders or enter precise numeric values. The detailed table remains available below the diagrams.
+The Sketch tab keeps direct drawing controls visible. Model, Analysis, Advanced and Learn & Help tabs reveal only the relevant commands. Search by visible command name, or press / to focus the command field. V switches to selection, B starts member drawing, S splits an existing member, L opens length and angle, F fits the view. Hover highlights nodes and members; when drawing, a live length and angle callout follows the endpoint. The structure tree selects joints and members without modifying the model; edit exact values in the property panel or use contextual restraint/load/stress shortcuts in the status bar. The always-visible Results toolbar above the canvas opens reactions, axial force, shear, bending moment, deformation, stress or equilibrium in a dedicated side-by-side workspace. Use Back to sketch to restore the property tree or Large details for additional room. Model guide opens independently. On narrow windows, the results take the work area; Back to sketch returns to its drawing. Click Member Mohr circle to inspect the solved member in the enlarged results workspace; move the station and angle sliders or enter precise numeric values. The detailed table remains available below the diagrams.
 
 Normal modes now provide previous/next mode, a selectable frequency table, normalized visual amplitude and playback speed, and a toggle for the original shape. These controls do not modify the solved modes, physical frequencies, or static project.
 

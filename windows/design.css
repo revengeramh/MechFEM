@@ -527,3 +527,96 @@
 }
 
 @media screen{#cadResultBody #msCircle text,#cadResultBody #msDistribution text{font-size:14px}}
+
+/* Result workspace: persistent commands above the drawing; full-height details
+   beside the same live geometry, never below it. The model tree is restored
+   without changing its saved width or collapsed state. */
+@media screen {
+  #cadResultToolbar{margin:0;min-width:0;flex-shrink:0;border:1px solid var(--line);border-radius:5px;background:var(--surface,white);padding:4px 8px;gap:4px}
+  #cadResultToolbar>strong{font-size:13px;color:var(--accent,#13665c);padding-inline:6px}
+  #cadResultToolbar #views{min-width:0;flex:1 1 400px}
+  #cadResultToolbar button{white-space:normal;line-height:1.35;padding:5px 8px}
+  #cadResultToolbar #cadCollapseResults{font-weight:650}
+  #cadResultToolbar #cadModelGuide{margin-inline-start:auto}
+  #workspace .layout[data-results=normal],#workspace .layout[data-results=expanded]{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+  #workspace .layout[data-results]:not([data-results=collapsed])>#modelPanel,
+  #workspace .layout[data-results]:not([data-results=collapsed])>.panelSplitter{display:none!important}
+  #workspace .layout[data-results]:not([data-results=collapsed])>.cadMain{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px}
+  #workspace .layout[data-results=expanded]>.cadMain{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+  .layout[data-results]:not([data-results=collapsed]) .cadMain>.card:first-child{grid-column:1;grid-row:1;min-width:0;min-height:0}
+  .layout[data-results]:not([data-results=collapsed]) #notice{grid-column:1/-1;grid-row:2;margin:0}
+  #cadResults{min-width:0;min-height:0;max-height:none;overflow:hidden}
+  #cadResults[hidden]{display:none!important}
+  #cadResults:not([hidden]){grid-column:2;grid-row:1;display:flex;flex-direction:column}
+  #cadResultTitle{font-size:16px;margin:0;padding:8px 12px;background:var(--raised,#f0f3f5);border-bottom:1px solid var(--line);color:var(--ink,#243a45)}
+  #cadResults #metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;overflow:hidden}
+  #cadResults #metrics:empty{display:none}
+  #cadResultBody,#cadResultBody #output,#cadResultBody #memberStress{min-width:0;max-width:100%;overflow-x:hidden}
+  #cadResultBody{padding:8px}
+  #cadResultBody #output{overflow:visible}
+  #cadResultBody table{table-layout:fixed;width:100%;max-width:100%;font-size:13px}
+  #cadResultBody :is(td,th){padding:6px 4px;overflow-wrap:anywhere;white-space:normal}
+  #cadResultBody :is(svg,img,select,input){max-width:100%;min-width:0}
+  #cadResultBody .row{flex-wrap:wrap}
+  #cadResultBody[data-stress=true] #msBody:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  #cadResultBody .msControls .msFields{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
+  #cadResultBody .msVisual .msCharts{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  #cadResultBody .msVisual .msCharts svg{max-height:300px}
+  #cadResultBody #msCircle{max-height:300px}
+  #cadResultBody .msSummary{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #cadResultBody .msSummary b{overflow-wrap:anywhere}
+  #modelPanel{overflow-x:hidden;min-width:0}
+  #modelPanel .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #modelPanel :is(input,select,button,label){min-width:0;max-width:100%}
+  #modelPanel :is(p,summary,small,label){overflow-wrap:anywhere;white-space:normal}
+  #cadFeatureTree .cadTreeRow{grid-template-columns:16px minmax(0,1fr) minmax(0,auto)}
+  #cadFeatureTree .cadTreeRow small{overflow-wrap:anywhere}
+  #cadTabs{flex-wrap:wrap;overflow-x:hidden}
+  #cadTabs button{white-space:normal}
+  #cadModelGuideDialog,#guide.helpCenter{box-sizing:border-box;overflow:hidden;padding:0;width:min(1120px,96vw);max-width:96vw;height:min(780px,91dvh);max-height:91dvh;margin:auto}
+  #cadModelGuideDialog{width:min(720px,94vw);height:auto;max-height:90dvh}
+  .cadDialogHeader{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--raised,#f0f3f5);border-bottom:1px solid var(--line);color:var(--ink,#243a45)}
+  .cadDialogHeader h2{margin:0;font-size:19px}
+  .cadDialogHeader button{float:none;flex-shrink:0}
+  .cadDialogBody{padding:18px;max-height:72dvh;overflow:auto;overflow-wrap:anywhere}
+  .cadDialogBody #lesson{line-height:1.9;font-size:16px}
+  #guide.helpCenter[open]{display:flex;flex-direction:column}
+  #guide.helpCenter #close{float:none;position:absolute;inset-inline-end:12px;top:10px;z-index:2}
+  #guideContent{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;padding:16px;box-sizing:border-box}
+  #guideContent>h2{padding-inline-end:64px;margin:0}
+  #guideContent>.sub{margin:4px 0}
+  #guideContent .helpSearchRow{flex-shrink:0;margin:6px 0 10px}
+  .helpSearchRow label{min-width:0}
+  #helpSearch{min-width:0;max-width:100%}
+  .helpLayout{flex:1;min-height:0;min-width:0;grid-template-columns:minmax(0,29%) minmax(0,1fr);gap:10px}
+  #helpTopics,#helpArticle{max-height:none;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden}
+  #helpTopics button{min-width:0;overflow-wrap:anywhere}
+  #helpArticle{overflow-wrap:anywhere}
+  #helpArticle table{table-layout:fixed;width:100%;max-width:100%}
+  #helpArticle :is(th,td){overflow-wrap:anywhere;white-space:normal;padding:5px}
+  #helpArticle pre{max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media screen and (min-width:900px) and (min-height:540px){
+  body:has(.cadMain){height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  #workspace:has(.cadMain){flex:1;min-height:0;overflow:hidden}
+  #workspace .layout{flex:1;min-height:0;overflow:hidden;align-items:stretch}
+  #workspace #stage{height:auto;flex:1;min-height:100px}
+  .cadMain>.card:first-child{min-height:0}
+  #workspace .layout.resizableLayout:not([data-collapsed=true])[data-results=collapsed]{grid-template-columns:minmax(0,min(var(--panel-width,304px),45%)) 7px minmax(0,1fr)}
+}
+@media screen and (max-width:899px){
+  #workspace .layout[data-results]:not([data-results=collapsed])>.cadMain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;display:flex}
+  #workspace .layout[data-results]:not([data-results=collapsed]) .cadMain>.card:first-child{display:none}
+  #workspace .layout[data-results]:not([data-results=collapsed]) #cadResults{min-height:340px;max-height:70dvh;flex:1}
+  #cadResultBody .msSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cadResultToolbar #views{flex-basis:100%}
+}
+@media screen and (max-width:600px){
+  .helpLayout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,2fr)}
+  #guideContent{padding:10px}
+  .helpSearchRow{gap:4px}
+}
+@media print {
+  #cadResultToolbar,#cadResultTitle{display:none!important}
+  #cadResults[hidden],#cadResultBody[hidden]{display:block!important;overflow:visible}
+}

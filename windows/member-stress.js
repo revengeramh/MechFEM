@@ -21,7 +21,7 @@
     </div>`;
   $("output").after(panel);
   const open=document.createElement("button");open.id="msOpen";open.type="button";open.textContent=T("دایره مور عضو","Member Mohr circle");
-  $("views").after(open);open.onclick=()=>{panel.open=true;panel.scrollIntoView({block:"nearest"});sync(true);};
+  $("views").after(open);open.onclick=()=>{panel.open=true;sync(true);};
   let previousSection="",previousAns=null,previousSelection="",snapshot=null;
   const show=x=>x===null?"—":x===Infinity?"∞":fmt(x);
   function circle(o){
