@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.1rc5 · unpublished usability refinement
+
+- Restore installed B Nazanin for Persian interface text and native digits while leaving the English UI unchanged.
+- Make Large details use the full results workspace; Split view visibly restores the drawing alongside results.
+- Use periods instead of Persian decimal separators in historical version numbers in the Persian guide.
+- Move Support and the update badge into the always-visible application header.
+
 ## 1.0.1rc4 · unpublished results-workspace candidate
 
 - Moved static result commands above the drawing, with a dedicated side-by-side results workspace, expanded Mohr details and one-click return to the sketch.

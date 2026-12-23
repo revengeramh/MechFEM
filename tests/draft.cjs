@@ -689,9 +689,12 @@ test("CAD command tabs, feature tree and result dock keep solved data unchanged"
     await page.click("#msOpen");
     assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"expanded");
     assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
-    const canvas=await page.locator("#board").boundingBox();assert.ok(canvas.width>500&&canvas.height>=170,JSON.stringify(canvas));
-    const resultBox=await page.locator("#cadResults").boundingBox();assert.ok(resultBox.width>600&&resultBox.y<canvas.y+100,JSON.stringify(resultBox));
+    const large=await page.locator("#cadResults").boundingBox();assert.ok(large.width>1200,JSON.stringify(large));
+    assert.equal(await page.locator("#board").isVisible(),false);
     await page.click("#cadExpandResults");assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"normal");
+    const canvas=await page.locator("#board").boundingBox();assert.ok(canvas.width>500&&canvas.height>=170,JSON.stringify(canvas));
+    const split=await page.locator("#cadResults").boundingBox();assert.ok(split.width<large.width*.7&&split.y<canvas.y+100,JSON.stringify(split));
+    assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
     await page.fill("#cadCommandSearch","Vibration");
     assert.equal(await page.locator("#cadCommandMatches button").count(),1);
     await page.locator("#cadCommandMatches button").first().click();assert.equal(await page.locator("#dynamics").isVisible(),true);
@@ -781,6 +784,8 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
       await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui",file)).href,{waitUntil:"domcontentloaded",timeout:60000});
       await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
       const model=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+      const font=await page.locator("#cadResultToolbar button").first().evaluate(e=>getComputedStyle(e).fontFamily);
+      if(file==="studio.html")assert.match(font,/Nazanin UI/);else assert.doesNotMatch(font,/Nazanin UI/);
       await page.click("#cadModelGuide");
       assert.equal(await page.locator("#cadModelGuideDialog").isVisible(),true);
       const modelHelp=await page.locator("#cadModelGuideDialog").boundingBox();assert.ok(modelHelp.height<460&&modelHelp.y>0,JSON.stringify(modelHelp));
@@ -789,6 +794,7 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
       await page.fill("#helpSearch",file==="studio.html"?"پوسته":"shell");
       const help=await page.locator("#helpArticle").evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
       assert.ok(help.scroll<=help.client+1,JSON.stringify(help));
+      if(file==="studio.html")assert.match(await page.locator("#helpArticle").evaluate(e=>getComputedStyle(e).fontFamily),/Nazanin UI/);
       await page.click("#close");
       for(const key of ["R","N","V","M","D","stress","eq"]){
         await page.locator('[data-view="'+key+'"]').click();
@@ -799,9 +805,18 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
         assert.ok(bounds.top>=0&&bounds.bottom<bounds.bTop&&bounds.dataTop<bounds.height/2&&bounds.dataBottom<=bounds.height+1&&bounds.scroll<=bounds.width+1,JSON.stringify(bounds));
         assert.ok(await page.locator(["V","M"].includes(key)?"#output #plot":"#output table").count()>0,key);
       }
+      const split=await page.locator("#cadResults").boundingBox();
+      await page.click("#cadExpandResults");
+      const fullscreen=await page.locator("#cadResults").boundingBox();
+      assert.ok(fullscreen.width>split.width*1.6,JSON.stringify({split,fullscreen}));
+      assert.equal(await page.locator("#board").isVisible(),false);
+      await page.click("#cadExpandResults");assert.equal(await page.locator("#board").isVisible(),true);
       await page.click("#msOpen");
       assert.equal(await page.locator("#msCircle").isVisible(),true);
       assert.ok(await page.locator("#msCircle circle").count()>0);
+      assert.equal(await page.locator("#board").isVisible(),false);
+      await page.click("#cadExpandResults");assert.equal(await page.locator("#board").isVisible(),true);
+      assert.equal(await page.locator("#msCircle").isVisible(),true);
       const overflow=await page.locator("#cadResultBody").evaluate(e=>[e.scrollWidth,e.clientWidth]);
       assert.ok(overflow[0]<=overflow[1]+1,JSON.stringify(overflow));
       await page.click("#cadCollapseResults");assert.equal(await page.locator("#modelPanel").isVisible(),true);

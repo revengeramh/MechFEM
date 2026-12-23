@@ -9,8 +9,11 @@
     ["model",T("پروژه","Model"),["photo","ask","recovery","catalog","units","exchange"]],
     ["analysis",T("تحلیل","Analysis"),["space3","buckle","vibrate","loadCases","influence"]],
     ["advanced",T("پیشرفته","Advanced"),["fatigue","nonlinear","plate","shell"]],
-    ["learn",T("آموزش و راهنما","Learn & Help"),["strength","learn","support","newReleaseBadge"]]
+    ["learn",T("آموزش و راهنما","Learn & Help"),["strength","learn"]]
   ];
+  const appearance=document.querySelector("body>header .appearance");
+  appearance.after($("support"),$("newReleaseBadge"));
+  $("support").classList.add("topSupport");
   const sketch=document.createElement("div");
   sketch.id="cadSketchIntro";sketch.className="cadCommandPane";
   sketch.textContent=T("۱. رسم اعضا   ·   ۲. انتخاب گره برای بار و تکیه‌گاه   ·   ۳. حل و نمایش نتایج",
@@ -60,7 +63,7 @@
   function findCommands(){
     const term=search.value.trim().toLocaleLowerCase();suggestions.replaceChildren();
     if(!term){closeSearch();return;}
-    const commands=[...ribbon.querySelectorAll("[data-command-group]"),...document.querySelectorAll("#tools button,#precision button,#run,#save,#open")];
+    const commands=[...ribbon.querySelectorAll("[data-command-group]"),...document.querySelectorAll("#tools button,#precision button,#run,#save,#open,#support")];
     for(const command of commands.filter(c=>c.textContent.toLocaleLowerCase().includes(term)).slice(0,12)){
       const option=document.createElement("button");option.type="button";option.textContent=command.textContent.trim();
       option.disabled=command.disabled;option.onclick=()=>{
@@ -230,6 +233,7 @@
     resultsCard.hidden=mode==="collapsed";body.hidden=mode==="collapsed";
     expand.setAttribute("aria-pressed",String(mode==="expanded"));
     expand.textContent=mode==="expanded"?T("نمای دوپنجره","Split view"):T("جزئیات بزرگ","Large details");
+    expand.title=mode==="expanded"?T("رسم سازه و نتایج در کنار هم","Show drawing and results side by side"):T("نتایج به صورت تمام‌عرض، بدون بوم رسم","Show full-width results without the drawing");
     collapse.setAttribute("aria-expanded",String(mode!=="collapsed"));
     collapse.textContent=mode==="collapsed"?T("نمای نتایج","Result details"):T("بازگشت به اسکچ","Back to sketch");
     $("modelPanelToggle").hidden=mode!=="collapsed";
@@ -247,7 +251,7 @@
   $("run").addEventListener("click",()=>{closeStress();setResultSize("normal");},true);
   $("views").addEventListener("click",e=>{
     if(!e.target.closest("[data-view]"))return;
-    closeStress();setResultSize("normal");body.scrollTop=0;resultCaption();
+    closeStress();setResultSize(resultsCard.dataset.size==="expanded"?"expanded":"normal");body.scrollTop=0;resultCaption();
   });
   tabs.addEventListener("click",e=>{if(e.target.closest('[data-cad-tab="sketch"]'))openSketch();});
   tools.addEventListener("click",e=>{if(e.target.closest('[data-tool="line"],[data-tool="split"]'))openSketch();});

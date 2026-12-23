@@ -1,6 +1,6 @@
 # MechFEM
 
-**Source version: 1.0.1rc4 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc4.md).
+**Source version: 1.0.1rc5 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc5.md).
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
 
@@ -10,9 +10,9 @@
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
-**Verified development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611713062) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51212005823/artifacts/17610759854) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611149322). The binaries were built from engineering source commit `28268965989a`; no stable publication or publisher signature is claimed.
+**Prior verified rc4 development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611713062) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51212005823/artifacts/17610759854) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611149322). The binaries were built from engineering source commit `28268965989a`; no stable publication or publisher signature is claimed.
 
-![Actual Windows Edge candidate: moment diagram and result workspace](docs/images/rc4-results.png)
+![Actual Windows Edge rc4: moment diagram and result workspace](docs/images/rc4-results.png)
 
 <table>
 <tr><td><img alt="Persian sketch" src="docs/images/rc4-sketch-fa.png"></td><td><img alt="Member Mohr circle and stress" src="docs/images/rc4-mohr.png"></td></tr>
@@ -21,7 +21,7 @@
 <tr><td align="center">Modal analysis</td><td align="center">Contextual model guide</td></tr>
 </table>
 
-[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51212005755): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 29 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51212005823) passed separately. The candidate solver algorithms are unchanged from rc3.
+[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51212005755): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 29 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51212005823) passed separately. The rc5 refinement restores Persian B Nazanin glyphs, clearly distinguishes full-width and split results, and keeps Support visible in the application header; exact rc5 CI is pending.
 
 [Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
 

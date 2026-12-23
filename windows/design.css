@@ -543,12 +543,22 @@
   #workspace .layout[data-results]:not([data-results=collapsed])>#modelPanel,
   #workspace .layout[data-results]:not([data-results=collapsed])>.panelSplitter{display:none!important}
   #workspace .layout[data-results]:not([data-results=collapsed])>.cadMain{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px}
-  #workspace .layout[data-results=expanded]>.cadMain{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+  #workspace .layout[data-results=expanded]>.cadMain{grid-template-columns:minmax(0,1fr)}
   .layout[data-results]:not([data-results=collapsed]) .cadMain>.card:first-child{grid-column:1;grid-row:1;min-width:0;min-height:0}
   .layout[data-results]:not([data-results=collapsed]) #notice{grid-column:1/-1;grid-row:2;margin:0}
   #cadResults{min-width:0;min-height:0;max-height:none;overflow:hidden}
   #cadResults[hidden]{display:none!important}
   #cadResults:not([hidden]){grid-column:2;grid-row:1;display:flex;flex-direction:column}
+  #workspace .layout[data-results=expanded] .cadMain>.card:first-child{display:none!important}
+  #workspace .layout[data-results=expanded] #cadResults{grid-column:1/-1;grid-row:1;max-height:none;min-height:0}
+  #workspace .layout[data-results=expanded] #cadResults #metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #workspace .layout[data-results=expanded] #cadResultBody{padding:12px 18px}
+  #workspace .layout[data-results=expanded] #cadResultBody #plot{height:clamp(240px,40dvh,480px)}
+  #workspace .layout[data-results=expanded] #cadResultBody table{font-size:15px}
+  #workspace .layout[data-results=expanded] #cadResultBody[data-stress=true] #msBody:not([hidden]){grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:18px}
+  #workspace .layout[data-results=expanded] #cadResultBody .msVisual .msCharts svg{max-height:420px}
+  #workspace .layout[data-results=expanded] #cadResultBody #msCircle{max-height:420px}
+  #workspace .layout[data-results=expanded] #cadResultBody .msSummary b{font-size:18px}
   #cadResultTitle{font-size:16px;margin:0;padding:8px 12px;background:var(--raised,#f0f3f5);border-bottom:1px solid var(--line);color:var(--ink,#243a45)}
   #cadResults #metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;overflow:hidden}
   #cadResults #metrics:empty{display:none}
@@ -608,9 +618,10 @@
   #workspace .layout.resizableLayout:not([data-collapsed=true])[data-results=collapsed]{grid-template-columns:minmax(0,min(var(--panel-width,304px),45%)) 7px minmax(0,1fr)}
 }
 @media screen and (max-width:899px){
-  #workspace .layout[data-results]:not([data-results=collapsed])>.cadMain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;display:flex}
-  #workspace .layout[data-results]:not([data-results=collapsed]) .cadMain>.card:first-child{display:none}
+  #workspace .layout[data-results=normal]>.cadMain{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(340px,1fr) auto;display:grid}
+  #workspace .layout[data-results=normal] .cadMain>.card:first-child{display:flex}
   #workspace .layout[data-results]:not([data-results=collapsed]) #cadResults{min-height:340px;max-height:70dvh;flex:1}
+  #workspace .layout[data-results=expanded] #cadResultBody[data-stress=true] #msBody:not([hidden]){grid-template-columns:minmax(0,1fr)}
   #cadResultBody .msSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
   #cadResultToolbar #views{flex-basis:100%}
 }
@@ -623,3 +634,30 @@
   #cadResultToolbar,#cadResultTitle{display:none!important}
   #cadResults[hidden],#cadResultBody[hidden]{display:block!important;overflow:visible}
 }
+
+
+/* Use installed B Nazanin for every Persian/Arabic glyph and native Persian
+   digit. The base @font-face is range-limited, so Latin engineering notation
+   and the English page retain the original desktop font. No font files are
+   redistributed; systems without B Nazanin use the readable system fallback. */
+@media screen{
+  html[lang=fa] body{--text:"Nazanin UI","Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif;font-family:var(--text);font-size:18px;line-height:1.55}
+  html[lang=fa] body :is(button,input,select,textarea,output,summary,label,small,p,th,td,span,a,b,strong,i,em,h1,h2,h3,h4,li,nav,header,footer,article,text){font-family:var(--text)}
+  html[lang=fa] body :is(.eq,#reading,#position,#motion,#plot) {font-family:"Nazanin UI","Times New Roman",Tahoma,serif}
+  html[lang=fa] body svg text{font-family:var(--text)!important}
+  html[lang=fa] body #cadResultTitle{font-size:19px}
+  html[lang=fa] body :is(#cadResultToolbar button,#workspace .bar button,#workspace .bar select,#cadTabs button,.ribbonCommands button,#workspace #tools button,#workspace #precision button,#modelPanel button,#modelPanel input,#modelPanel select){font-size:16px;line-height:1.35}
+  html[lang=fa] body :is(#cadSketchIntro,#cadPanelTitle,#cadTreeSummary,#cadFeatureTree summary,.cadTreeRow,#cadResultBody table,#cadResultBody #output,#cadResultBody .msControls .msFields label,#helpTopics button){font-size:16px}
+  html[lang=fa] body :is(#modelPanel .sub,#modelPanel small,#workspace .sketchStatus,#cadSelectionActions button,#cadResultBody #msHelp,#cadResultBody #msAssumption,#cadResultBody #msError){font-size:14px}
+  html[lang=fa] body #cadResultBody .msControls .msFields :is(input,select){font-size:15px}
+  html[lang=fa] body #cadResultBody .msSummary b{font-size:16px}
+}
+@media screen and (max-width:759px){
+  #workspace .layout[data-results=normal]>.cadMain{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(340px,1fr) auto}
+  #workspace .layout[data-results=normal] .cadMain>.card:first-child{grid-column:1;grid-row:1}
+  #workspace .layout[data-results=normal] #cadResults{grid-column:1;grid-row:2}
+  #workspace .layout[data-results=normal] #notice{grid-row:3}
+  #workspace .layout[data-results=normal] #stage{height:30vh;min-height:160px}
+}
+
+@media screen{body>header #support.topSupport{border:1px solid currentColor;border-radius:5px;font-weight:650;padding-inline:9px;white-space:nowrap}body>header #newReleaseBadge{border-radius:5px;white-space:nowrap}}

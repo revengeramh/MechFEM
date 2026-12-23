@@ -88,7 +88,8 @@ test("Update status presents only valid version labels and never runs an install
   try{
     const page=await browser.newPage({reducedMotion:"reduce"});const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
-    await page.click("#begin");await page.click('[data-cad-tab="learn"]');await page.click("#support");
+    await page.click("#begin");assert.equal(await page.locator("body>header #support").isVisible(),true);
+    await page.click("#ribbonToggle");assert.equal(await page.locator("#support").isVisible(),true);await page.click("#ribbonToggle");await page.click("#support");
     assert.equal(await page.locator("#checkRelease").isDisabled(),true);
     await page.evaluate(()=>window.mechfemUpdateStatus({state:"available",version:"<unsafe>"}));
     assert.equal(await page.locator("#newReleaseBadge").isVisible(),false);
@@ -138,6 +139,7 @@ test("Capture verified engineering workspace previews for review",{
     assert.equal(await page.locator("#workspaceRibbon").isVisible(),true);
     await page.screenshot({path:path.join(output,"sketch-en.png"),fullPage:true});
     await page.click("[data-view=M]");await page.screenshot({path:path.join(output,"results-en.png"),fullPage:true});
+    await page.click("#cadExpandResults");await page.screenshot({path:path.join(output,"results-expanded-en.png"),fullPage:true});
     await page.click("#cadCollapseResults");await page.click("#cadModelGuide");await page.locator("#cadModelGuideDialog").screenshot({path:path.join(output,"model-guide-en.png")});await page.click("#cadModelGuideClose");
     await page.locator("#material > summary").click();
     await page.locator("#material details > summary").click();
@@ -146,6 +148,7 @@ test("Capture verified engineering workspace previews for review",{
     assert.equal(await page.locator("#msError").textContent(),"");assert.ok(await page.locator("#msDistribution line").count()>0);
     await page.locator("#memberStress").screenshot({path:path.join(output,"member-stress-en.png")});
     await page.screenshot({path:path.join(output,"member-workspace-en.png"),fullPage:true});
+    await page.click("#cadExpandResults");await page.screenshot({path:path.join(output,"member-split-en.png"),fullPage:true});
     await page.click("#msHelpButton");assert.equal(await page.locator("#guide").isVisible(),true);
     await page.locator("#guide").screenshot({path:path.join(output,"help-en.png")});
     await page.click("#close");await page.click("#cadCollapseResults");await page.click("#language");await page.waitForURL("**/studio.html");
