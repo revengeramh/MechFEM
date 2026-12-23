@@ -531,3 +531,5 @@ model, never independent copies of loads.
 The searchable Help Center has independently scrollable topic and article panes. All topics remain reachable with the mouse wheel, scrollbar or keyboard; search, Clear and Close are unchanged.
 
 The animated schematic in the Sketch ribbon and staggered results-card reveals are decorative, not engineering time histories. They respect the Motion effects switch and system reduced-motion preference.
+
+The stress legend and results explicitly identify sampled peak absolute outer-fiber normal stress for beams/frames, and absolute axial stress for trusses (MPa). These are not von Mises or shear stress.

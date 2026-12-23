@@ -149,7 +149,7 @@ function reportData(mode, source) {
       add(
         "Forces",
         T("نیروها و بیشینه‌های نمونه‌برداری‌شده", "Member forces and sampled peaks"),
-        ["ID", "N (kN)", ...(tr ? [] : ["|V| (kN)", "|M| (kN·m)"]), "|u| (mm)", "σ (MPa)"],
+        ["ID", "N (kN)", ...(tr ? [] : ["|V| (kN)", "|M| (kN·m)"]), "|u| (mm)", tr ? T("بیشینه قدرمطلق تنش محوری (MPa)","Peak absolute axial stress (MPa)") : T("بیشینه قدرمطلق تنش نرمال تار بیرونی (MPa)","Peak absolute outer-fiber normal stress (MPa)")],
         r.members.map((v, i) => [
           i + 1,
           v.N,

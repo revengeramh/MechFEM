@@ -8,6 +8,7 @@ All notable changes to MechFEM are documented in this file.
 - Independent vertical scrollports for all Help Center topics and article text.
 - Move prominent two-row Support to the visual right of appearance settings with Telegram, Email and GitHub shortcuts.
 - Add optional animated schematic, result-card reveal and visible interaction feedback; no result interpolation.
+- Label axial and outer-fiber normal stresses with their physical meaning and MPa values.
 
 ## 1.0.1rc5 · unpublished usability refinement
 

@@ -57,6 +57,9 @@ test("Planar deformation playback uses physical scale without changing the solve
     await page.click("#deformPlay");
     assert.equal(await poly.getAttribute("points"),custom);
     await page.click('[data-view="stress"]');assert.equal(await page.locator("#stressLegend").count(),1);
+    assert.match(await page.locator("#stressLegend").textContent(),/Outer-fiber normal stress/);
+    assert.match(await page.locator("#output th").last().textContent(),/Peak absolute outer-fiber normal stress.*MPa/);
+    assert.match(await page.locator("#cadResultTitle").textContent(),/Normal stress/);
     assert.equal(await page.locator("#deformControls").isVisible(),false);
     assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
     assert.deepEqual(errors,[]);
@@ -609,6 +612,7 @@ test("Contextual Mohr circle follows live selected member and validates section 
     await page.click("#msOpen");await page.fill("#msStation","50");
     assert.equal(await page.locator("#msCircle circle").count()>0,true);
     assert.ok((await page.locator("#msTable").textContent()).includes("von Mises"));
+    assert.match(await page.locator("#msSummary").textContent(),/Major in-plane principal stress/);
     const before=await page.evaluate(()=>JSON.stringify(m));
     await page.check("#msRect");await page.fill("#msHeight","0");
     assert.equal(await page.locator("#msError").textContent(),"");

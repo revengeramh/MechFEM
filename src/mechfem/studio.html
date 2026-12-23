@@ -1621,7 +1621,7 @@
                 txt(
                   (x + X) / 2 - 18 * s,
                   (y + Y) / 2 - 14 * c,
-                  fmt(value),
+                  view === "stress" ? "|σₓ|max = " + fmt(value) + " MPa" : fmt(value),
                   Math.abs(s) > 0.55 ? (s > 0 ? "end" : "start") : "middle",
                 );
             } else {
@@ -1772,7 +1772,7 @@
           15,
           21,
           diagram
-            ? view +
+            ? (view === "stress" ? (m.kind === "truss" ? "تنش محوری" : "تنش نرمال") : view) +
                 "  /  " +
                 units[view] +
                 (view === "D" ? "   ×" + fmt(deformationFactor) + "   · " + fmt(100*phase) + "%" : "")
@@ -1780,11 +1780,12 @@
           "start",
         );
         if (diagram && view === "stress") {
-          const left = Math.max(10,W-230), top = 14, peak = ans.peaks.stress;
-          html += '<g id="stressLegend"><rect x="'+(left-6)+'" y="'+top+'" width="216" height="57" rx="4" fill="var(--joint,white)" opacity=".93"/>';
-          html += txt(left,top+13,"|σ| max (MPa)","start");
-          for(let k=0;k<5;k++) html+='<rect x="'+(left+40*k)+'" y="'+(top+20)+'" width="40" height="10" fill="'+stressColor(peak*k/4)+'"/>';
-          html+=txt(left,top+45,"0","start")+txt(left+200,top+45,fmt(peak),"end")+"</g>";
+          const width=Math.min(260,Math.max(150,W-24)),barWidth=width-16,left=Math.max(12,W-width-12),top=14,peak=ans.peaks.stress;
+          html += '<g id="stressLegend" direction="ltr"><rect x="'+(left-6)+'" y="'+top+'" width="'+width+'" height="73" rx="4" fill="var(--joint,white)" opacity=".93"/>';
+          html += txt(left,top+15,m.kind === "truss" ? "تنش محوری عضو" : "تنش نرمال تار بیرونی","start");
+          html += txt(left,top+31,"|σₓ|max (MPa)","start");
+          for(let k=0;k<5;k++)html+='<rect x="'+(left+barWidth*k/5)+'" y="'+(top+37)+'" width="'+(barWidth/5)+'" height="10" fill="'+stressColor(peak*k/4)+'"/>';
+          html+=txt(left,top+64,"0","start")+txt(left+barWidth,top+64,fmt(peak),"end")+"</g>";
         }
         return teaching ? html.replace(/<defs>.*?<\/defs><rect.*?\/>/, "") : html + '<g id="preview"></g>';
       }
@@ -1796,7 +1797,7 @@
         V: "برش",
         M: "لنگر",
         D: "تغییر شکل",
-        stress: "تنش",
+        stress: "تنش نرمال",
         eq: "بررسی تعادل",
       };
       function table(head, rows) {
@@ -1826,7 +1827,7 @@
               '" class="' +
               (k === view ? "active" : "") +
               '">' +
-              labels[k] +
+              (k === "stress" && tr ? "تنش محوری" : labels[k]) +
               "</button>",
           )
           .join("");
@@ -1846,7 +1847,7 @@
                 V: "بیشینه قدرمطلق برش",
                 M: "بیشینه قدرمطلق لنگر",
                 N: "بیشینه نیروی محوری",
-                stress: "بیشینه تنش نرمال",
+                stress: tr ? "بیشینه قدرمطلق تنش محوری" : "بیشینه قدرمطلق تنش نرمال تار بیرونی",
               }[k] +
               "</small><b>" +
               fmt(peaks[k]) +
@@ -1917,10 +1918,10 @@
             '<p class="sub">' +
             (view === "N"
               ? "مثبت = کشش • منفی = فشار"
-              : "بیشینه‌ی قدرمطلق تنش نرمال در تار بیرونی از ترکیب نیروی محوری و خمش محاسبه شده است.") +
+              : tr ? "قدر مطلق تنش محوری عضو از نیروی محوری تقسیم بر مساحت به دست می آید." : "بیشینه‌ی قدرمطلق تنش نرمال در تار بیرونی از ترکیب نیروی محوری و خمش محاسبه شده است.") +
             "</p>" +
             table(
-              ["عضو", "طول (m)", "نیروی محوری (kN)", "وضعیت", "تنش (MPa)"],
+              ["عضو", "طول (m)", "نیروی محوری (kN)", "وضعیت", (tr ? "بیشینه قدرمطلق تنش محوری" : "بیشینه قدرمطلق تنش نرمال تار بیرونی") + " (MPa)"],
               members.map((r, i) => [
                 memberName(m.edges[i]),
                 r.L,

@@ -120,7 +120,7 @@
         ["τmax, 3D (MPa)",o.absolute],["von Mises (MPa)",o.vm],["Tresca (MPa)",o.tr],
         ["σx′ (MPa)",o.xp],["σy′ (MPa)",o.yp],["τ′ (MPa)",o.tp],...(S===null?[]:[["n VM",o.nVM],["n Tresca",o.nT]])];
       $("msTable").innerHTML=table(["Quantity","Value"],quantities.map(([k,v])=>[k,show(v)]));
-      for(const [label,value] of [["σ₁",o.p],["σ₂",o.q],["τmax (3D)",o.absolute],["von Mises",o.vm]]) {
+      for(const [label,value] of [[T("تنش اصلی بزرگ‌تر در صفحه σ₁","Major in-plane principal stress σ₁"),o.p],[T("تنش اصلی کوچک‌تر در صفحه σ₂","Minor in-plane principal stress σ₂"),o.q],[T("بیشینه برش سه‌بعدی τmax","Maximum 3D shear τmax"),o.absolute],[T("تنش معادل ون مایزز","von Mises equivalent stress"),o.vm]]) {
         const card=document.createElement("div"),name=document.createElement("small"),number=document.createElement("b");
         name.textContent=label;number.textContent=show(value)+" MPa";card.append(name,number);$("msSummary").append(card);
       }
