@@ -127,9 +127,15 @@
   function updateReadout(){
     $("zoomReadout").textContent=Number.isFinite(z)&&z>0?"1 m = "+fmt(z)+" px":"—";
   }
+  // Compose/layout changes the canvas size substantially. A restored project
+  // (notably a language change) may have been fitted while the pre-CAD
+  // canvas still had zero/tiny dimensions. Fit exactly once when the final
+  // viewport is measurable, then preserve the user's pan/zoom on resizes.
+  let initialFit=true;
   function resize(){
     const width=svg.clientWidth,height=svg.clientHeight;
     if(width<1||height<1)return;
+    if(initialFit&&width>150&&height>120){initialFit=false;fit();draw();return;}
     if(!Number.isFinite(z)||z<=0||!Number.isFinite(W)||!Number.isFinite(H)){fit();draw();return;}
     if(width===W&&height===H)return;
     // Keep the model-space point at the center fixed, preserving user zoom.
@@ -285,4 +291,5 @@
   }
   new MutationObserver(selectionActions).observe($("props"),{childList:true});
   selectionActions();
+  requestAnimationFrame(resize);
 })();

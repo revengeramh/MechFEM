@@ -514,7 +514,7 @@
   #cadResultBody .msControls .msFields input,#cadResultBody .msControls .msFields select{font-size:12px;padding:4px 5px}
   #cadResultBody #msHelp{font-size:12px;margin:2px 0 5px}
   #cadResultBody #msAssumption,#cadResultBody #msError{font-size:11px;margin:3px 0}
-  #cadResultBody .msSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cadResultBody .msSummary{grid-template-columns:repeat(auto-fit,minmax(95px,1fr));margin:0 0 5px}
   #cadResultBody .msSummary div{padding:3px 5px}
   #cadResultBody .msSummary b{font-size:13px}
   #cadResultBody .msVisual .msCharts{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));align-items:start}
@@ -525,3 +525,5 @@
 @media screen and (max-width:850px){
   #cadResultBody #msBody:not([hidden]){grid-template-columns:1fr}
 }
+
+@media screen{#cadResultBody #msCircle text,#cadResultBody #msDistribution text{font-size:14px}}

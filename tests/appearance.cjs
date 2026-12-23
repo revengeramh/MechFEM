@@ -28,6 +28,7 @@ test("Windows appearance, localization and motion preserve the model", async () 
     await page.click("#effects");
     await page.click("#language");
     await page.waitForURL("**/english.html");
+    await page.waitForFunction(()=>m.nodes.length>1&&Math.max(...m.nodes.map(r=>point(r)[0]))-Math.min(...m.nodes.map(r=>point(r)[0]))>100);
     assert.deepEqual(await state(), { palette: "ivory", theme: "light", motion: "on" });
     assert.equal(await page.inputValue("#preset"), "7");
     assert.equal(await page.locator("#views .active").getAttribute("data-view"), "N");
@@ -146,6 +147,7 @@ test("Capture verified engineering workspace previews for review",{
     await page.click("#msHelpButton");assert.equal(await page.locator("#guide").isVisible(),true);
     await page.locator("#guide").screenshot({path:path.join(output,"help-en.png")});
     await page.click("#close");await page.click("#language");await page.waitForURL("**/studio.html");
+    await page.waitForFunction(()=>m.nodes.length>1&&Math.max(...m.nodes.map(r=>point(r)[0]))-Math.min(...m.nodes.map(r=>point(r)[0]))>100);
     await page.screenshot({path:path.join(output,"sketch-fa.png"),fullPage:true});
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
