@@ -94,4 +94,9 @@ def manual_topics(path):
     return topics
 
 manual={"en":manual_topics(root.parent/"docs/windows.md"),"fa":manual_topics(root.parent/"GUIDE-FA.md")}
+# Keep the Persian UI’s readable half-space + yeh convention independent of
+# the standalone manual’s typographic ezafe convention.
+for topic in manual["fa"]:
+    for key in ("title", "body"):
+        topic[key] = re.sub(r"\u0647\u0654|\u06c0|\u0647\u200c\u064a", "ه‌ی", topic[key])
 (out/"help-data.js").write_text("const HELP_DATA="+json.dumps(manual,ensure_ascii=False)+";\n",encoding="utf-8")
