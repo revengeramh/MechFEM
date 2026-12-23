@@ -1,0 +1,28 @@
+*Heading
+MechFEM: Linear static model
+** SI: m, N, Pa; Abaqus/Standard, small-displacement static only.
+** B23: I11 is the model bending inertia. I22/J entries are unused positive placeholders, not measured properties.
+*Node, nset=ALLN
+1, 0, 0
+2, 2, 0
+*Element, type=B23, elset=ALLE
+1, 1, 2
+*Beam General Section, section=GENERAL, elset=ALLE
+0.01, 8e-06, 0, 8e-06, 8e-06
+0, 0, -1
+200000000000, 76923076923.07692
+*Boundary
+1, 1, 1
+1, 2, 2
+1, 6, 6
+*Step, name=LINEAR_STATIC, nlgeom=NO
+*Static
+1., 1., 1.e-5, 1.
+*Dload
+1, PY, -1000
+*Output, field
+*Node Output, nset=ALLN
+U, RF, UR, RM
+*Element Output, elset=ALLE
+SF, SM
+*End Step

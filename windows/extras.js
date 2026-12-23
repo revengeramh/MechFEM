@@ -11,6 +11,7 @@ function panel(id, title) {
 const homepage = "https://github.com/revengeramh/MechFEM";
 const contact = {
   repo: homepage,
+  releases: homepage+"/releases",
   issues: homepage + "/issues",
   email: "mailto:amirmasoodhadi@gmail.com",
   telegram: "https://t.me/masterofanything",
@@ -57,6 +58,15 @@ const emblem = `<div class="sky" dir="ltr">
 intro.innerHTML = `${emblem}<div class="introBody">
   <h2>${T("به MechFEM خوش آمدید", "Welcome to MechFEM")}</h2>
   <p>${T("سلام، من امیرمسعود هادی هستم. MechFEM را ساختم تا بتوانید با تغییر یک بار یا جابه‌جایی یک گره، اثرش را روی کل سازه ببینید. برای شروع، خرپای پل را امتحان کنید.", "Hi, I’m AmirMasouD Hadi. I built MechFEM so you can move a joint or change a load and see how the structure responds. Try the bridge truss to get started.")}</p>
+  <div class="homeGrid" id="homeActions">
+    <button id="homePlanar"><b>2D</b><span>${T("ترسیم دوبعدی","2D sketch")}</span></button>
+    <button id="homeSpatial"><b>3D</b><span>${T("تحلیل فضایی","3D analysis")}</span></button>
+    <button id="homePhoto"><b>▧</b><span>${T("حل از تصویر","From photo")}</span></button>
+    <button id="homeLearn"><b>◎</b><span>${T("مرکز آموزش","Learning center")}</span></button>
+    <button id="homeExamples"><b>▤</b><span>${T("کتابخانه مثال‌ها","Example library")}</span></button>
+    <button id="homeSettings"><b>⚙</b><span>${T("تنظیمات ظاهر","Appearance settings")}</span></button>
+  </div>
+  <div class="row"><h3>${T("پروژه‌های اخیر (بازیابی محلی)","Recent local drafts")}</h3><span class="spacer"></span><button id="homeRecovery">${T("همه نسخه‌ها","All drafts")}</button></div><div id="homeRecent"></div>
   <div class="starRow">
     <div>${T("اگر برنامه برایتان مفید بود، با یک ستاره در گیت‌هاب از پروژه حمایت کنید.", "If MechFEM helps you, please consider giving the project a star on GitHub.")}
     <div dir="ltr">${destination("repo", "github.com/revengeramh/MechFEM")}</div></div>
@@ -71,6 +81,21 @@ intro.innerHTML = `${emblem}<div class="introBody">
 $("skipIntro").checked = localStorage.getItem("mechfem.skipIntro") === "yes";
 $("skipIntro").onchange = (e) => localStorage.setItem("mechfem.skipIntro", e.target.checked ? "yes" : "no");
 $("begin").onclick = () => intro.close();
+const exampleShelf=panel("homeExampleDialog",T("کتابخانه مثال‌ها","Example library"));
+function refreshHome(){
+  const list=$("homeRecent");list.replaceChildren();
+  localDrafts.recent().slice(0,4).forEach(item=>{const b=document.createElement("button");b.className="homeDraft";b.textContent=(item.kind==="space"?"3D":"2D")+" · "+item.nodes+T(" گره"," nodes")+" · "+new Date(item.time).toLocaleString(en?"en-US":"fa-IR");b.onclick=()=>{intro.close();localDrafts.recover(item.index);};list.append(b);});
+  if(!list.children.length)list.textContent=T("هنوز نسخه‌ای ذخیره نشده است.","No local drafts yet.");
+}
+function showHome(){refreshHome();if(!intro.open)intro.showModal();}
+$("home").onclick=showHome;
+for(const [id,target] of [["homePlanar","blank"],["homeSpatial","space3"],["homePhoto","photo"],["homeLearn","learn"],["homeSettings","appearanceSettings"],["homeRecovery","recovery"]])$(id).onclick=()=>{intro.close();$(target).click();};
+$("homeExamples").onclick=()=>{
+  intro.close();exampleShelf.innerHTML=closeButton+`<h2>${T("کتابخانه مثال‌ها","Example library")}</h2><div class="homeExamplesGrid" id="homeExampleList"></div>`;
+  examples.forEach(([label,data],i)=>{const b=document.createElement("button");b.textContent=label+" · "+data.nodes.length+T(" گره"," nodes");b.dataset.example=i;b.onclick=()=>{exampleShelf.close();replace(data);};$("homeExampleList").append(b);});exampleShelf.showModal();
+};
+window.addEventListener("DOMContentLoaded",refreshHome);
+
 $("tryBridge").onclick = () => {
   intro.close();
   replace(examples[7][1]);
@@ -97,7 +122,7 @@ supportPanel.innerHTML =
 $("support").onclick = () => supportPanel.showModal();
 $("again").onclick = () => {
   supportPanel.close();
-  intro.showModal();
+  showHome();
 };
 const changingLanguage = sessionStorage.getItem("switching");
 sessionStorage.removeItem("switching");

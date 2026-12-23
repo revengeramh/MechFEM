@@ -1,12 +1,26 @@
 param(
     [Parameter(Mandatory=$true)][string]$WebViewSDK,
     [Parameter(Mandatory=$true)][string]$MakeNSIS,
-    [switch]$ReuseEngine
+    [switch]$ReuseEngine,
+    [string]$SigningThumbprint,
+    [string]$TimestampUrl,
+    [string]$SignTool
 )
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $WebViewSDK=(Resolve-Path $WebViewSDK).Path
 $MakeNSIS=(Resolve-Path $MakeNSIS).Path
+if ([bool]$SigningThumbprint -ne [bool]$TimestampUrl -or ($SignTool -and !$SigningThumbprint)) {
+    throw 'Signing requires a certificate thumbprint and timestamp URL'
+}
+function SignIfRequested([string]$Binary) {
+    if ($SigningThumbprint) { & "$PSScriptRoot/windows/sign-windows-binary.ps1" -Path $Binary -Thumbprint $SigningThumbprint -TimestampUrl $TimestampUrl -SignTool $SignTool }
+}
+# Parse the opt-in signing script even for unsigned CI builds.
+$tokens=$null; $parseErrors=$null
+$null=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'windows/sign-windows-binary.ps1'),[ref]$tokens,[ref]$parseErrors)
+if ($parseErrors.Count) { throw 'Invalid signing script syntax' }
+
 if (!$ReuseEngine) {
     python -m PyInstaller --noconfirm --onedir --console --name Dynamics --paths src --exclude-module matplotlib --exclude-module scipy --exclude-module pandas --exclude-module pytest --exclude-module tkinter windows/engine.py
     if ($LASTEXITCODE) {throw "Engine build failed"}
@@ -45,8 +59,10 @@ $refs=@('Foundation','Globalization','Media','Graphics','Storage') | ForEach-Obj
 $refs+="/reference:$runtime\System.Runtime.WindowsRuntime.dll"
 $refs+="/reference:$runtime\System.Runtime.dll"
 $refs+="/reference:System.Web.Extensions.dll"
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll $refs windows\Host.cs windows\LocalReader.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:windows\mark.ico /out:dist\Windows\MechFEM.exe /reference:dist\Windows\Microsoft.Web.WebView2.Core.dll /reference:dist\Windows\Microsoft.Web.WebView2.WinForms.dll $refs windows\Host.cs windows\LocalReader.cs windows\ReleaseUpdates.cs
 if ($LASTEXITCODE) {throw "Windows host build failed"}
+SignIfRequested dist/Windows/MechFEM.exe
+SignIfRequested dist/Windows/Dynamics/Dynamics.exe
 $payload = (Resolve-Path dist/Windows).Path
 $lines = @()
 foreach ($part in @('ui','Dynamics')) {
@@ -60,9 +76,6 @@ foreach ($part in @('ui','Dynamics')) {
     $lines += 'RMDir "$INSTDIR\' + $part + '"'
 }
 Set-Content dist/installed-files.nsh $lines -Encoding utf8
-$version=python windows/version.py
-if ($LASTEXITCODE) {throw "Invalid application version"}
-$fileVersion=python windows/version.py --file-version
-if ($LASTEXITCODE) {throw "Invalid Windows version"}
-$compiler=Start-Process -FilePath $MakeNSIS -ArgumentList '/V2',"/DMECHFEM_VERSION=$version","/DMECHFEM_FILE_VERSION=$fileVersion",'windows\Setup.nsi' -NoNewWindow -PassThru -Wait
-if ($compiler.ExitCode) {throw "Installer build failed"}
+& "$PSScriptRoot/windows/package-installer.ps1" -MakeNSIS $MakeNSIS
+SignIfRequested dist/MechFEM-Setup.exe
+if (!$SigningThumbprint) { Write-Host 'Unsigned development/distribution candidate; no publisher signature applied.' }

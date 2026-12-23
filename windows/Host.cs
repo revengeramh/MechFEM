@@ -9,9 +9,12 @@ using Microsoft.Web.WebView2.WinForms;
 
 class MechFEM : Form {
     readonly WebView2 panel = new WebView2();
+    Panel splash;
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     readonly bool verify;
-    bool busy;
+    bool busy, updateBusy, closeAfterUpdate;
+    string updateTag;
+    System.Threading.CancellationTokenSource updateCancel;
     const string origin = "https://mechfem.invalid/";
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -36,6 +39,7 @@ class MechFEM : Form {
         if(test){ShowInTaskbar=false;Opacity=0;} else WindowState=FormWindowState.Maximized;
         panel.Dock = DockStyle.Fill;
         Controls.Add(panel);
+        ShowSplash();
         Shown += async (s,e) => {
             try { await Start(); }
             catch(Exception ex) {
@@ -45,7 +49,43 @@ class MechFEM : Form {
         };
     }
 
+    // A native splash is visible while the local WebView runtime initializes.
+    // No network access or artificial delay is needed.
+    void ShowSplash() {
+        var navy=System.Drawing.Color.FromArgb(16,34,49);
+        var gold=System.Drawing.Color.FromArgb(226,191,127);
+        splash=new Panel{Dock=DockStyle.Fill,BackColor=navy};
+        var center=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=5,BackColor=navy};
+        center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,25));
+        center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
+        center.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,25));
+        center.RowStyles.Add(new RowStyle(SizeType.Percent,50));
+        center.RowStyles.Add(new RowStyle(SizeType.Absolute,72));
+        center.RowStyles.Add(new RowStyle(SizeType.Absolute,40));
+        center.RowStyles.Add(new RowStyle(SizeType.Absolute,8));
+        center.RowStyles.Add(new RowStyle(SizeType.Percent,50));
+        var title=new Label{Text="MechFEM",Dock=DockStyle.Fill,TextAlign=System.Drawing.ContentAlignment.MiddleCenter,
+            Font=new System.Drawing.Font("Segoe UI",30,System.Drawing.FontStyle.Bold),ForeColor=gold};
+        var caption=new Label{Text="Computational Mechanics · Finite Element Analysis",Dock=DockStyle.Fill,
+            TextAlign=System.Drawing.ContentAlignment.MiddleCenter,ForeColor=System.Drawing.Color.White};
+        var progress=new ProgressBar{Dock=DockStyle.Fill,Style=ProgressBarStyle.Marquee,MarqueeAnimationSpeed=28};
+        center.Controls.Add(title,1,1); center.Controls.Add(caption,1,2); center.Controls.Add(progress,1,3);
+        splash.Controls.Add(center); Controls.Add(splash); splash.BringToFront();
+    }
+
+    static string DownloadExtension(string path) {
+        switch(Path.GetExtension(path).ToLowerInvariant()) {
+            case ".csv": case ".docx": case ".xlsx": case ".mfem": case ".json":
+            case ".dxf": case ".inp": return Path.GetExtension(path).ToLowerInvariant();
+            default: return ".json";
+        }
+    }
+
     async Task Start() {
+        if(verify && !ReleaseUpdates.SelfTest())throw new InvalidDataException("Release update verification failed");
+        if(verify && (DownloadExtension("mesh.DXF")!=".dxf" || DownloadExtension("model.INP")!=".inp" ||
+            DownloadExtension("project.mfem")!=".mfem" || DownloadExtension("unknown.exe")!=".json"))
+            throw new InvalidDataException("Download extension verification failed");
         string user = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MechFEM","Profile");
         var env = await CoreWebView2Environment.CreateAsync(null,user);
         await panel.EnsureCoreWebView2Async(env);
@@ -61,8 +101,7 @@ class MechFEM : Form {
             var wait=e.GetDeferral();
             BeginInvoke(new Action(()=>{
                 try {
-                    var ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
-                    if(ext!=".csv" && ext!=".docx" && ext!=".xlsx" && ext!=".mfem") ext=".json";
+                    var ext=DownloadExtension(e.ResultFilePath);
                     using(var dlg=new SaveFileDialog { FileName="MechFEM"+ext,Filter="MechFEM |*"+ext }) {
                         var op=e.DownloadOperation;
                         var uri=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(op.Uri);
@@ -87,10 +126,49 @@ class MechFEM : Form {
             if(!e.Source.StartsWith(origin,StringComparison.Ordinal))return;
             if(verify && e.WebMessageAsJson=="\"verified\"") { Environment.ExitCode=0;Close();return; }
             if(verify && e.WebMessageAsJson.StartsWith("\"failed")){Environment.ExitCode=3;Close();return;}
+            // Update checks run separately from the numerical worker and never
+            // accept a URL, tag, or command supplied by the page.
+            if(e.WebMessageAsJson=="\"checkUpdates\""){
+                if(verify||updateBusy)return;
+                updateBusy=true;
+                await SendUpdateState(web,"checking",null);
+                string state;
+                try {
+                    updateTag=await Task.Run(()=>ReleaseUpdates.Check(root));
+                    state=updateTag==null?"current":"available";
+                } catch {updateTag=null;state="unavailable";}
+                finally {updateBusy=false;}
+                await SendUpdateState(web,state,updateTag);
+                return;
+            }
+            if(e.WebMessageAsJson=="\"downloadUpdate\""){
+                if(verify||updateBusy)return;
+                if(updateTag==null){await SendUpdateState(web,"unavailable",null);return;}
+                string selected;
+                using(var dlg=new SaveFileDialog {FileName="MechFEM-Setup-"+updateTag.Substring(9)+".exe",Filter="Windows installer |*.exe",OverwritePrompt=true}) {
+                    if(dlg.ShowDialog(this)!=DialogResult.OK){await SendUpdateState(web,"available",updateTag);return;}
+                    selected=dlg.FileName;
+                }
+                bool overwrite=File.Exists(selected);
+                updateBusy=true;updateCancel=new System.Threading.CancellationTokenSource();
+                var token=updateCancel.Token;string tag=updateTag;
+                await SendUpdateState(web,"downloading",tag);
+                string state;
+                try {
+                    await Task.Run(()=>ReleaseUpdates.DownloadVerified(tag,selected,overwrite,token));
+                    state="downloaded";
+                } catch(OperationCanceledException){state="available";}
+                catch {state="downloadFailed";}
+                finally{updateCancel.Dispose();updateCancel=null;updateBusy=false;}
+                await SendUpdateState(web,state,tag);
+                if(closeAfterUpdate&&!IsDisposed)Close();
+                return;
+            }
             // Only fixed destinations exposed by the welcome and support views.
             string destination = null;
             switch (e.WebMessageAsJson) {
                 case "\"repo\"": destination = "https://github.com/revengeramh/MechFEM"; break;
+                case "\"releases\"": destination = "https://github.com/revengeramh/MechFEM/releases"; break;
                 case "\"email\"": destination = "mailto:amirmasoodhadi@gmail.com"; break;
                 case "\"telegram\"": destination = "https://t.me/masterofanything"; break;
                 case "\"issues\"": destination = "https://github.com/revengeramh/MechFEM/issues"; break;
@@ -163,7 +241,31 @@ class MechFEM : Form {
             timer.Tick+=(s,e)=>{timer.Stop(); Close();};
             timer.Start();
         }
+        web.NavigationCompleted += (s,e)=>{
+            if(e.IsSuccess && splash!=null) {
+                Controls.Remove(splash); splash.Dispose(); splash=null;
+                panel.BringToFront();
+            }
+        };
         web.Navigate(origin+"studio.html"+(verify?"?check=1":""));
+    }
+
+    async Task SendUpdateState(CoreWebView2 web,string state,string tag) {
+        if(IsDisposed)return;
+        var serializer=new System.Web.Script.Serialization.JavaScriptSerializer();
+        string payload=serializer.Serialize(new {state=state,version=tag==null?null:tag.Substring(9)});
+        try {await web.ExecuteScriptAsync("window.mechfemUpdateStatus && window.mechfemUpdateStatus("+payload+")");}catch{}
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e) {
+        if(updateCancel!=null&&e.CloseReason==CloseReason.UserClosing&&!verify){
+            e.Cancel=true;
+            if(!closeAfterUpdate&&MessageBox.Show(this,"An installer download is in progress. Cancel it and close MechFEM?",Text,
+                MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){
+                closeAfterUpdate=true;updateCancel.Cancel();
+            }
+        }
+        base.OnFormClosing(e);
     }
 
     Process worker;
@@ -172,6 +274,7 @@ class MechFEM : Form {
 
     protected override void OnFormClosed(FormClosedEventArgs e) {
         exiting=true;
+        if(updateCancel!=null)updateCancel.Cancel();
         lock(gate) { StopEngine(); }
         base.OnFormClosed(e);
     }

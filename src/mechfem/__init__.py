@@ -1,5 +1,17 @@
 
 from .advanced import solve_space, buckling_2d
+from .load_cases import solve_load_combinations
+from .influence import beam_influence, moving_load_response, moving_load_envelope
+from .fatigue import stress_life, fatigue_damage
+from .nonlinear import corotational_truss_element, solve_nonlinear_truss, NonlinearConvergenceError
+from .plasticity import uniaxial_return_mapping
+from .plate import plate_element, plate_resultants, solve_plate, rectangular_plate
+from .shell import shell_element, solve_shell, cylindrical_shell, folded_shell
+from .catalog import section_catalog, section_properties, material_catalog, material_properties
+from .units import unit_catalog, convert_units
+from .dxf import read_dxf, write_dxf
+from .abaqus_export import write_abaqus_inp
+from .space_modal import assemble_space_matrices, analyze_space_modal
 from .beam import (
     solve_beam,
     assemble_beam_matrices,
@@ -45,6 +57,35 @@ from .damping import (
 
 __all__ = [
     "solve_space",
+    "solve_load_combinations",
+    "beam_influence",
+    "moving_load_response",
+    "moving_load_envelope",
+    "stress_life",
+    "fatigue_damage",
+    "corotational_truss_element",
+    "solve_nonlinear_truss",
+    "NonlinearConvergenceError",
+    "uniaxial_return_mapping",
+    "plate_element",
+    "plate_resultants",
+    "solve_plate",
+    "rectangular_plate",
+    "shell_element",
+    "solve_shell",
+    "cylindrical_shell",
+    "folded_shell",
+    "section_catalog",
+    "section_properties",
+    "material_catalog",
+    "material_properties",
+    "unit_catalog",
+    "convert_units",
+    "read_dxf",
+    "write_dxf",
+    "write_abaqus_inp",
+    "assemble_space_matrices",
+    "analyze_space_modal",
     "buckling_2d",
     "solve_beam",
     "assemble_beam_matrices",

@@ -38,3 +38,10 @@ python -m examples.abaqus_comparison abaqus-check
 ```
 
 The reader expects the English .dat table headings produced by these input decks. No Abaqus installation is needed for the bundled Windows analyses.
+
+## INP exporter verification (0.9 development)
+
+[Five newly generated INP exporter benchmarks](exported/README.md) were also
+run in Abaqus/Standard 2023; all converged and 20 observed ODB quantities
+agreed with independent analytical references within 0.00001%. These are
+separate from the older four input decks above.

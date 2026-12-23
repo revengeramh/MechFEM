@@ -24,6 +24,12 @@ const localDrafts = (() => {
     }
   }
   const shelf = panel("shelf", T("بازیابی", "Recovery"));
+  const recent = () => read().map((r,index)=>({index,kind:r?.kind,time:r?.time,nodes:r?.data?.nodes?.length})).filter(r=>["space","plane"].includes(r.kind)&&Number.isFinite(r.time)&&Number.isInteger(r.nodes));
+  function recover(index) {
+    const item=read()[index];if(!item)return;
+    try{if(item.kind==="space")window.recoverSpace(item.data);else{replace(item.data);if(JSON.stringify(m)===JSON.stringify(item.data)) saved="";}}
+    catch(e){alert(e.message);}
+  }
   function show() {
     const list = read();
     shelf.innerHTML =
@@ -36,7 +42,8 @@ const localDrafts = (() => {
         "Up to ten recent drafts on this device. Save a project file for permanent storage.",
       ) +
       "</p>";
-    list.forEach(({ kind, time, data }) => {
+    list.forEach(({ kind, time, data },index) => {
+      if(!data||!Array.isArray(data.nodes))return;
       const b = document.createElement("button");
       b.className = "draftRow";
       b.textContent =
@@ -48,11 +55,7 @@ const localDrafts = (() => {
         T(" گره", " nodes");
       b.onclick = () => {
         shelf.close();
-        if (kind === "space") window.recoverSpace(data);
-        else {
-          replace(data);
-          if (JSON.stringify(m) === JSON.stringify(data)) saved = "";
-        }
+        recover(index);
       };
       shelf.append(b);
     });
@@ -70,7 +73,7 @@ const localDrafts = (() => {
     }
     shelf.showModal();
   }
-  return { record, show };
+  return { record, show, recent, recover };
 })();
 
 window.draft = (() => {
@@ -512,8 +515,8 @@ window.draft = (() => {
       const p = eventPos(e),
         pos = world(p),
         lock = tool === "line" && snapAt(p, e.shiftKey);
-      $("xy").textContent =
-        (lock ? lock.label + "  " : "") + (lock ? lock.pos : pos).map((v) => +v.toFixed(4)).join(" , ") + " m";
+      const raw=[(p[0]-ox)/z,(oy-p[1])/z],format=coords=>coords.map(v=>+v.toFixed(4)).join(" , ")+" m";
+      $("xy").textContent=T("نشانگر","Cursor")+": "+format(raw)+" · "+(lock?lock.label:T("نقطه شبکه","Grid point"))+": "+format(lock?lock.pos:pos);
       if (box) {
         e.stopImmediatePropagation();
         $("preview").innerHTML =

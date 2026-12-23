@@ -220,3 +220,30 @@
   header .logo { gap: 4px; font-size: 20px }
   .appearance { margin-inline-end: 1px }
 }
+
+@media screen {
+  :root[data-palette=graphite] {
+    background: #17191c;
+    --surface:#282c31; --paper:#1d2125; --field:#1b1e22; --raised:#343b42;
+    --ink:#f0f3f5; --caption:#c4cbd2; --accent:#87dacf; --amber:#f0c080;
+    --member:#dde3e8; --muted-line:#989ea6; --grid-dot:#454b52; --grid-axis:#373d45;
+    --joint:#30363d; --selection:#455f66; --reaction:#83dfbd; --load:#ffaf7a;
+    --marker:#f9cb8b; --tension:#8fbdff; --curve:#7bd7c5; --support:#34514d;
+  }
+  [data-palette=graphite] body { --line:#48505a; background:radial-gradient(ellipse at 70% 0%,#343941,transparent 55%),#191c20; }
+  [data-palette=graphite] header { background:linear-gradient(110deg,#20242b,#383d42);border-bottom-color:#b89c6d; }
+  [data-palette=graphite] :is(main,dialog) button:not(.active,.action):enabled:hover { background:#444d56; }
+  [data-palette=ivory] body { --line:#d8d1c1;background:#f4efe4;color:#263835; }
+  [data-palette=ivory] :is(.card,dialog,.metrics:not(:empty)) { background:#fffdf6;border-color:#ded5c4; }
+  [data-palette=ivory] :is(#stage,dialog svg:not(.toolIcon)) { background:#fffdf8; }
+  [data-palette=ivory] header { background:linear-gradient(105deg,#213c39,#344b43); }
+  [data-palette=ivory] :is(dialog input,dialog select,#props input,#props select) { background:#faf5eb;border-color:#d6cdb9; }
+  #appearanceDialog { width:min(580px,94vw); }
+  .palettePreviews { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0; }
+  .palettePreview { display:grid!important;grid-template-rows:55px auto;gap:8px;text-align:center;padding:8px!important;border:1px solid var(--line);border-radius:8px; }
+  .palettePreview span { border:1px solid #9995;border-radius:5px; }
+  .palettePreview.midnight span { background:linear-gradient(130deg,#09121e 62%,#122132 62% 83%,#71e2ce 83%); }
+  .palettePreview.graphite span { background:linear-gradient(130deg,#191c20 62%,#343b42 62% 83%,#87dacf 83%); }
+  .palettePreview.ivory span { background:linear-gradient(130deg,#f4efe4 62%,#fffdf6 62% 83%,#13625c 83%); }
+  [data-palette=midnight] .palettePreview.midnight,[data-palette=graphite] .palettePreview.graphite,[data-palette=ivory] .palettePreview.ivory{outline:2px solid var(--accent,#13625c);}
+}

@@ -1,0 +1,28 @@
+*Heading
+MechFEM: Linear static model
+** SI: m, N, Pa; Abaqus/Standard, small-displacement static only.
+*Node, nset=ALLN
+1, 0, 0
+2, 2, 0
+*Element, type=T2D2, elset=ALLE
+1, 1, 2
+*Solid Section, elset=ALLE, material=ELASTIC
+0.001
+*Material, name=ELASTIC
+*Elastic
+200000000000, 0.3
+*Boundary
+1, 1, 1
+1, 2, 2
+2, 2, 2
+*Step, name=LINEAR_STATIC, nlgeom=NO
+*Static
+1., 1., 1.e-5, 1.
+*Cload
+2, 1, 20000
+*Output, field
+*Node Output, nset=ALLN
+U, RF
+*Element Output, elset=ALLE
+S
+*End Step

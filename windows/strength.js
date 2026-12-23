@@ -137,6 +137,29 @@ const Strength = (() => {
     } else throw Error("mode");
     return { ...out, sx: state[0], sy: state[1], shear: state[2], ...stress(...state, angle, S) };
   }
-  return { solve, stress, section };
+  // Recover a local plane-stress state directly from planar solver forces.
+  // Shared section units are cm², cm⁴, mm; member forces are kN, kN·m.
+  function memberPoint(kind, properties, force, height, rectangle, angle, yieldStrength = null) {
+    const [,areaCm2,inertiaCm4,outer]=properties;
+    requireValue(["beam","frame","truss"].includes(kind)&&[areaCm2,inertiaCm4,outer,force.N,force.V,force.M,height,angle].every(Number.isFinite));
+    requireValue(areaCm2>0&&inertiaCm4>0&&outer>0&&Math.abs(height)<=100);
+    requireValue(yieldStrength===null||(Number.isFinite(yieldStrength)&&yieldStrength>0));
+    const area=areaCm2*100,inertia=inertiaCm4*10000,h=2*outer,b=area/h;
+    const matches=Math.abs(b*h**3/12/inertia-1)<=1e-6;
+    let sx=force.N*1000/area, shear=0;
+    if(kind!=="truss"){
+      requireValue(rectangle?matches:Math.abs(height)===100,"sectionGeometry");
+      sx-=force.M*1e6*outer*height/(100*inertia);
+      if(rectangle)shear=-1500*force.V/area*(1-(height/100)**2);
+    }
+    const o=stress(sx,0,shear,angle,yieldStrength??1);
+    requireValue(Number.isFinite(sx)&&Number.isFinite(shear)&&Object.entries(o).every(([k,v])=>v===null||Number.isFinite(v)||(["nVM","nT"].includes(k)&&v===Infinity)));
+    const axial=force.N*1000/area, bending=kind==="truss"?0:force.M*1e6*outer/inertia;
+    requireValue([axial-bending,axial+bending].every(Number.isFinite)&&(!rectangle||Number.isFinite(1500*force.V/area)));
+    return {sx,sy:0,shear,...o,normalTop:axial-bending,normalBottom:axial+bending,
+      peakShear:kind==="truss"?0:rectangle?-1500*force.V/area:null,nVM:yieldStrength===null?null:o.nVM,nT:yieldStrength===null?null:o.nT,
+      rectangularMatch:matches,width:b,height:h};
+  }
+  return { solve, stress, section, memberPoint };
 })();
 if (typeof module !== "undefined") module.exports = Strength;

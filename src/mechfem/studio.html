@@ -335,6 +335,7 @@
       #guide::backdrop {
         background: #0b253d80;
       }
+      #deformScale { width: 7em; }
       .hide,
       [hidden] {
         display: none !important;
@@ -658,6 +659,13 @@
               ><button id="fit">نمای کامل</button>
             </div>
             <div id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+            <div class="tools" id="deformControls" hidden>
+              <label>مقیاس تغییرشکل <select id="deformScaleMode"><option value="auto">خودکار</option><option value="real">واقعی ×1</option><option value="custom">دلخواه</option></select></label>
+              <label>× <input id="deformScale" type="number" min="0" max="1000000" step="any" value="10" disabled></label>
+              <label>سرعت پخش <select id="deformSpeed"><option value="0.25">0.25</option><option value="0.5" selected>0.5</option><option value="1">1</option><option value="2">2</option></select> Hz</label>
+              <button id="deformPlay" aria-pressed="false">پخش تغییرشکل</button>
+              <small>نمایش، نه تحلیل زمانی</small>
+            </div>
             <div id="hint"></div>
           </section>
           <div id="notice" hidden></div>
@@ -1042,6 +1050,41 @@
           ),
         ],
       ];
+      // Pure display helpers: displacement is in metres; zoom in pixels/metre.
+      function deformationMagnification(peak, zoom, target, mode, custom) {
+        if (mode === "real") return 1;
+        if (mode === "custom" && Number.isFinite(custom) && custom >= 0 && custom <= 1e6) return custom;
+        const auto = peak > 0 && zoom > 0 ? target / (zoom * peak) : 1;
+        return Number.isFinite(auto) ? auto : 1;
+      }
+      function deformationPhase(seconds, frequency, modal = false) {
+        const c = Math.cos(2 * Math.PI * seconds * frequency);
+        return modal ? c : (1 - c) / 2;
+      }
+      function createDeformationPlayback(render, active, freq, modal) {
+        let handle = null, phase = 1, start = null, last = -Infinity;
+        function stop() {
+          if (handle !== null) cancelAnimationFrame(handle);
+          handle = null; phase = 1; start = null; last = -Infinity;
+        }
+        function tick(time) {
+          if (!active()) { stop(); render(); return; }
+          if (start === null) start = time;
+          if (time - last >= 1000 / 30) {
+            phase = deformationPhase((time - start) / 1000, freq(), modal());
+            last = time;
+            render();
+          }
+          handle = requestAnimationFrame(tick);
+        }
+        return {
+          stop, running: () => handle !== null, phase: () => phase,
+          toggle() {
+            if (handle !== null) { stop(); render(); }
+            else if (active()) { start = null; handle = requestAnimationFrame(tick); render(); }
+          }
+        };
+      }
       let m,
         ans,
         sel,
@@ -1163,7 +1206,7 @@
           y = Math.min(...ys),
           dx = Math.max(...xs) - x,
           dy = Math.max(...ys) - y;
-        z = Math.min((W - 135) / (dx || 3), (H - 155) / (dy || 1));
+        z = Math.max(0.00001,Math.min(Math.max(1,W - 135) / (dx || 3), Math.max(1,H - 155) / (dy || 1)));
         ox = W / 2 - (x + dx / 2) * z;
         oy = H / 2 + (y + dy / 2) * z;
       }
@@ -1501,15 +1544,34 @@
           )
         );
       }
+      const canPlayDeformation = () => Boolean(ans && view === "D" && !document.hidden);
+      const deformPlayback = createDeformationPlayback(
+        () => draw(), canPlayDeformation, () => +$("deformSpeed").value, () => false
+      );
+      function stopDeformation() { deformPlayback.stop(); }
       function draw() {
-        svg.innerHTML = sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start);
+        if (!canPlayDeformation() && deformPlayback.running()) stopDeformation();
+        $("deformControls").hidden = !ans || view !== "D";
+        $("deformPlay").setAttribute("aria-pressed", deformPlayback.running());
+        $("deformPlay").textContent = deformPlayback.running() ? "توقف پخش" : "پخش تغییرشکل";
+        const scaleMode = $("deformScaleMode").value;
+        $("deformScale").disabled = scaleMode !== "custom";
+        const display = {factor: deformationMagnification((ans?.peaks.D || 0)/1000,z,46,scaleMode,$("deformScale").valueAsNumber),phase:deformPlayback.phase()};
+        svg.innerHTML = sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, false, display);
+        window.sketchWorkspace?.onDraw();
+        window.memberStressView?.onDraw();
       }
-      function sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, teaching = false) {
+      $("deformScaleMode").onchange = draw;
+      $("deformScale").oninput = draw;
+      $("deformPlay").onclick = () => deformPlayback.toggle();
+      document.addEventListener("visibilitychange",()=>{if(document.hidden&&deformPlayback.running()){stopDeformation();draw();}});
+
+      function sketchMarkup(m, ans, view, W, H, z, ox, oy, sel, start, teaching = false, deformation = null) {
         const point = ([x, y]) => [ox + x * z, oy - y * z];
         const teal = "var(--reaction, #008578)",
           orange = "var(--load, #cf5a24)",
           muted = "var(--muted-line, #93a7bc)";
-        let gap = z * +$("grid").value;
+        let gap = Math.max(0.00001,Math.abs(z)||1) * (Number($("grid").value)>0?Number($("grid").value):.25);
         while (gap < 10) gap *= 2;
         let html =
           '<defs><pattern id="dots" width="' +
@@ -1523,6 +1585,10 @@
           '" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--grid-dot, #c8d6e1)"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
         html += line(ox, 0, ox, H, "var(--grid-axis, #e3edf4)", 1) + line(0, oy, W, oy, "var(--grid-axis, #e3edf4)", 1);
         const diagram = ans && ["V", "M", "D", "N", "stress"].includes(view);
+        const deformationFactor = deformation?.factor ?? deformationMagnification((ans?.peaks.D || 0)/1000,z,46,"auto",1);
+        const phase = deformation?.phase ?? 1;
+        const stressColor = value => "hsl(" + (160 - (150 * value) / (ans.peaks.stress || 1)) + ",75%,var(--stress-lightness, 40%))";
+
         m.edges.forEach((edge, k) => {
           const [i, j, a, b] = edge,
             [x, y] = point(m.nodes[i]),
@@ -1535,11 +1601,11 @@
           html += line(x, y, X, Y, diagram ? muted : "var(--member, #244460)", diagram ? 2 : 5, 'class="member"');
           if (diagram) {
             const r = ans.members[k],
-              scale = (view === "D" ? 46 : 55) / (ans.peaks[view] || 1);
+              scale = 55 / (ans.peaks[view] || 1);
             const pts = r.samples.map((p) => {
               const px = x + c * z * p.x,
                 py = y - s * z * p.x;
-              if (view === "D") return [px + p.ux * scale * 1000, py - p.uy * scale * 1000];
+              if (view === "D") return [px + p.ux * z * deformationFactor * phase, py - p.uy * z * deformationFactor * phase];
               return [px - s * p[view] * scale, py - c * p[view] * scale];
             });
             if (view === "N" || view === "stress") {
@@ -1549,19 +1615,19 @@
                   ? value < 0
                     ? orange
                     : "var(--tension, #216bc4)"
-                  : "hsl(" + (160 - (150 * value) / (ans.peaks.stress || 1)) + ",75%,var(--stress-lightness, 40%))";
+                  : stressColor(value);
               html +=
                 line(x, y, X, Y, color, 6) +
                 txt(
                   (x + X) / 2 - 18 * s,
                   (y + Y) / 2 - 14 * c,
-                  fmt(value),
+                  view === "stress" ? "|σₓ|max = " + fmt(value) + " MPa" : fmt(value),
                   Math.abs(s) > 0.55 ? (s > 0 ? "end" : "start") : "middle",
                 );
             } else {
               html +=
                 view === "D"
-                  ? poly(pts, teal, "none", 3)
+                  ? poly(pts, teal, "none", 3).replace("<polyline",'<polyline data-deformed="true"')
                   : poly([[x, y], ...pts, [X, Y]], teal, "var(--diagram-area, #12a58b22)");
               const max = r.samples.reduce((a, p) => (Math.abs(p[view]) > Math.abs(a[view]) ? p : a));
               const [px, py] = pts[r.samples.indexOf(max)];
@@ -1706,13 +1772,21 @@
           15,
           21,
           diagram
-            ? view +
+            ? (view === "stress" ? (m.kind === "truss" ? "تنش محوری" : "تنش نرمال") : view) +
                 "  /  " +
                 units[view] +
-                (view === "D" ? "   ×" + fmt(46000 / (ans.peaks.D || 1)) : "")
+                (view === "D" ? "   ×" + fmt(deformationFactor) + "   · " + fmt(100*phase) + "%" : "")
             : "m   ·   kN   ·   kN·m",
           "start",
         );
+        if (diagram && view === "stress") {
+          const width=Math.min(260,Math.max(150,W-24)),barWidth=width-16,left=Math.max(12,W-width-12),top=14,peak=ans.peaks.stress;
+          html += '<g id="stressLegend" direction="ltr"><rect x="'+(left-6)+'" y="'+top+'" width="'+width+'" height="73" rx="4" fill="var(--joint,white)" opacity=".93"/>';
+          html += txt(left,top+15,m.kind === "truss" ? "تنش محوری عضو" : "تنش نرمال تار بیرونی","start");
+          html += txt(left,top+31,"|σₓ|max (MPa)","start");
+          for(let k=0;k<5;k++)html+='<rect x="'+(left+barWidth*k/5)+'" y="'+(top+37)+'" width="'+(barWidth/5)+'" height="10" fill="'+stressColor(peak*k/4)+'"/>';
+          html+=txt(left,top+64,"0","start")+txt(left+barWidth,top+64,fmt(peak),"end")+"</g>";
+        }
         return teaching ? html.replace(/<defs>.*?<\/defs><rect.*?\/>/, "") : html + '<g id="preview"></g>';
       }
 
@@ -1723,7 +1797,7 @@
         V: "برش",
         M: "لنگر",
         D: "تغییر شکل",
-        stress: "تنش",
+        stress: "تنش نرمال",
         eq: "بررسی تعادل",
       };
       function table(head, rows) {
@@ -1753,7 +1827,7 @@
               '" class="' +
               (k === view ? "active" : "") +
               '">' +
-              labels[k] +
+              (k === "stress" && tr ? "تنش محوری" : labels[k]) +
               "</button>",
           )
           .join("");
@@ -1773,7 +1847,7 @@
                 V: "بیشینه قدرمطلق برش",
                 M: "بیشینه قدرمطلق لنگر",
                 N: "بیشینه نیروی محوری",
-                stress: "بیشینه تنش نرمال",
+                stress: tr ? "بیشینه قدرمطلق تنش محوری" : "بیشینه قدرمطلق تنش نرمال تار بیرونی",
               }[k] +
               "</small><b>" +
               fmt(peaks[k]) +
@@ -1844,10 +1918,10 @@
             '<p class="sub">' +
             (view === "N"
               ? "مثبت = کشش • منفی = فشار"
-              : "بیشینه‌ی قدرمطلق تنش نرمال در تار بیرونی از ترکیب نیروی محوری و خمش محاسبه شده است.") +
+              : tr ? "قدر مطلق تنش محوری عضو از نیروی محوری تقسیم بر مساحت به دست می آید." : "بیشینه‌ی قدرمطلق تنش نرمال در تار بیرونی از ترکیب نیروی محوری و خمش محاسبه شده است.") +
             "</p>" +
             table(
-              ["عضو", "طول (m)", "نیروی محوری (kN)", "وضعیت", "تنش (MPa)"],
+              ["عضو", "طول (m)", "نیروی محوری (kN)", "وضعیت", (tr ? "بیشینه قدرمطلق تنش محوری" : "بیشینه قدرمطلق تنش نرمال تار بیرونی") + " (MPa)"],
               members.map((r, i) => [
                 memberName(m.edges[i]),
                 r.L,
@@ -1949,6 +2023,7 @@
         }
       }
       function refresh() {
+        stopDeformation();
         ans = null;
         fail("");
         try {

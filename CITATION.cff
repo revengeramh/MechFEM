@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use MechFEM in your research, please cite this software and the version used."
+title: MechFEM
+authors:
+  - family-names: Hadi
+    given-names: AmirMasouD
+type: software
+version: 1.0.1
+license: MIT
+repository-code: "https://github.com/revengeramh/MechFEM"
+url: "https://github.com/revengeramh/MechFEM"
+abstract: "Open-source computational mechanics and finite element analysis software for education and research, with a Python library and bilingual Windows interface."

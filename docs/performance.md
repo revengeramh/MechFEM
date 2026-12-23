@@ -35,3 +35,30 @@ python benchmarks/worker.py new/Dynamics/Dynamics.exe --worker
 ```
 
 Use the worker flag only with 0.5.0 or later. For numerical checks against reference results, see the [Abaqus comparisons](abaqus/).
+
+## Release-candidate remeasurement (Linux x86_64 cloud, 2026-12-22)
+
+Node 24.24.0, same 100-node analytical cantilever and load sequence, three
+fresh processes per implementation. The median of each run's 23 post-warmup
+measurements was 32.873 ms for the archived 0.4.0 source and 7.300 ms for
+the candidate (4.50× faster). Median process peak RSS was 168.33 MiB and
+86.18 MiB respectively (48.8% lower). RSS includes Node and the VM,
+not just the stiffness matrix. All tip-displacement assertions passed.
+
+The independent [portable worker-source benchmark](../benchmarks/worker_source.py)
+ran under Python 3.12.16 / NumPy 2.5.5 with one BLAS thread; its source
+environment includes optional visualization dependencies, unlike the
+packaged Windows numerical engine:
+
+| Source worker workload | New process per request | Persistent worker |
+| --- | ---: | ---: |
+| First request | 386.149 ms | 314.995 ms |
+| Different load | 373.886 ms | 2.093 ms |
+| Repeat median | 328.166 ms | 0.144 ms |
+| All 11 requests | 4040.174 ms | 318.509 ms |
+
+Every buckling response matched the specified analytical benchmark within
+0.01 kN. These are measurements from one machine, not guaranteed performance
+on another computer. They separate algorithmic latency and cache effects
+from rendering; they do not establish GPU rendering speed or advanced
+dense-solver scalability.

@@ -129,5 +129,19 @@
   "نوار را حرکت دهید تا مقدار را از ابتدای عضو بخوانید. نمودار جابه‌جایی اندازه‌ی برآیند دو مؤلفه است": "Drag the slider to read from the start. Displacement is the resultant of both components",
   "معادله‌های این عضو از سمت": "Member equations measured from",
   "دوران": "Rotation",
-  "فایل پروژه‌ی این برنامه معتبر نیست": "Invalid MechFEM project file"
+  "فایل پروژه‌ی این برنامه معتبر نیست": "Invalid MechFEM project file",
+  "مقیاس تغییرشکل": "Deformation scale",
+  "خودکار": "Auto",
+  "واقعی": "Actual",
+  "سرعت پخش": "Playback speed",
+  "پخش تغییرشکل": "Play deformation",
+  "نمایش، نه تحلیل زمانی": "Display only, not time analysis",
+  "توقف پخش": "Stop playback",
+  "تنش نرمال": "Normal stress",
+  "تنش محوری": "Axial stress",
+  "تنش محوری عضو": "Member axial stress",
+  "تنش نرمال تار بیرونی": "Outer-fiber normal stress",
+  "بیشینه قدرمطلق تنش محوری": "Peak absolute axial stress",
+  "بیشینه قدرمطلق تنش نرمال تار بیرونی": "Peak absolute outer-fiber normal stress",
+  "قدر مطلق تنش محوری عضو از نیروی محوری تقسیم بر مساحت به دست می آید": "Absolute member axial stress is the magnitude of axial force divided by area"
 }
