@@ -626,8 +626,25 @@ test("Contextual Mohr circle follows live selected member and validates section 
     assert.equal(await page.locator("#msReport").isDisabled(),false);
     await page.evaluate(()=>{m.section[2]=5000;refresh();});
     await page.waitForFunction(()=>!document.querySelector("#msRect").checked);
+    const inconsistent=await page.evaluate(()=>JSON.stringify(m.section));
     await page.check("#msRect");assert.match(await page.locator("#msError").textContent(),/inconsistent/);
-    assert.equal(await page.locator("#msReport").isDisabled(),true);assert.deepEqual(errors,[]);
+    assert.equal(await page.locator("#msPreviewNotice").isVisible(),true);
+    assert.equal(await page.locator("#msRectFix").isVisible(),true);
+    assert.ok(await page.locator("#msCircle circle").count()>0);
+    assert.match(await page.locator("#msTable").textContent(),/von Mises/);
+    assert.doesNotMatch(await page.locator("#msTable").textContent(),/τ\(y=0\)/);
+    assert.equal(await page.locator("#msReport").isDisabled(),true);
+    assert.equal(await page.evaluate(()=>JSON.stringify(m.section)),inconsistent);
+    await page.click("#msRectApply");assert.match(await page.locator("#msRectInputError").textContent(),/positive/);
+    await page.fill("#msRectWidth","100");await page.fill("#msRectDepth","200");
+    await page.click("#msRectApply");
+    await page.waitForFunction(()=>m.section[1]===200&&Math.abs(m.section[2]-6666.666666666667)<1e-8&&document.querySelector("#msRect").checked);
+    assert.equal(await page.locator("#msPreviewNotice").isVisible(),false);
+    assert.equal(await page.locator("#msRectFix").isVisible(),false);
+    assert.equal(await page.locator("#msReport").isDisabled(),false);
+    assert.ok(await page.locator("#msCircle circle").count()>0);
+    assert.match(await page.locator("#msTable").textContent(),/τ\(y=0\)/);
+    assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
 

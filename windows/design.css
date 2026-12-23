@@ -679,3 +679,38 @@
 @keyframes mfemResultReveal{from{opacity:.35}to{opacity:1}}
 @keyframes mfemTabAccent{from{box-shadow:inset 0 -3px var(--accent,#13665c),0 0 0 3px #279d8d44}to{box-shadow:inset 0 -3px var(--accent,#13665c)}}
 @keyframes mfemSolvedFeedback{from{text-shadow:0 0 10px #43d8bf80}to{text-shadow:none}}
+
+/* Explicitly size the help scrollports. flex items must never shrink their
+   labels to fit or force the outer dialog to clip unscrollable content. */
+@media screen{
+  #guide.helpCenter[open]{display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
+  #guideContent{height:100%;max-height:100%;overflow:hidden}
+  #guideContent>.helpLayout{display:grid;flex:1 1 0;grid-template-rows:minmax(0,1fr);overflow:hidden;min-height:0;align-items:stretch}
+  #helpTopics,#helpArticle{height:100%;min-height:0;max-height:100%;overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:auto;overscroll-behavior:contain}
+  #helpTopics{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;padding:4px;gap:5px}
+  #helpTopics>button{flex:0 0 auto;display:block;min-height:36px;max-width:100%;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:normal;padding:6px 9px}
+  #helpTopics:focus-visible,#helpArticle:focus-visible{outline:2px solid var(--accent,#167c72);outline-offset:-2px}
+  .msRectFix{padding:10px;border:1px solid var(--line);border-radius:6px;margin:10px 0;background:var(--raised,#f0f3f5)}
+  .msRectFix .msFields{margin-block:6px 9px}
+  #msPreviewNotice{padding:8px 11px;margin:0 0 10px;border:1px solid #ca913f;border-inline-start:4px solid #ca913f;border-radius:5px;background:#b8842d18;color:var(--ink,#243a45);font-weight:600;font-size:15px}
+  #topSupportGroup{display:flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap}
+  #topSupportGroup #support{display:flex;align-items:center;gap:4px}
+  #topSupportGroup .supportHeadset{width:15px;height:15px}
+  #topSupportGroup .topSupportIcon{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:31px;height:31px;padding:5px;color:inherit;border:1px solid #ffffff35;border-radius:5px;text-decoration:none}
+  #topSupportGroup .topSupportIcon:hover,#topSupportGroup .topSupportIcon:focus-visible{background:#ffffff24;outline:1px solid #b2eee6}
+  #topSupportGroup .topSupportIcon svg{width:17px;height:17px}
+}
+@media screen and (max-width:600px){
+  #guideContent>.helpLayout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,2fr)}
+}
+@media print{#topSupportGroup{display:none!important}}
+
+@media screen{
+  #topSupportGroup{flex-direction:column;gap:2px;padding:3px 6px;border:1px solid #8ba9b65c;border-radius:7px;align-items:center;justify-content:center;background:#ffffff08}
+  #topSupportGroup .topSupportTitle,#topSupportGroup .topSupportLinks{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap}
+  body>header #topSupportGroup #support.topSupport{font-size:17px;line-height:1.15;border:0;padding:2px 5px}
+  html[lang=fa] body>header #topSupportGroup #support.topSupport{font-size:20px}
+  #topSupportGroup .supportHeadset{width:17px;height:17px}
+  #topSupportGroup .topSupportIcon{width:34px;height:31px;padding:4px;}
+  #topSupportGroup .topSupportIcon svg{width:21px;height:21px}
+}

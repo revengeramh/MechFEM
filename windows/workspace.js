@@ -11,9 +11,30 @@
     ["advanced",T("پیشرفته","Advanced"),["fatigue","nonlinear","plate","shell"]],
     ["learn",T("آموزش و راهنما","Learn & Help"),["strength","learn"]]
   ];
-  const appearance=document.querySelector("body>header .appearance");
-  appearance.after($("support"),$("newReleaseBadge"));
+  const appearance=document.querySelector("body>header .appearance"),supportGroup=document.createElement("div");
+  supportGroup.id="topSupportGroup";supportGroup.setAttribute("role","group");supportGroup.setAttribute("aria-label",T("راه‌های پشتیبانی","Support channels"));
+  const icons={
+    email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    telegram:'<path d="m3 10 18-7-4 18-5-6-3 3v-5l9-7-11 8z"/>',
+    repo:'<path d="M9 19c-4 1-4-2-5-3m10 6v-4c0-1-.2-2-.7-2.5 2.4-.3 5-1.2 5-5.5C18.3 8.7 18 8 17 7.2c.3-.8.3-2-.1-3.2-1.2 0-2.3.6-3 1a9 9 0 0 0-5.7 0c-.7-.5-1.8-1-3-1-.4 1.2-.4 2.4-.1 3.2C4.1 8 3.8 8.7 3.8 10c0 4.3 2.6 5.2 5 5.5-.5.5-.7 1.5-.7 2.5v4"/><path d="M2 12a10 10 0 1 1 20 0"/>'
+  };
+  function supportIcon(key,label){
+    const link=document.createElement("a");link.className="topSupportIcon";link.id="supportIcon-"+key;
+    link.href=contact[key];link.dataset.out=key;link.target="_blank";link.rel="noopener noreferrer";
+    link.title=label;link.setAttribute("aria-label",label);
+    link.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg>';
+    return link;
+  }
+  const headset='<svg class="supportHeadset" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="5" height="7" rx="2"/><rect x="16" y="12" width="5" height="7" rx="2"/><path d="M18 19c0 2-2 3-5 3"/></svg>';
+  $("support").insertAdjacentHTML("afterbegin",headset);
   $("support").classList.add("topSupport");
+  const supportTitle=document.createElement("div"),supportLinks=document.createElement("div");
+  supportTitle.className="topSupportTitle";supportLinks.className="topSupportLinks";
+  supportTitle.append($("support"),$("newReleaseBadge"));
+  supportLinks.append(supportIcon("telegram",T("پشتیبانی تلگرام","Telegram support")),supportIcon("email",T("پشتیبانی ایمیل","Email support")),supportIcon("repo",T("مخزن گیت‌هاب","GitHub repository")));
+  supportGroup.append(supportTitle,supportLinks);
+  // In both LTR and RTL, the support group is physically to the right of the theme.
+  if(en)appearance.after(supportGroup);else appearance.before(supportGroup);
   const sketch=document.createElement("div");
   sketch.id="cadSketchIntro";sketch.className="cadCommandPane";
   sketch.textContent=T("۱. رسم اعضا   ·   ۲. انتخاب گره برای بار و تکیه‌گاه   ·   ۳. حل و نمایش نتایج",

@@ -1,6 +1,6 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc5 candidate notes](../releases/windows-v1.0.1rc5.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc6 candidate notes](../releases/windows-v1.0.1rc6.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
@@ -11,7 +11,7 @@ external browser tab, network service or account is needed. Choose a writable in
 
 ## Getting started
 
-The **Home** welcome panel opens a new 2D sketch, 3D analysis, photo reader, learning center, the example library or appearance settings. Recent local recovery drafts can be opened directly, or view the full recovery list. **Try bridge** opens the bridge example; **Get started** returns to the workspace. The star link opens GitHub in your browser; no account action is automated. Reopen Home any time, or choose **Support → Show welcome message**. Support and the update badge are always available in the main header beside appearance settings. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
+The **Home** welcome panel opens a new 2D sketch, 3D analysis, photo reader, learning center, the example library or appearance settings. Recent local recovery drafts can be opened directly, or view the full recovery list. **Try bridge** opens the bridge example; **Get started** returns to the workspace. The star link opens GitHub in your browser; no account action is automated. Reopen Home any time, or choose **Support → Show welcome message**. Support and the update badge are always visible to the right of appearance settings, with shortcuts for Telegram, Email and GitHub. The support panel opens email, Telegram or the public issue tracker. Do not include private files in reports.
 
 ## CAD workspace and result dock
 
@@ -83,7 +83,7 @@ shows the two extreme fibers; for a confirmed rectangular section the
 parabolic shear diagram and selected point are displayed too.
 For a truss, only uniform axial stress is used. To evaluate interior shear,
 explicitly confirm a solid rectangular section: A, I and c must agree with
-that geometry, otherwise the calculation is blocked. A new section resets
+that geometry. If they are incompatible, the requested interior shear remains blocked, but a clearly labelled, freshly calculated extreme-fiber preview remains visible. Enter actual width and depth, then Apply section & re-solve to update the shared section and re-solve; Undo is available. Clear the rectangle option to export the ordinary extreme-fiber result. A new section resets
 that confirmation. Yield strength is optional and never assumed; pointwise
 yield ratios are not design-code safety checks. Export a point stress report
 from the same panel. The beam assumptions exclude localized stresses near
@@ -527,3 +527,5 @@ does not disable snap. The status shows the physical-to-pixel zoom factor.
 The selected-member inspector offers direct Axial, Shear, Moment, Deformation
 and Mohr circle actions where applicable. These are views of the same solved
 model, never independent copies of loads.
+
+The searchable Help Center has independently scrollable topic and article panes. All topics remain reachable with the mouse wheel, scrollbar or keyboard; search, Clear and Close are unchanged.

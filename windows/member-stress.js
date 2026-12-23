@@ -14,8 +14,18 @@
         <label>${T("تنش تسلیم اختیاری","Optional yield strength")} (MPa) <input id="msYield" type="number" min="0" step="any" placeholder="—"></label>
       </div>
       <p class="sub" id="msAssumption"></p><p class="error" id="msError" role="status"></p>
+      <section id="msRectFix" hidden class="msRectFix">
+        <strong>${T("تعریف مقطع مستطیلی واقعی","Define actual rectangular section")}</strong>
+        <p class="sub">${T("عرض و ارتفاع واقعی مقطع را وارد کنید. فقط با دکمه زیر، خواص مقطع همه اعضا تغییر می‌کند و سازه دوباره حل می‌شود؛ واگرد قابل استفاده است.","Enter the actual section dimensions. Only Apply changes the shared section of all members and re-solves the structure; Undo is available.")}</p>
+        <div class="msFields">
+          <label>${T("عرض","Width")} (mm)<input id="msRectWidth" type="number" min="0" step="any" placeholder="—"></label>
+          <label>${T("ارتفاع","Depth")} (mm)<input id="msRectDepth" type="number" min="0" step="any" placeholder="—"></label>
+        </div>
+        <button id="msRectApply" type="button">${T("اعمال مقطع و حل دوباره","Apply section & re-solve")}</button>
+        <p id="msRectInputError" class="error" role="status"></p>
       </section>
-      <section class="msVisual"><div id="msSummary" class="msSummary" dir="ltr"></div><div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div>
+      </section>
+      <section class="msVisual"><p id="msPreviewNotice" class="msPreviewNotice" role="status" hidden></p><div id="msSummary" class="msSummary" dir="ltr"></div><div class="msCharts"><svg id="msCircle" viewBox="0 0 500 260" role="img" aria-label="Member Mohr circle"></svg><svg id="msDistribution" viewBox="0 0 640 225" role="img" aria-label="Member stress distribution"></svg></div>
       <details class="msDetails"><summary>${T("جدول کامل مقادیر","Full numeric results")}</summary><div id="msTable" class="scrollTable" dir="ltr"></div></details>
       <button id="msReport">${T("گزارش تنش نقطه‌ای","Point stress report")}</button></section>
     </div>`;
@@ -78,16 +88,33 @@
     const p=$("msStation").valueAsNumber,angle=$("msAngle").valueAsNumber,S=$("msYield").value===""?null:$("msYield").valueAsNumber;
     if(Number.isFinite(p))$("msStationSlider").value=String(p);
     if(Number.isFinite(angle))$("msAngleSlider").value=String(angle>=-180&&angle<=180?angle:((angle+180)%360+360)%360-180);
-    const rectangle=!tr&&$("msRect").checked,height=rectangle?$("msHeight").valueAsNumber:+$("msFiber").value;
+    const requested=!tr&&$("msRect").checked;
+    let rectangle=requested,height=rectangle?$("msHeight").valueAsNumber:+$("msFiber").value,fallback=false;
+    $("msPreviewNotice").hidden=true;$("msPreviewNotice").textContent="";
+    $("msRectFix").hidden=true;$("msRectInputError").textContent="";
     $("msHeightLabel").hidden=!rectangle;$("msFiber").disabled=rectangle||tr;
-    $("msAssumption").textContent=tr?T("خرپای مفصلی: فقط تنش محوری یکنواخت.","Pin-jointed truss: uniform axial stress only."):
+    const assume=()=>tr?T("خرپای مفصلی: فقط تنش محوری یکنواخت.","Pin-jointed truss: uniform axial stress only."):
       rectangle?T("مقطع مستطیلی توپر تأییدشده؛ برش سهموی و تنش نرمال خطی. دور از ناپیوستگی و بارهای متمرکز.","Confirmed solid rectangle: parabolic shear and linear normal stress. Away from discontinuities and concentrated loads."):
       T("فقط تار بیرونی، تنش برشی صفر در مدل تیر متقارن و بدون کشش سطحی. هندسه مقطع از A و I حدس زده نمی‌شود.","Extreme fiber only: zero beam shear on a traction-free outer surface. Geometry is not inferred from A and I.");
+    $("msAssumption").textContent=assume();
     if(!Number.isFinite(p)||p<0||p>100||!Number.isFinite(angle)||Math.abs(angle)>1e6||(S!==null&&(!Number.isFinite(S)||S<=0))){
       $("msError").textContent=T("ورودی‌ها را بررسی کنید.","Check input ranges.");return;
     }
     try{
-      const f=member.at(p*member.L/100),o=Strength.memberPoint(m.kind,m.section,f,height,rectangle,angle,S);
+      const f=member.at(p*member.L/100);
+      let o;
+      try{o=Strength.memberPoint(m.kind,m.section,f,height,rectangle,angle,S);}
+      catch(e){
+        if(!requested||e.message!=="sectionGeometry")throw e;
+        // Do not imply that the requested rectangular-section shear is valid.
+        // Recover a fresh extreme-fiber result from the same current solution.
+        fallback=true;rectangle=false;height=+$("msFiber").value;
+        o=Strength.memberPoint(m.kind,m.section,f,height,false,angle,S);
+        $("msHeightLabel").hidden=true;$("msFiber").disabled=false;$("msRectFix").hidden=false;
+        $("msAssumption").textContent=assume();
+        $("msError").textContent=T("خواص A، I و c با مستطیل توپر سازگار نیستند. برش داخلی محاسبه نشده؛ مقطع واقعی را تعریف کنید یا تیک مستطیل را بردارید.","A, I and c are inconsistent with a solid rectangle. Interior shear is not calculated; enter the actual dimensions or clear the rectangle option.");
+        $("msPreviewNotice").hidden=false;$("msPreviewNotice").textContent=T("نمایش معتبر تنش تار بیرونی — نه نتیجه مقطع مستطیلی درخواست‌شده.","Valid extreme-fiber results — not the requested rectangular-section result.");
+      }
       const quantities=[["x (m)",f.x],["N (kN)",f.N],...(tr?[]:[["V (kN)",f.V],["M (kN·m)",f.M]]),
         ["σx (MPa)",o.sx],["τxy (MPa)",o.shear],...(tr?[]:[["σ top (MPa)",o.normalTop],["σ bottom (MPa)",o.normalBottom],...(rectangle?[["τ(y=0) (MPa)",o.peakShear]]:[])]),["σ₁ (MPa)",o.p],["σ₂ (MPa)",o.q],
         ["τmax, 3D (MPa)",o.absolute],["von Mises (MPa)",o.vm],["Tresca (MPa)",o.tr],
@@ -99,6 +126,7 @@
       }
       $("msCircle").innerHTML=circle(o);if(!tr)$("msDistribution").innerHTML=distribution(o,height,rectangle);
       const inputs=[["Member",memberName(m.edges[index])],["x/L (%)",p],["y/c (%)",tr?"—":height],["θ (°)",angle],["A (cm²)",m.section[1]],["I (cm⁴)",m.section[2]],["c (mm)",m.section[3]],["Section model",tr?"Truss":rectangle?"Confirmed solid rectangle":"Extreme fiber"],...(S===null?[]:[["Yield (MPa)",S]])];
+      if(fallback)return;
       snapshot={title:T("تنش نقطه‌ای عضو و دایره مور","Member point stress and Mohr circle"),model:{kind:m.kind},inputs,
         sections:[["Point stress",T("نتایج نقطه‌ای","Point results"),["Quantity","Value"],quantities]],
         steps:[$("msAssumption").textContent,"σx = N/A − My/I",...(rectangle?["τxy = −3V/(2A)(1 − (y/c)²)"]:[]),"C = (σx + σy)/2; R = hypot((σx − σy)/2, τxy)"],
@@ -109,7 +137,7 @@
   function sync(force=false){
     const ready=Boolean(ans?.members.length);open.disabled=!ready;$("msBody").hidden=!ready;
     $("msHelp").textContent=ready?T("از نتیجه حل فعلی استفاده می‌کند؛ عضو و موقعیت را تغییر دهید.","Uses the live solved model; select a member and station."):T("ابتدا مدل پایدار را حل کنید.","Solve a stable model first.");
-    if(!ready){snapshot=null;$("msReport").disabled=true;previousAns=null;renderMarker();return;}
+    if(!ready){snapshot=null;$("msReport").disabled=true;$("msPreviewNotice").hidden=true;$("msRectFix").hidden=true;previousAns=null;renderMarker();return;}
     const section=JSON.stringify([m.kind,m.section]),selection=JSON.stringify(sel);
     if(section!==previousSection){$("msRect").checked=false;previousSection=section;}
     if(force||previousAns!==ans||previousSelection!==selection){
@@ -123,6 +151,20 @@
       calculate();
     }
   }
+  $("msRectApply").onclick=()=>{
+    const b=$("msRectWidth").valueAsNumber,h=$("msRectDepth").valueAsNumber,A=b*h/100,I=b*h**3/120000,c=h/2;
+    if(![b,h,A,I,c].every(v=>Number.isFinite(v)&&v>0)){
+      $("msRectInputError").textContent=T("عرض و ارتفاع واقعی و مثبت را وارد کنید.","Enter positive, finite actual width and depth.");return;
+    }
+    const before=JSON.stringify(m.section);
+    const target=[m.section[0],A,I,c];
+    if(JSON.stringify(target)!==before)update(()=>m.section.splice(1,3,A,I,c));
+    if(JSON.stringify(m.section)!==JSON.stringify(target)){
+      $("msRectInputError").textContent=T("تغییر مقطع پذیرفته نشد. ورودی‌ها را بررسی کنید.","Section change was not accepted. Check the dimensions.");return;
+    }
+    previousSection=JSON.stringify([m.kind,m.section]);
+    $("msRect").checked=true;sync(true);
+  };
   for(const [slider,input] of [["msStationSlider","msStation"],["msAngleSlider","msAngle"]])$(slider).addEventListener("input",()=>{$(input).value=$(slider).value;calculate();});
   for(const id of ["msStation","msFiber","msRect","msHeight","msAngle","msYield"])$(id).addEventListener("input",calculate);
   $("msMember").onchange=()=>{

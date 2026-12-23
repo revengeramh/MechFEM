@@ -89,6 +89,12 @@ test("Update status presents only valid version labels and never runs an install
     const page=await browser.newPage({reducedMotion:"reduce"});const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
     await page.click("#begin");assert.equal(await page.locator("body>header #support").isVisible(),true);
+    for(const [key,target] of [["telegram","https://t.me/masterofanything"],["email","mailto:amirmasoodhadi@gmail.com"],["repo","https://github.com/revengeramh/MechFEM"]]){
+      const link=page.locator("#supportIcon-"+key);assert.equal(await link.isVisible(),true);assert.equal(await link.getAttribute("href"),target);assert.equal(await link.getAttribute("data-out"),key);
+    }
+    const theme=await page.locator("header .appearance").boundingBox(),support=await page.locator("#topSupportGroup").boundingBox();assert.ok(support.x>=theme.x+theme.width-2);
+    const supportLabel=await page.locator("#support").boundingBox(),icons=await page.locator("#topSupportGroup .topSupportIcon").first().boundingBox();assert.ok(icons.y>supportLabel.y+supportLabel.height-2&&icons.width>=32);
+
     await page.click("#ribbonToggle");assert.equal(await page.locator("#support").isVisible(),true);await page.click("#ribbonToggle");await page.click("#support");
     assert.equal(await page.locator("#checkRelease").isDisabled(),true);
     await page.evaluate(()=>window.mechfemUpdateStatus({state:"available",version:"<unsafe>"}));
@@ -114,10 +120,21 @@ test("Offline searchable Help Center supports both languages and contextual memb
     await page.fill("#helpSearch","MITC4");assert.ok(await page.locator("#helpTopics button").count()>=2);
     await page.fill("#helpSearch","xyz-not-a-real-topic");assert.match(await page.locator("#helpArticle").textContent(),/No topic/);
     await page.click("#helpClear");assert.ok(await page.locator("#helpTopics button").count()>25);
+    async function scrollTopics(){
+      const nav=page.locator("#helpTopics"),last=nav.locator("button").last();
+      const dims=await nav.evaluate(e=>({scroll:e.scrollHeight,client:e.clientHeight}));
+      assert.ok(dims.scroll>dims.client+100, JSON.stringify(dims));
+      await nav.hover();await page.mouse.wheel(0,700);
+      await page.waitForFunction(()=>document.querySelector("#helpTopics").scrollTop>0);
+      await last.click();assert.equal(await last.getAttribute("aria-current"),"true");
+      assert.equal(await page.locator("#helpArticle h3").textContent(),await last.textContent());
+    }
+    await scrollTopics();
     await page.click("#close");await page.click("#msOpen");await page.click("#msHelpButton");
     assert.match(await page.locator("#helpArticle h3").textContent(),/Direct member-point stress/);
     await page.click("#close");await page.click("#language");await page.waitForURL("**/studio.html");
-    await page.click("#help");await page.fill("#helpSearch","پوسته");
+    const faTheme=await page.locator("header .appearance").boundingBox(),faSupport=await page.locator("#topSupportGroup").boundingBox();assert.ok(faSupport.x>=faTheme.x+faTheme.width-2);
+    await page.click("#help");await scrollTopics();await page.fill("#helpSearch","پوسته");
     assert.ok(await page.locator("#helpTopics button").count()>=1);
     await page.locator("#helpTopics button").filter({hasText:"تحلیل پوسته"}).click();
     assert.match(await page.locator("#helpArticle").textContent(),/جریمه/);
@@ -151,6 +168,9 @@ test("Capture verified engineering workspace previews for review",{
     await page.click("#cadExpandResults");await page.screenshot({path:path.join(output,"member-split-en.png"),fullPage:true});
     await page.click("#msHelpButton");assert.equal(await page.locator("#guide").isVisible(),true);
     await page.locator("#guide").screenshot({path:path.join(output,"help-en.png")});
+    await page.locator("#helpTopics").hover();await page.mouse.wheel(0,900);
+    await page.waitForFunction(()=>document.querySelector("#helpTopics").scrollTop>0);
+    await page.locator("#guide").screenshot({path:path.join(output,"help-scroll-en.png")});
     await page.click("#close");await page.click("#cadCollapseResults");await page.click("#language");await page.waitForURL("**/studio.html");
     await page.waitForFunction(()=>m.nodes.length>1&&Math.max(...m.nodes.map(r=>point(r)[0]))-Math.min(...m.nodes.map(r=>point(r)[0]))>100);
     await page.screenshot({path:path.join(output,"sketch-fa.png"),fullPage:true});

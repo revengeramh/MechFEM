@@ -2,6 +2,12 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.1rc6 · unpublished review fixes
+
+- Keep a clearly labelled valid extreme-fiber stress diagram when the requested rectangular-section geometry is inconsistent. Do not calculate invalid interior shear; allow explicit actual section dimensions and re-solve.
+- Independent vertical scrollports for all Help Center topics and article text.
+- Move Support to the visual right of appearance settings and expose Telegram, Email and GitHub shortcuts.
+
 ## 1.0.1rc5 · unpublished usability refinement
 
 - Use installed B Nazanin for Persian text and native digits, Times New Roman for Latin script and digits throughout both interfaces.

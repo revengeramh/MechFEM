@@ -4,7 +4,7 @@
   guide.classList.add("helpCenter");
   root.innerHTML=`<h2>${T("مرکز راهنمای MechFEM","MechFEM Help Center")}</h2><p class="sub">${T("راهنمای آفلاین، مثال‌ها، واحدها و رفع خطا. برای یافتن موضوع جست‌وجو کنید.","Offline guide, examples, units and troubleshooting. Search for a topic.")}</p>
   <div class="helpSearchRow"><label>${T("جست‌وجوی راهنما","Search help")} <input id="helpSearch" type="search" placeholder="${T("مثلاً مور، پوسته، تکیه‌گاه","e.g. Mohr, shell, support")}"></label><button id="helpClear">${T("پاک کردن","Clear")}</button><span id="helpCount" role="status"></span></div>
-  <div class="helpLayout"><nav id="helpTopics" aria-label="${T("موضوع‌ها","Topics")}"></nav><article id="helpArticle"></article></div>`;
+  <div class="helpLayout"><nav id="helpTopics" tabindex="0" aria-label="${T("موضوع‌ها؛ برای پیمایش بالا و پایین بروید","Topics; scroll up or down")}"></nav><article id="helpArticle" tabindex="0" aria-label="${T("متن راهنما","Help article")}"></article></div>`;
   let selected=0;
   const normalize=s=>String(s).toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200d\u064b-\u065f]/g," ").replace(/\s+/g," ").trim();
   const plain=s=>s.replace(/!??\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\*\*|__|`/g,"");
@@ -48,7 +48,7 @@
   function render(){
     const tokens=normalize($("helpSearch").value).split(" ").filter(Boolean);
     let matches=topics.map((topic,i)=>({topic,i})).filter(({topic})=>tokens.every(t=>normalize(topic.title+" "+topic.body).includes(t)));
-    $("helpTopics").replaceChildren();
+    $("helpTopics").replaceChildren();$("helpTopics").scrollTop=0;
     for(const {topic,i} of matches){const btn=node("button",topic.title);btn.type="button";btn.dataset.topic=i;btn.onclick=()=>show(i);$("helpTopics").append(btn);}
     $("helpCount").textContent=String(matches.length)+" "+T("موضوع","topics");
     if(!matches.length){$("helpArticle").replaceChildren(node("p",T("موضوعی پیدا نشد. واژه دیگری امتحان کنید.","No topic found. Try another word.")));return;}
@@ -59,7 +59,8 @@
     if(topic){const q=normalize(topic),index=topics.findIndex(t=>normalize(t.title).includes(q));if(index>=0)selected=index;}
     render();
     if(!guide.open)guide.showModal();
-    $("helpSearch").focus();
+    $("helpTopics").querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest",inline:"nearest"});
+    $("helpSearch").focus({preventScroll:true});
   }
   window.openMechFEMHelp=open;
   $("help").textContent=T("راهنما","Help");$("help").onclick=()=>open();$("more").onclick=()=>open(T("رسم دقیق","Precision sketching"));

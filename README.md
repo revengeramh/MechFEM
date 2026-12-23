@@ -1,6 +1,6 @@
 # MechFEM
 
-**Source version: 1.0.1rc5 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc5.md).
+**Source version: 1.0.1rc6 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc6.md).
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
 
@@ -10,7 +10,7 @@
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
-**Verified development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17614341149) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51216165707/artifacts/17614241185) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17612668967). The binaries were built from engineering source commit `f17edb339811`; no stable publication or publisher signature is claimed.
+**Prior verified rc5 development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17614341149) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51216165707/artifacts/17614241185) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17612668967). The binaries were built from engineering source commit `f17edb339811`; no stable publication or publisher signature is claimed.
 
 ![Actual Windows Edge rc5: split moment result workspace](docs/images/rc5-results.png)
 
@@ -23,7 +23,7 @@
 <tr><td align="center">Modal analysis</td><td align="center">Contextual model guide</td></tr>
 </table>
 
-[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51216165710): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 30 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51216165707) passed separately. The rc5 refinement uses B Nazanin for Persian glyphs and Times New Roman for Latin script, clearly distinguishes full-width and split results, keeps Support visible in the header, and adds optional decorative motion; all exact rc5 CI jobs passed.
+[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51216165710): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 30 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51216165707) passed separately. The prior rc5 refinement uses B Nazanin for Persian glyphs and Times New Roman for Latin script, clearly distinguishes full-width and split results, keeps Support visible in the header, and adds optional decorative motion; all exact rc5 CI jobs passed. The rc6 review fixes preserve valid extreme-fiber stress graphs when rectangular inputs are inconsistent, make all Help Center topics vertically scrollable, and place three support shortcuts below the prominent header label; rc6 acceptance is pending.
 
 [Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
 
