@@ -783,6 +783,7 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
       const model=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
       await page.click("#cadModelGuide");
       assert.equal(await page.locator("#cadModelGuideDialog").isVisible(),true);
+      const modelHelp=await page.locator("#cadModelGuideDialog").boundingBox();assert.ok(modelHelp.height<460&&modelHelp.y>0,JSON.stringify(modelHelp));
       assert.ok((await page.locator("#lesson").textContent()).length>0);
       await page.click("#more");assert.equal(await page.locator("#guide").isVisible(),true);
       await page.fill("#helpSearch",file==="studio.html"?"پوسته":"shell");

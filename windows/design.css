@@ -575,7 +575,9 @@
   #cadTabs{flex-wrap:wrap;overflow-x:hidden}
   #cadTabs button{white-space:normal}
   #cadModelGuideDialog,#guide.helpCenter{box-sizing:border-box;overflow:hidden;padding:0;width:min(1120px,96vw);max-width:96vw;height:min(780px,91dvh);max-height:91dvh;margin:auto}
-  #cadModelGuideDialog{width:min(720px,94vw);height:auto;max-height:90dvh}
+  #cadModelGuideDialog{width:min(720px,94vw);height:fit-content;max-height:90dvh;min-height:0}
+  .cadGuideContext{background:var(--raised,#f0f3f5);border:1px solid var(--line);border-radius:5px;padding:8px 12px;font-weight:650;color:var(--accent,#13665c)}
+  .cadGuideSteps{padding-inline-start:24px;line-height:1.75;margin-block:12px 16px}
   .cadDialogHeader{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--raised,#f0f3f5);border-bottom:1px solid var(--line);color:var(--ink,#243a45)}
   .cadDialogHeader h2{margin:0;font-size:19px}
   .cadDialogHeader button{float:none;flex-shrink:0}

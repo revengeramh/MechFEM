@@ -207,11 +207,19 @@
   const guideTitle=document.createElement("h2");guideTitle.id="cadModelGuideTitle";guideTitle.textContent=guideButton.textContent;
   const guideClose=document.createElement("button");guideClose.id="cadModelGuideClose";guideClose.type="button";
   guideClose.textContent=T("بستن","Close");guideClose.onclick=()=>modelGuide.close();guideHeader.append(guideTitle,guideClose);
-  const guideBody=document.createElement("div");guideBody.className="cadDialogBody";guideBody.append($("lesson"),$("more"));
+  const guideBody=document.createElement("div");guideBody.className="cadDialogBody";
+  const guideContext=document.createElement("div");guideContext.className="cadGuideContext";
+  const guideSteps=document.createElement("ol");guideSteps.className="cadGuideSteps";
+  for(const [fa,enText] of [
+    ["هندسه و مقطع اعضا را در پنل خواص بررسی کنید.","Check geometry and member section in the property panel."],
+    ["بارها و تکیه‌گاه‌ها را روی گره‌ها یا اعضای مربوط تعریف کنید.","Apply loads and restraints to the relevant joints or members."],
+    ["حل را بزنید؛ سپس از نوار بالای بوم، واکنش‌ها، نیروها و تعادل را بررسی کنید.","Select Solve, then inspect reactions, forces and equilibrium from the Results toolbar."]
+  ]){const li=document.createElement("li");li.textContent=T(fa,enText);guideSteps.append(li);}
+  guideBody.append(guideContext,$("lesson"),guideSteps,$("more"));
   modelGuide.append(guideHeader,guideBody);document.body.append(modelGuide);guideCard.remove();
   // Closing this local help before opening the searchable guide avoids stacked dialogs.
   $("more").addEventListener("click",()=>modelGuide.close(),true);
-  guideButton.onclick=()=>{if(!modelGuide.open)modelGuide.showModal();};
+  guideButton.onclick=()=>{guideContext.textContent=$("kind").textContent;if(!modelGuide.open)modelGuide.showModal();};
   function resultCaption(){
     caption.textContent=$("memberStress").open?T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle"):
       ($("views").querySelector(".active")?.textContent||T("نتایج تحلیل","Analysis results"));

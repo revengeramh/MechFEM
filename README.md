@@ -23,7 +23,7 @@
 
 ## Canvas-first CAD workspace
 
-Use the Sketch, Model, Analysis and Advanced command tabs, the searchable command field, the structure tree, and the docked result views. Select a joint or member directly from the tree or drawing; use the property panel to edit it. Expand the result dock for Mohr diagrams or collapse its table to maximize the canvas. Planar normal modes include mode navigation, visual amplitude, playback speed and undeformed reference visibility.
+Use the Sketch, Model, Analysis and Advanced command tabs, searchable command field and structure tree. The persistent Results toolbar above the canvas opens reactions, axial force, shear, bending moment, deformation, stress and equilibrium in a dedicated side-by-side workspace. Select Back to sketch to return to the property tree, or Large details for a larger Mohr/stress view. Model guide is a compact independent dialog. The searchable bilingual Help Center wraps long text and tables. Planar normal modes include mode navigation, visual amplitude, playback speed and undeformed reference visibility.
 
 ## Learn & test · 0.7.0
 
