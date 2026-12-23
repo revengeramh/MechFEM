@@ -1,9 +1,6 @@
-# Expanded roadmap audit — 1.0.1rc2
+# Engineering roadmap and scope — 1.0.1
 
-This is an unpublished release candidate. Source, installer and Python
-package share a candidate version. The earlier 1.0.0 distribution was
-withdrawn; a new PyPI stable distribution must use a new version.
-No release is implied by a successful development build.
+Version 1.0.1 unifies the Windows application and Python package within the scopes documented below. Earlier development milestones are retained for transparency.
 
 ## 0.5 — Performance and sketching
 
@@ -78,13 +75,13 @@ continuum elements are not claimed. See [validation](../VALIDATION.md).
 | DXF | ASCII LINE and straight polyline import/preview/export, explicit units | Planar centerline exchange, not arbitrary CAD geometry or load metadata |
 | Abaqus INP | SI exported T2D2/T3D2/B23/B33 models; uniform true DLOAD, opt-in equivalent nodal loads for varying loads | Five actually solved Abaqus 2023 decks with 20 nonzero compared results, max relative difference <0.00001%; not arbitrary Abaqus interoperability |
 | Update check and delivery | Automatic optional stable-release check + user-selected, checksum-verified installer download | Native local fixture tests; live network behavior depends on GitHub reachability. No unsigned automatic execution |
-| Digital signature | Opt-in Authenticode signing and verification path, explicit unsigned-publication gate | Actual trusted publisher signing is **pending a valid authorized credential**. No signature is claimed for unsigned candidates |
+| Digital signature | Opt-in Authenticode signing and verification path, explicit unsigned-publication gate | Actual trusted publisher signing is **pending a valid authorized credential**. No signature is claimed for unsigned distributions |
 
-## Refinement candidate
+## Integrated engineering workspace
 
-The `rc2` workspace adds live member-point stress and Mohr circle, signed
+The workspace includes live member-point stress and Mohr circle, signed
 stress diagrams, organized sketch controls, non-editing pan/zoom and
-offline searchable bilingual Help. See [quality audit](quality-audit.md).
+offline searchable bilingual Help, independent vertical scrollports, a full-width/split results dock, optional decorative motion, and clearly labeled stress types. See [quality audit](quality-audit.md).
 
 ## Release gate
 
@@ -94,7 +91,7 @@ offline searchable bilingual Help. See [quality audit](quality-audit.md).
   installed/portable executables, checksums and safe uninstallation.
 - Build and install wheel/sdist separately; run analytical smoke checks.
 - Review scoped methods, original and exported Abaqus references, and
-  candidate artifacts before approving any public publication.
+  actual release artifacts before publication.
 - For a signed public distribution, configure a trusted authorized signing
   credential and run the signed verification path. If an unsigned release
   is knowingly chosen, it must be explicitly permitted.

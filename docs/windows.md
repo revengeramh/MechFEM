@@ -1,13 +1,13 @@
 # MechFEM for Windows
 
-[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1rc6 candidate notes](../releases/windows-v1.0.1rc6.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
+[Windows releases](https://github.com/revengeramh/MechFEM/releases) · [1.0.1 release notes](../releases/windows-v1.0.1.md) · [0.7.1 release notes](../releases/windows-v0.7.1.md)
 
 Run **MechFEM-Setup.exe** on Windows x64. Setup installs for the current user
 and creates Start menu and desktop shortcuts. The portable distribution
 works by extracting the entire folder and launching MechFEM.exe.
 The program uses WinForms with an embedded WebView2 surface. It requires
 Microsoft Edge WebView2 Runtime and .NET Framework 4.8. No Python install,
-external browser tab, network service or account is needed. Choose a writable installation directory. Unsigned development candidates are explicitly labeled; an authorized publisher certificate is required for a signed distribution.
+external browser tab, network service or account is needed. Choose a writable installation directory. An unsigned distribution is explicitly identified; a trusted publisher certificate is required for Authenticode signing. Verify SHA-256 before running setup.
 
 ## Getting started
 
@@ -125,7 +125,7 @@ local fixtures; CI does not contact the release API or download an update.
 
 ## Optional publisher signing
 
-Development candidates remain unsigned unless an authorized code-signing
+Distributions remain unsigned unless an authorized code-signing
 certificate is configured. The local Windows build accepts
 `-SigningThumbprint` (an existing CurrentUser/My certificate) and
 `-TimestampUrl` (the publisher's RFC 3161 service). It signs the application,
@@ -277,7 +277,7 @@ $check.ExitCode
 
 The installer is dist/MechFEM-Setup.exe. The native smoke test runs the
 question templates, inverse load calculation all three dynamics modes, a pinned column and a space truss.
-An exit code of zero indicates success. The release-candidate native smoke also exercises WebView2 PDF printing to a temporary file and checks the PDF signature. The CI distribution check verifies checksums, runs the extracted portable and installed executable without Python in PATH, and checks that uninstall preserves a project file. CI uses `windows/verify-native.ps1` to enforce the native check with a bounded timeout. The static interface is assembled
+An exit code of zero indicates success. The native release smoke also exercises WebView2 PDF printing to a temporary file and checks the PDF signature. The CI distribution check verifies checksums, runs the extracted portable and installed executable without Python in PATH, and checks that uninstall preserves a project file. CI uses `windows/verify-native.ps1` to enforce the native check with a bounded timeout. The static interface is assembled
 from src/mechfem/studio.html and the localized resources in windows/.
 When editing Persian strings, keep windows/en.json in sync.
 
@@ -508,7 +508,7 @@ or recalculates its results, and optimizations must not change actual forces.
 - Fatigue: use measured material data and counted cycles; do not extrapolate.
 - Export: verify input units, section, model and scope in the target application.
 - Startup: extract all portable files, not just the executable; ensure
-  WebView2 and .NET Framework 4.8 are installed. For a clean candidate, keep
+  WebView2 and .NET Framework 4.8 are installed. For a clean installation, keep
   existing project files and recovery records backed up.
 - View: use Fit, the model panel toggle (Alt+M), and the wireframe fallback if
   WebGL is unavailable. F1 opens the searchable offline Help Center.

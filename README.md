@@ -1,138 +1,91 @@
-# MechFEM
+<h1><img src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/mechfem-mark.gif" alt="Animated MechFEM truss emblem" width="64" height="64" align="middle"> MechFEM</h1>
 
-**Source version: 1.0.1rc6 (release candidate; not a public release).** The candidate supersedes the withdrawn 1.0.0 publication. Published Windows and PyPI distributions may have different versions. See the [roadmap audit](docs/roadmap-audit.md) and [candidate notes](releases/windows-v1.0.1rc6.md).
+**Open-source computational mechanics & finite element analysis** · Windows + Python · English & فارسی
 
-**Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, planar and spatial vibration, load combinations, fatigue, nonlinear pin-jointed bars, linear plate bending and flat-facet shells.
+Sketch a structure, solve it, visualize the results, and check the engineering behind the numbers. MechFEM is a transparent educational and research platform for structural analysis and FEM, designed by **AmirMasouD Hadi**.
 
-[![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
-[![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases)
-[![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.1-1b7b76)](https://github.com/revengeramh/MechFEM/releases) [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/mechfem)](https://pypi.org/project/mechfem/) [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
-**[Download for Windows](https://github.com/revengeramh/MechFEM/releases)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
+**[Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [Python package](https://pypi.org/project/mechfem/) · [User guide (English)](docs/windows.md) · [راهنمای فارسی](GUIDE-FA.md) · [Validation](VALIDATION.md)
 
-**Verified rc6 development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51219930032/artifacts/17615222059) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51219929970/artifacts/17615204189) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51219930032/artifacts/17615940748). The binaries were built from engineering source commit `d46e95101f7d`; no stable publication or publisher signature is claimed.
+## See MechFEM in action
 
-![Actual Windows Edge rc6: split moment result workspace](docs/images/rc6-results.png)
+![MechFEM solved beam in drawing and result views](https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-results.png)
 
-![Full-width moment result detail](docs/images/rc6-large.png)
+The persistent results toolbar turns a drawing into an engineering workspace: reactions, axial force, shear, bending moment, displacement, normal or axial stress, and equilibrium. **Large details** expands the result across the workspace, while **Split view** restores the drawing and results side by side. The selected-member Mohr circle works directly with the solved member station.
 
 <table>
-<tr><td><img alt="Persian sketch" src="docs/images/rc6-sketch-fa.png"></td><td><img alt="Member Mohr circle and stress" src="docs/images/rc6-mohr.png"></td></tr>
-<tr><td align="center">Persian drawing workspace</td><td align="center">Member stress and Mohr circle</td></tr>
-<tr><td><img alt="Modal analysis" src="docs/images/rc6-modal.png"></td><td><img alt="Model guide" src="docs/images/rc6-model-guide.png"></td></tr>
-<tr><td align="center">Modal analysis</td><td align="center">Contextual model guide</td></tr>
+<tr><td><img alt="Persian sketch and header support" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-sketch-fa.png"></td><td><img alt="Full-width result workspace" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-large.png"></td></tr>
+<tr><td align="center">Bilingual sketch workspace</td><td align="center">Full-width results</td></tr>
+<tr><td><img alt="Member-point Mohr circle and stress distributions" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-mohr.png"></td><td><img alt="Searchable Help Center with vertical scrolling" src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/rc6-help-scroll.png"></td></tr>
+<tr><td align="center">Integrated mechanics of materials</td><td align="center">Independent scrollable offline help</td></tr>
 </table>
 
-![Scrollable searchable Help Center](docs/images/rc6-help-scroll.png)
+These are actual Windows interface captures from the verified engineering UI, not design mockups. The animated emblem is illustrative and does not represent a calculated load history.
 
-[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51219930032): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 30 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51219929970) passed separately. The interface uses B Nazanin for Persian glyphs and Times New Roman for Latin script with available installed fonts. The rc6 review preserves a valid labeled extreme-fiber preview when rectangular geometry is inconsistent, offers explicit actual section dimensions and re-solve, makes all Help Center topics vertically scrollable, places three support shortcuts below the prominent header label, and adds optional visible motion and precise stress labels. Full-width and split results are both verified.
+## Capabilities
 
-[Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
+| Area | MechFEM provides |
+|---|---|
+| Structural statics | Euler–Bernoulli beams, 2D trusses and frames, 3D trusses and frames; signed reactions, internal forces, displacement and equilibrium |
+| Vibration and dynamics | Planar and spatial free vibration, normalized mode playback, Rayleigh damping, Newmark time integration and frequency response |
+| Strength of materials | Member-point Mohr circle, normal and shear stresses, principal stresses, von Mises and Tresca, section geometry, shaft torsion, thermal restraint and thin-cylinder stress |
+| Advanced analysis | Linear buckling, load combinations, simply supported influence lines, moving loads, uniaxial fatigue, geometric and material nonlinear pin-jointed bars |
+| Plates and shells | MITC4 linear plate bending and linear flat-facet Q4/MITC4 shells within their documented scope |
+| CAD-style workflow | Precise length/angle, snap, dimension, constraints, mirror, array, trim/extend, model tree, undo and view-only pan/zoom |
+| Interchange and reports | Versioned `.mfem` projects, SI/US input, 24 nominal reference sections and six materials, planar DXF, Abaqus INP, PDF/Word/Excel reports |
+| Learning | Worked equilibrium and stiffness examples, 90 exercises across 18 topics, hints, generated assessments and numerical grading |
 
-## Canvas-first CAD workspace
+## Windows installation
 
-Use the Sketch, Model, Analysis and Advanced command tabs, searchable command field and structure tree. The persistent Results toolbar above the canvas opens reactions, axial force, shear, bending moment, deformation, stress and equilibrium in a dedicated side-by-side workspace. Select Back to sketch to return to the property tree, or Large details for a full-width result workspace. Split view restores the drawing alongside the results. Model guide is a compact independent dialog. The searchable bilingual Help Center wraps long text and tables. Planar normal modes include mode navigation, visual amplitude, playback speed and undeformed reference visibility.
+1. Download the installer or portable package from [Releases](https://github.com/revengeramh/MechFEM/releases). Compare the download's SHA-256 with the provided manifest before running it.
+2. Run `MechFEM-Setup.exe`, or extract the entire portable ZIP and open `MechFEM.exe`.
+3. Windows x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime are required. Python is bundled, and ordinary analysis runs offline.
 
-## Learn & test · 0.7.0
+The 1.0.1 Windows installer is unsigned. A SHA-256 checksum verifies integrity, not the publisher's identity. Check the release notes and Authenticode signature separately. The application never executes downloaded updates automatically.
 
-[Follow a worked solution](docs/windows.md#learn--test) from a free-body diagram to an equilibrium check. Try the bridge with **Joints** and **Sections**, or choose **Virtual work** to calculate a joint displacement. The original sketch stays intact.
+**Quick workflow:** choose a sample or draw a new sketch → define supports, loads and section → Solve → inspect diagrams and equilibrium → select a member for Mohr circle or export a report. On incompatible rectangular geometry, the app retains a labeled outer-fiber stress preview; valid width/depth and explicit re-solve are required for an interior shear result.
 
-![Bridge truss with joint equilibrium and reaction forces](docs/images/learning.png)
-
-**Question bank** offers 90 fixed exercises across 18 templates and three difficulty levels. **Exam** generates new numerical variants, gives progressive hints and grades each answer field. Export lessons and score reports to PDF, Word or Excel.
-
-## Strength of Materials
-
-[Explore the new tools](docs/windows.md#strength-of-materials) for plane stress, strain, shaft torsion, thermal restraint, rectangular beams, pressure vessels and section properties. Rotate the axes on an interactive Mohr circle and compare von Mises and Tresca yield ratios at a point.
-
-![Mohr circle for a plane stress example with principal stresses of 100 and 0 MPa](docs/images/strength.png)
-
-**Try it** · Open **Strength of Materials → Mohr circle**. With σx = 80, σy = 20 and τxy = 40 MPa, set θ to 45°. The new x face carries 90 MPa normal stress and −30 MPa shear. Rotate to 26.565° to bring shear close to zero.
-
-**Sketch and reports** · [Dimension and constrain a sketch](docs/windows.md#precision-sketching), recover local drafts and [export PDF, Word or Excel reports](docs/windows.md#engineering-reports). Changing loads on a 100-node test frame took 5.49 ms per solve, down from 21.34 ms in our local benchmark. [Reproduce the measurement](docs/performance.md).
-
-## Expanded engineering and desktop tools
-
-The refined sketch workspace groups engineering commands, allows view-only
-pan and zoom, and follows selected-member results. The contextual stress
-panel integrates the live solver's N/V/M with Mohr circle, normal-stress
-distribution and optional confirmed rectangular-section shear. A searchable
-offline Help Center is built from the full bilingual manuals. See
-[quality audit](docs/quality-audit.md), [Windows guide](docs/windows.md) and
-[Persian manual](GUIDE-FA.md).
-
-
-- Spatial free vibration with consistent mass, signed load-combination
-  envelopes, exact simply-supported influence lines and moving axle trains,
-  uniaxial S-N fatigue with Miner damage, stable-path corotational truss and
-  isotropic elastoplastic material response.
-- MITC4 plate bending and Q4/MITC4 linear faceted shell analysis. The
-  Windows dialogs use specified template geometries; Python permits
-  valid element meshes. See [numerical validation](VALIDATION.md).
-- Reference material and section data, SI and US customary input
-  conversion, planar DXF centerline exchange and Abaqus INP export.
-- Home and recent recovery drafts, three appearance palettes, resizable
-  panels, physical deformation scale and playback, stress legends,
-  nominal catalog profile rendering, and PDF/Word/Excel reports for the
-  seven advanced analyses. Windows can check stable releases and verify a
-  downloaded setup's SHA-256 without executing it.
-
-## What happens when the truss gets shallower?
-
-The **Bridge truss** example spans 6 m. A pin and roller support a 15 kN downward load at midspan. Keep the span, load and member sections fixed, then change the height of joints D and E together.
-
-| Truss depth | Compression in DE | Downward movement at B | Vertical reaction at each support |
-|---:|---:|---:|---:|
-| 2.0 m | 11.25 kN | 0.09656 mm | 7.50 kN |
-| 1.5 m | 15.00 kN | 0.13114 mm | 7.50 kN |
-| 1.0 m | 22.50 kN | 0.23976 mm | 7.50 kN |
-
-Halving the depth doubles the top chord force. The same bending moment must be resisted with half the lever arm. The supports still carry equal shares of the load.
-
-[Follow the section cut and virtual work calculation](docs/bridge-depth.md) or [inspect the Python implementation](examples/bridge_depth.py). The app shows tension in blue and compression in orange.
-
-## Try the Windows app
-
-Download the [installer or portable ZIP](https://github.com/revengeramh/MechFEM/releases). For the portable version, extract the entire folder before launching **MechFEM.exe**. Windows x64, .NET Framework 4.8 and WebView2 Runtime are required. Python is bundled.
-
-1. Choose **Bridge truss** and open **Axial**. Check the sign and magnitude of the force in DE.
-2. Select D and E in turn. Set each Y coordinate to 1 m, then compare the forces and the **Deflection** table with the last row above.
-3. Select **Report** to export the sketch, axial forces, displacements and equilibrium check. The **Forces** sheet in Excel contains the signed member forces.
-4. Open **Vibration & dynamics** to explore mode shapes, frequency response or a transient load. Set the density and excitation separately.
-
-Choose **3D analysis** to rotate and edit a space truss or frame. Choose **Buckling** to compare a pinned column against Euler’s solution or use a compressed planar frame. [View a solved space frame](docs/images/space-frame.png) or [read the analysis guide](docs/windows.md#3d-analysis).
-
-You can also [start from a photo or a word problem](docs/windows.md). Review the interpreted loads and restraints before solving. Online image recognition is optional and sends the selected image to an external API after confirmation.
-
-## Run the same case in Python
-
-From a terminal with Python 3.9+ and Git installed, run the following commands in a fresh virtual environment.
+## Python installation
 
 ```sh
-git clone https://github.com/revengeramh/MechFEM.git
-cd MechFEM
-python -m pip install .
-python -m examples.bridge_depth
+python -m pip install mechfem==1.0.1
+# Optional plots
+python -m pip install "mechfem[visualization]==1.0.1"
 ```
 
-The example checks three depths against independent calculations and prints signed forces and displacements. The core solver requires NumPy. Matplotlib is optional.
+Python 3.9+; NumPy is required, Matplotlib is optional. [Python guide](docs/python.md) · [Examples](examples/) · [Theory](docs/theory.md).
 
-## Explore the engineering
+### Reproduce a reference case
 
-| Question | Implementation | Check |
-|---|---|---|
-| How does a space frame twist? | [3D frame solver](src/mechfem/advanced.py) | [Abaqus cantilever](docs/abaqus/cantilever.inp) |
-| When does a column buckle? | [Planar buckling](src/mechfem/advanced.py) | [Effective lengths and convergence](tests/test_advanced.py) |
-| How does a point load bend a beam? | [Euler–Bernoulli beam](src/mechfem/beam.py) | [Cantilever solution](VALIDATION.md#2-beam-element-validation) |
-| Which truss members carry compression? | [Truss solver](src/mechfem/truss.py) | [Bridge benchmark](docs/bridge-depth.md) |
-| What changes when the excitation frequency varies? | [Modal analysis](src/mechfem/modal.py) and [dynamic response](src/mechfem/dynamics.py) | [Frequency and time-domain tests](tests/test_windows_engine.py) |
+```python
+import numpy as np
+from mechfem import solve_truss, calculate_truss_results
 
-The Windows interface uses a [JavaScript planar static solver](src/mechfem/studio.html) and calls [Python for 3D statics, buckling and dynamics](windows/engine.py). The bridge case exercises both the Windows static implementation and the separate Python truss solver.
+nodes = np.array([[0., 0.], [2., 0.], [1., 1.]])
+elements = [(0, 1), (0, 2), (1, 2)]
+E, A = 200e9, 1e-4
+loads = np.zeros(6)
+loads[5] = -10000
+u, reactions = solve_truss(nodes, elements, E, A, loads, [0, 1, 3])
+print(reactions)
+print(calculate_truss_results(nodes, elements, E, A, u))
+```
 
-**Scope.** The ordinary beam, frame, truss, plate and shell models assume linear elasticity and small displacements. The separate nonlinear truss solver models rotating pin-jointed bars with small axial strains and an optional uniaxial isotropic-hardening law; it does not model general nonlinear frame/shell behavior or limit-point crossing. Buckling is a linearized in-plane estimate. Forced dynamics uses the 2D sketch; spatial free vibration is supported separately. The Windows sketch editors use shared section properties with up to 100 nodes and 300 members, and self-weight must be entered explicitly. No design-code approval, capacity or safety certification is implied.
+The two supports each carry 5 kN vertically. The bottom member carries 5 kN in tension; the two diagonals each carry about 7.071 kN in compression. Loads and properties in this Python example use consistent SI units.
 
-[Theory](docs/theory.md) · [Python guide](docs/python.md) · [Examples](examples/) · [Windows guide and build](docs/windows.md) · [Change log](CHANGELOG.md) · [Report an issue](https://github.com/revengeramh/MechFEM/issues)
+## Verification, validation & scope
 
-**Software Designer & Director** · [AmirMasouD Hadi](https://github.com/revengeramh) · امیرمسعود هادی
+The project includes documented analytical comparisons, mesh convergence, signed force/energy and equilibrium checks, independent Python/JavaScript solver parity, real browser interaction, fresh-runner Windows installer/portable acceptance, and clean wheel/sdist installs. The engineering reference suite includes **439 Python tests, 43 JavaScript numerical tests and 30 composed Windows UI checks**. Exact release runs are visible in [GitHub Actions](https://github.com/revengeramh/MechFEM/actions).
 
-[MIT License](LICENSE)
+Selected commercial-solver references were actually run in Abaqus/Standard 2023: [four earlier cases](docs/abaqus/) and [five additional exported cases](docs/abaqus/exported/README.md) with 20 nonzero compared results within 0.00001% relative difference of the stated references. See [validation](VALIDATION.md), [quality audit](docs/quality-audit.md), [scope audit](docs/roadmap-audit.md) and [performance measurements](docs/performance.md).
+
+**Limitations:** Ordinary structural solvers assume linear elasticity and small displacements, except the separately limited nonlinear pin-jointed and uniaxial material tools. Plate and shell models use documented linear formulations; GUI geometry templates are not a general solid/continuum mesher. Interior beam shear is valid only for the supported confirmed geometry. Numerical results and local yield ratios do not certify a design, capacity, safety or code compliance. Verify assumptions, units and independent references for your use case.
+
+## Documentation and support
+
+- [Windows guide](docs/windows.md) · [Persian user guide](GUIDE-FA.md) · [Python API](docs/python.md)
+- [Theoretical foundation](docs/theory.md) · [Numerical verification](VALIDATION.md) · [Release notes](releases/windows-v1.0.1.md) · [Changelog](CHANGELOG.md)
+- [Report reproducible issues](https://github.com/revengeramh/MechFEM/issues) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+
+**Software Designer & Director:** [AmirMasouD Hadi](https://github.com/revengeramh) · امیرمسعود هادی
