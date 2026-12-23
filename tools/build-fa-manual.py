@@ -95,7 +95,7 @@ if fontdir:
         if f.suffix.lower() not in {".ttf", ".otf"}: continue
         try:
             ft=TTFont(f); family=ft["name"].getDebugName(1) or ""; style_name=ft["name"].getDebugName(2) or ""; fs=ft["OS/2"].fsType
-            if "nazanin" not in family.lower() or fs & 0x0002 or fs & 0x0200: continue
+            if "nazanin" not in family.lower() or "outline" in (family+style_name+(ft["name"].getDebugName(6) or "")).lower() or fs & 0x0002 or fs & 0x0200: continue
             weight=700 if "bold" in (family+style_name).lower() or ft["OS/2"].usWeightClass>=600 else 400
             faces[weight]=base64.b64encode(f.read_bytes()).decode()
         except Exception as e: print("Font skipped", f.name, str(e))
