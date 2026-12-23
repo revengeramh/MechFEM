@@ -2,36 +2,42 @@
 
 **Open-source computational mechanics and finite element analysis · Windows + Python**
 
-> **Release status:** The 1.0.0 public distribution was withdrawn. The validated 1.0.1rc3 candidate is available as a development artifact, not a public stable release. The default branch remains a historical source snapshot; current engineering development is on [the development branch](https://github.com/revengeramh/MechFEM/tree/doobi/engineering-0.8). Check package/release metadata before installing.
+> **Release status:** The 1.0.0 public distribution was withdrawn. The validated 1.0.1rc4 candidate is available as a development artifact, not a public stable release. The default branch remains a historical source snapshot; current engineering development is on [the development branch](https://github.com/revengeramh/MechFEM/tree/doobi/engineering-0.8). Check package/release metadata before installing.
 
-**Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, in-plane buckling and planar vibration.
+**Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, buckling, vibration, stress analysis, plates and shells.
 
 [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml)
 [![Windows release](https://img.shields.io/github/v/release/revengeramh/MechFEM?filter=windows-v*)](https://github.com/revengeramh/MechFEM/releases)
 [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
-**[Published Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [PyPI package](https://pypi.org/project/mechfem/) · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
+**[Published Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [PyPI package](https://pypi.org/project/mechfem/) · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [Candidate Persian guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/GUIDE-FA.md)
 
-<a href="docs/bridge-depth.md">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/bridge-dark.png">
-    <img alt="Bridge truss in MechFEM. The top chord carries 11.25 kN in compression under a 15 kN midspan load." src="docs/images/bridge.png">
-  </picture>
-</a>
+## Development candidate — 1.0.1rc4
 
-## Development candidate — 1.0.1rc3
+**A dedicated results workspace.** Reactions, axial force, shear, bending moment, deformation, stress and equilibrium are just above the canvas. Open a result to see it alongside the same model. **Large details** enlarges the member-point Mohr/stress workspace; **Back to sketch** restores the property panel. Model Guide opens independently, and the searchable offline Help Center wraps text and tables without horizontal scrolling.
 
-The candidate passed its 12-job test workflow (439 Python tests, 43 JavaScript numerical tests and 28 real Windows Edge UI tests), clean wheel/sdist installation, and native Windows installer and portable acceptance. It is an **unsigned review build**, not a stable public release. The candidate includes spatial modal analysis, nonlinear truss and uniaxial elastoplastic material response, MITC4 plate bending, linear faceted shells, load combinations, moving loads and fatigue. It also includes professional reports, project recovery, nominal catalog-profile rendering and DXF/Abaqus exchange. Methods have explicit scope limits and are not certified for engineering design.
+![Actual Windows Edge capture: moment diagram and result workspace](docs/images/rc4-results.png)
+
+<table>
+<tr><td><img alt="Persian CAD sketch and result commands" src="docs/images/rc4-sketch-fa.png"></td><td><img alt="Member-point Mohr circle and stress distribution" src="docs/images/rc4-mohr.png"></td></tr>
+<tr><td align="center">Persian drawing workspace</td><td align="center">Contextual Mohr and stress</td></tr>
+<tr><td><img alt="Normal modes and playback controls" src="docs/images/rc4-modal.png"></td><td><img alt="Compact contextual model guide" src="docs/images/rc4-model-guide.png"></td></tr>
+<tr><td align="center">Modal analysis</td><td align="center">Model guide</td></tr>
+</table>
+
+The images are actual Windows Edge acceptance-test captures of the candidate, not design mockups. The candidate passed the 12-job test workflow (439 Python tests, 43 JavaScript numerical tests and 29 real Windows UI integration tests, including bilingual 1280 × 720 layout checks), clean wheel/sdist installation and native Windows installer and portable acceptance. It is an **unsigned review build**, not a stable public release. The engineering algorithms and sign conventions were not changed during this UI refinement.
 
 | Explore the candidate | Evidence |
 |---|---|
-| [Windows build and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51207652737/artifacts/17609318509) | [Windows and numerical tests](https://github.com/revengeramh/MechFEM/actions/runs/51207652737) |
-| [Python wheel and source candidate](https://github.com/revengeramh/MechFEM/actions/runs/51207652625/artifacts/17611096011) | [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51207652625) |
-| [Full roadmap and limitations](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/roadmap-audit.md) | [Five additional actual Abaqus-export comparisons](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/abaqus/exported/README.md) |
+| [Windows build and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611713062) | [Windows and numerical tests](https://github.com/revengeramh/MechFEM/actions/runs/51212005755) |
+| [Python wheel and source candidate](https://github.com/revengeramh/MechFEM/actions/runs/51212005823/artifacts/17610759854) | [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51212005823) |
+| [Candidate release notes](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/releases/windows-v1.0.1rc4.md) | [All actual Windows UI screenshots](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611149322) |
 | [Windows guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/windows.md) | [Persian user guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/GUIDE-FA.md) |
-| [Actual Windows UI screenshots](https://github.com/revengeramh/MechFEM/actions/runs/51207652737/artifacts/17610053020) | [Quality audit](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/quality-audit.md) |
+| [Full roadmap and limitations](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/roadmap-audit.md) | [Five additional actual Abaqus-export comparisons](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/abaqus/exported/README.md) |
 
-The canvas-first CAD workspace includes a tabbed CommandManager, command search, a structure tree and property panel, pan/zoom/snap, live length and angle feedback, direct load/restraint actions and independently docked results. Member-point Mohr plots, stress summaries and sliders stay with the solved member. Normal mode playback has mode navigation, visual amplitude/speed and reference shape controls. The English and Persian interfaces were checked in actual Windows Edge, including geometry-to-solve cantilever validation and restored-language canvas fit. Searchable offline Help is included. The links below document the historical default-branch workflow; see the development branch for candidate capabilities.
+The candidate also retains spatial modal analysis, nonlinear pin-jointed bars and uniaxial material response, MITC4 plate bending, linear faceted shells, load combinations, moving loads and fatigue. The links below document the historical default-branch workflow; consult the development branch for candidate capabilities. No design-code approval is claimed.
+
+## Earlier examples on the default branch
 
 [Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
 
