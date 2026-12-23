@@ -1,0 +1,588 @@
+{
+  "sections": [
+    {
+      "name": "IPE 100",
+      "family": "IPE",
+      "h_mm": 100,
+      "b_mm": 55,
+      "tw_mm": 4.1,
+      "tf_mm": 5.7,
+      "mass_kg_m": 8.1,
+      "A_cm2": 10.3,
+      "Iy_cm4": 171,
+      "Iz_cm4": 15.9,
+      "J_cm4": 1.16,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 120",
+      "family": "IPE",
+      "h_mm": 120,
+      "b_mm": 64,
+      "tw_mm": 4.4,
+      "tf_mm": 6.3,
+      "mass_kg_m": 10.4,
+      "A_cm2": 13.2,
+      "Iy_cm4": 318,
+      "Iz_cm4": 27.7,
+      "J_cm4": 1.69,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 160",
+      "family": "IPE",
+      "h_mm": 160,
+      "b_mm": 82,
+      "tw_mm": 5,
+      "tf_mm": 7.4,
+      "mass_kg_m": 15.8,
+      "A_cm2": 20.1,
+      "Iy_cm4": 869,
+      "Iz_cm4": 68.3,
+      "J_cm4": 3.54,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 180",
+      "family": "IPE",
+      "h_mm": 180,
+      "b_mm": 91,
+      "tw_mm": 5.3,
+      "tf_mm": 8,
+      "mass_kg_m": 18.8,
+      "A_cm2": 23.9,
+      "Iy_cm4": 1320,
+      "Iz_cm4": 101,
+      "J_cm4": 4.73,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 200",
+      "family": "IPE",
+      "h_mm": 200,
+      "b_mm": 100,
+      "tw_mm": 5.6,
+      "tf_mm": 8.5,
+      "mass_kg_m": 22.4,
+      "A_cm2": 28.5,
+      "Iy_cm4": 1940,
+      "Iz_cm4": 142,
+      "J_cm4": 6.92,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 240",
+      "family": "IPE",
+      "h_mm": 240,
+      "b_mm": 120,
+      "tw_mm": 6.2,
+      "tf_mm": 9.8,
+      "mass_kg_m": 30.7,
+      "A_cm2": 39.1,
+      "Iy_cm4": 3890,
+      "Iz_cm4": 284,
+      "J_cm4": 13,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 270",
+      "family": "IPE",
+      "h_mm": 270,
+      "b_mm": 135,
+      "tw_mm": 6.6,
+      "tf_mm": 10.2,
+      "mass_kg_m": 36.1,
+      "A_cm2": 45.9,
+      "Iy_cm4": 5790,
+      "Iz_cm4": 420,
+      "J_cm4": 15.9,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "IPE 300",
+      "family": "IPE",
+      "h_mm": 300,
+      "b_mm": 150,
+      "tw_mm": 7.1,
+      "tf_mm": 10.7,
+      "mass_kg_m": 42.2,
+      "A_cm2": 53.8,
+      "Iy_cm4": 8360,
+      "Iz_cm4": 604,
+      "J_cm4": 19.9,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/232",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "HEB 100",
+      "family": "HEB",
+      "h_mm": 100,
+      "b_mm": 100,
+      "tw_mm": 6,
+      "tf_mm": 10,
+      "mass_kg_m": 20.4,
+      "A_cm2": 26,
+      "Iy_cm4": 450,
+      "Iz_cm4": 167,
+      "J_cm4": 9.33,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/16",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "HEB 160",
+      "family": "HEB",
+      "h_mm": 160,
+      "b_mm": 160,
+      "tw_mm": 8,
+      "tf_mm": 13,
+      "mass_kg_m": 42.6,
+      "A_cm2": 54.3,
+      "Iy_cm4": 2490,
+      "Iz_cm4": 889,
+      "J_cm4": 31.3,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/16",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "HEB 180",
+      "family": "HEB",
+      "h_mm": 180,
+      "b_mm": 180,
+      "tw_mm": 8.5,
+      "tf_mm": 14,
+      "mass_kg_m": 51.2,
+      "A_cm2": 65.3,
+      "Iy_cm4": 3830,
+      "Iz_cm4": 1360,
+      "J_cm4": 42.2,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/16",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "HEB 200",
+      "family": "HEB",
+      "h_mm": 200,
+      "b_mm": 200,
+      "tw_mm": 9,
+      "tf_mm": 15,
+      "mass_kg_m": 61.3,
+      "A_cm2": 78.1,
+      "Iy_cm4": 5700,
+      "Iz_cm4": 2000,
+      "J_cm4": 59.7,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/16",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "HEB 260",
+      "family": "HEB",
+      "h_mm": 260,
+      "b_mm": 260,
+      "tw_mm": 10,
+      "tf_mm": 17.5,
+      "mass_kg_m": 93,
+      "A_cm2": 118,
+      "Iy_cm4": 14900,
+      "Iz_cm4": 5140,
+      "J_cm4": 127,
+      "minor_symmetric": true,
+      "source": "https://orangebook.arcelormittal.com/node/16",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "UPN 100",
+      "family": "UPN",
+      "h_mm": 100,
+      "b_mm": 50,
+      "tw_mm": 6,
+      "tf_mm": 8.5,
+      "mass_kg_m": 10.6,
+      "A_cm2": 13.5,
+      "Iy_cm4": 206,
+      "Iz_cm4": 29.3,
+      "J_cm4": 2.81,
+      "minor_symmetric": false,
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=100",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "UPN 120",
+      "family": "UPN",
+      "h_mm": 120,
+      "b_mm": 55,
+      "tw_mm": 7,
+      "tf_mm": 9,
+      "mass_kg_m": 13.4,
+      "A_cm2": 17,
+      "Iy_cm4": 364,
+      "Iz_cm4": 43.2,
+      "J_cm4": 4.15,
+      "minor_symmetric": false,
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=100",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "UPN 160",
+      "family": "UPN",
+      "h_mm": 160,
+      "b_mm": 65,
+      "tw_mm": 7.5,
+      "tf_mm": 10.5,
+      "mass_kg_m": 18.8,
+      "A_cm2": 24,
+      "Iy_cm4": 925,
+      "Iz_cm4": 85.3,
+      "J_cm4": 7.39,
+      "minor_symmetric": false,
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=100",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "UPN 200",
+      "family": "UPN",
+      "h_mm": 200,
+      "b_mm": 75,
+      "tw_mm": 8.5,
+      "tf_mm": 11.5,
+      "mass_kg_m": 25.3,
+      "A_cm2": 32.2,
+      "Iy_cm4": 1910,
+      "Iz_cm4": 148,
+      "J_cm4": 11.9,
+      "minor_symmetric": false,
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=100",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "UPN 240",
+      "family": "UPN",
+      "h_mm": 240,
+      "b_mm": 85,
+      "tw_mm": 9.5,
+      "tf_mm": 13,
+      "mass_kg_m": 33.2,
+      "A_cm2": 42.3,
+      "Iy_cm4": 3600,
+      "Iz_cm4": 248,
+      "J_cm4": 19.7,
+      "minor_symmetric": false,
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=100",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "UPN 300",
+      "family": "UPN",
+      "h_mm": 300,
+      "b_mm": 100,
+      "tw_mm": 10,
+      "tf_mm": 16,
+      "mass_kg_m": 46.2,
+      "A_cm2": 58.8,
+      "Iy_cm4": 8030,
+      "Iz_cm4": 495,
+      "J_cm4": 37.4,
+      "minor_symmetric": false,
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=100",
+      "basis": "Tabulated nominal properties"
+    },
+    {
+      "name": "SHS 150x150x5",
+      "family": "SHS",
+      "h_mm": 150,
+      "b_mm": 150,
+      "tw_mm": 5,
+      "tf_mm": 5,
+      "mass_kg_m": 22.5295,
+      "A_cm2": 28.7,
+      "Iy_cm4": 1000,
+      "Iz_cm4": 1000,
+      "J_cm4": null,
+      "minor_symmetric": true,
+      "source": "https://steelconstruction.info/images/6/6b/SCI_P374.pdf",
+      "basis": "SCI P374 tabulated area/inertia; mass derived at 7850 kg/m3; J unavailable"
+    },
+    {
+      "name": "SHS 150x150x6.3",
+      "family": "SHS",
+      "h_mm": 150,
+      "b_mm": 150,
+      "tw_mm": 6.3,
+      "tf_mm": 6.3,
+      "mass_kg_m": 28.102999999999998,
+      "A_cm2": 35.8,
+      "Iy_cm4": 1223,
+      "Iz_cm4": 1223,
+      "J_cm4": null,
+      "minor_symmetric": true,
+      "source": "https://steelconstruction.info/images/6/6b/SCI_P374.pdf",
+      "basis": "SCI P374 tabulated area/inertia; mass derived at 7850 kg/m3; J unavailable"
+    },
+    {
+      "name": "CHS 88.9x4",
+      "family": "CHS",
+      "h_mm": 88.9,
+      "b_mm": 88.9,
+      "tw_mm": 4,
+      "tf_mm": 4,
+      "mass_kg_m": 8.38,
+      "A_cm2": 10.668848651590933,
+      "Iy_cm4": 96.33983668447432,
+      "Iz_cm4": 96.33983668447432,
+      "J_cm4": 192.67967336894864,
+      "minor_symmetric": true,
+      "source": "https://www.ssab.com/en/brands-and-products/ssab-domex/product-offer/tube-355-j2h",
+      "basis": "Nominal SSAB size; area and inertias calculated for a circular annulus"
+    },
+    {
+      "name": "CHS 114.3x5",
+      "family": "CHS",
+      "h_mm": 114.3,
+      "b_mm": 114.3,
+      "tw_mm": 5,
+      "tf_mm": 5,
+      "mass_kg_m": 13.5,
+      "A_cm2": 17.16880385186822,
+      "Iy_cm4": 256.92020453075236,
+      "Iz_cm4": 256.92020453075236,
+      "J_cm4": 513.8404090615047,
+      "minor_symmetric": true,
+      "source": "https://www.ssab.com/en/brands-and-products/ssab-domex/product-offer/tube-355-j2h",
+      "basis": "Nominal SSAB size; area and inertias calculated for a circular annulus"
+    },
+    {
+      "name": "CHS 168.3x5",
+      "family": "CHS",
+      "h_mm": 168.3,
+      "b_mm": 168.3,
+      "tw_mm": 5,
+      "tf_mm": 5,
+      "mass_kg_m": 20.1,
+      "A_cm2": 25.651104016560662,
+      "Iy_cm4": 855.8455584857444,
+      "Iz_cm4": 855.8455584857444,
+      "J_cm4": 1711.6911169714888,
+      "minor_symmetric": true,
+      "source": "https://www.ssab.com/en/brands-and-products/ssab-domex/product-offer/tube-355-j2h",
+      "basis": "Nominal SSAB size; area and inertias calculated for a circular annulus"
+    }
+  ],
+  "materials": [
+    {
+      "name": "S235JR",
+      "kind": "Hot-rolled EN 10025-2:2019",
+      "E_GPa": 210,
+      "nu": 0.3,
+      "rho_kg_m3": 7850,
+      "alpha_per_K": 1.2e-05,
+      "min_t_mm": 3,
+      "bands": [
+        [
+          16,
+          235,
+          360
+        ],
+        [
+          40,
+          225,
+          360
+        ],
+        [
+          63,
+          215,
+          360
+        ],
+        [
+          80,
+          215,
+          360
+        ],
+        [
+          100,
+          215,
+          360
+        ],
+        [
+          140,
+          195,
+          350
+        ]
+      ],
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=14",
+      "elastic_source": "https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3"
+    },
+    {
+      "name": "S275JR",
+      "kind": "Hot-rolled EN 10025-2:2019",
+      "E_GPa": 210,
+      "nu": 0.3,
+      "rho_kg_m3": 7850,
+      "alpha_per_K": 1.2e-05,
+      "min_t_mm": 3,
+      "bands": [
+        [
+          16,
+          275,
+          410
+        ],
+        [
+          40,
+          265,
+          410
+        ],
+        [
+          63,
+          255,
+          410
+        ],
+        [
+          80,
+          245,
+          410
+        ],
+        [
+          100,
+          235,
+          410
+        ],
+        [
+          140,
+          225,
+          400
+        ]
+      ],
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=14",
+      "elastic_source": "https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3"
+    },
+    {
+      "name": "S355JR",
+      "kind": "Hot-rolled EN 10025-2:2019",
+      "E_GPa": 210,
+      "nu": 0.3,
+      "rho_kg_m3": 7850,
+      "alpha_per_K": 1.2e-05,
+      "min_t_mm": 3,
+      "bands": [
+        [
+          16,
+          355,
+          470
+        ],
+        [
+          40,
+          345,
+          470
+        ],
+        [
+          63,
+          335,
+          470
+        ],
+        [
+          80,
+          325,
+          470
+        ],
+        [
+          100,
+          315,
+          470
+        ],
+        [
+          140,
+          295,
+          450
+        ]
+      ],
+      "source": "https://sections.arcelormittal.com/sections/repository/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf#page=14",
+      "elastic_source": "https://steelconstruction.info/upload/Wiki-Files/6/64/Bauforumstahl_EPD_2018.pdf#page=3"
+    },
+    {
+      "name": "EN AW-6060 T6 extrusion",
+      "kind": "Hydro extrusion EN 755-2:2016",
+      "E_GPa": 69,
+      "nu": 0.32692307692307687,
+      "rho_kg_m3": 2700,
+      "alpha_per_K": 2.34e-05,
+      "min_t_mm": 0,
+      "bands": [
+        [
+          5,
+          150,
+          190
+        ],
+        [
+          25,
+          140,
+          170
+        ]
+      ],
+      "source": "https://www.hydro.com/Document/Doc/Hydro%20EN%20AW%206060.PDF?docId=7822",
+      "elastic_source": "https://www.hydro.com/Document/Doc/Hydro%20EN%20AW%206060.PDF?docId=7822"
+    },
+    {
+      "name": "EN AW-6082 T6 open extrusion",
+      "kind": "Hydro extrusion EN 755-2:2016",
+      "E_GPa": 70,
+      "nu": 0.34615384615384626,
+      "rho_kg_m3": 2710,
+      "alpha_per_K": 2.31e-05,
+      "min_t_mm": 0,
+      "bands": [
+        [
+          5,
+          250,
+          290
+        ],
+        [
+          25,
+          260,
+          310
+        ]
+      ],
+      "source": "https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF",
+      "elastic_source": "https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF"
+    },
+    {
+      "name": "EN AW-6082 T6 hollow extrusion",
+      "kind": "Hydro extrusion EN 755-2:2016",
+      "E_GPa": 70,
+      "nu": 0.34615384615384626,
+      "rho_kg_m3": 2710,
+      "alpha_per_K": 2.31e-05,
+      "min_t_mm": 0,
+      "bands": [
+        [
+          5,
+          250,
+          290
+        ],
+        [
+          15,
+          260,
+          310
+        ]
+      ],
+      "source": "https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF",
+      "elastic_source": "https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF"
+    }
+  ]
+}

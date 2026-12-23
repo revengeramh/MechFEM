@@ -1,0 +1,138 @@
+#learnLab {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+}
+#learn {
+  background: #10665d;
+  color: white !important;
+}
+#learnLab .row,
+#aTabs,
+#aNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+#aTabs {
+  padding: 6px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+#aBody {
+  padding-top: 10px;
+}
+#aBody select {
+  max-width: 100%;
+}
+#aGrid,
+.exercise {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 20px;
+}
+#aGrid > div,
+.exercise > div {
+  min-width: 0;
+}
+#studyPlot {
+  border: 1px solid var(--line);
+  margin: 14px 0;
+}
+#studyPlot text {
+  font-size: 18px;
+}
+#studyPlot .reaction {
+  fill: var(--accent, #14695e);
+}
+#studyPlot .load {
+  fill: var(--amber, #a44120);
+}
+#aSteps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#aSteps button {
+  text-align: start;
+}
+#aWork,
+.bank article,
+.exercise,
+#aList,
+.review {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 10px;
+}
+#aWork {
+  background: var(--raised, #f3f7f5);
+}
+#aWork progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: #22ab93;
+  margin: 9px 0 14px;
+}
+#aLines {
+  max-height: 345px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#learnLab p {
+  line-height: 1.55;
+  margin: 8px 0;
+}
+#aLines p {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+}
+#aError,
+.wrongStep b {
+  color: var(--amber, #ab481a);
+}
+.rightStep b,
+#aClock {
+  color: var(--accent, #12645d);
+}
+.bank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+  gap: 10px;
+}
+.bank button {
+  flex: 1;
+}
+#learnLab small {
+  opacity: 0.84;
+}
+#learnLab .action {
+  background: #15665f;
+  color: white;
+  border-color: #15665f;
+}
+#aFields label {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 8px;
+  align-items: center;
+  margin: 10px auto;
+}
+#aFields input {
+  min-width: 0;
+  width: 100%;
+}
+.review > div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.review {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  #aGrid,
+  .exercise {
+    grid-template-columns: 1fr;
+  }
+}

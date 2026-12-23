@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MechFEM</string>
+    <string name="app_info_name">MechFEM</string>
+    <string name="app_description">MechFEM — Finite element analysis. Project developer and director: AmirMasouD Hadi.</string>
+</resources>

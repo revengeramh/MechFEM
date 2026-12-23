@@ -1,0 +1,372 @@
+{
+  "m": {
+    "category": "Length",
+    "scale": 1,
+    "offset": 0
+  },
+  "cm": {
+    "category": "Length",
+    "scale": 0.01,
+    "offset": 0
+  },
+  "mm": {
+    "category": "Length",
+    "scale": 0.001,
+    "offset": 0
+  },
+  "in": {
+    "category": "Length",
+    "scale": 0.0254,
+    "offset": 0
+  },
+  "ft": {
+    "category": "Length",
+    "scale": 0.3048,
+    "offset": 0
+  },
+  "yd": {
+    "category": "Length",
+    "scale": 0.9144,
+    "offset": 0
+  },
+  "m²": {
+    "category": "Area",
+    "scale": 1,
+    "offset": 0
+  },
+  "cm²": {
+    "category": "Area",
+    "scale": 0.0001,
+    "offset": 0
+  },
+  "mm²": {
+    "category": "Area",
+    "scale": 1e-06,
+    "offset": 0
+  },
+  "in²": {
+    "category": "Area",
+    "scale": 0.00064516,
+    "offset": 0
+  },
+  "ft²": {
+    "category": "Area",
+    "scale": 0.09290304,
+    "offset": 0
+  },
+  "m³": {
+    "category": "Section modulus",
+    "scale": 1,
+    "offset": 0
+  },
+  "cm³": {
+    "category": "Section modulus",
+    "scale": 1.0000000000000002e-06,
+    "offset": 0
+  },
+  "mm³": {
+    "category": "Section modulus",
+    "scale": 1e-09,
+    "offset": 0
+  },
+  "in³": {
+    "category": "Section modulus",
+    "scale": 1.6387064e-05,
+    "offset": 0
+  },
+  "ft³": {
+    "category": "Section modulus",
+    "scale": 0.028316846592000004,
+    "offset": 0
+  },
+  "m⁴": {
+    "category": "Second moment of area",
+    "scale": 1,
+    "offset": 0
+  },
+  "cm⁴": {
+    "category": "Second moment of area",
+    "scale": 1e-08,
+    "offset": 0
+  },
+  "mm⁴": {
+    "category": "Second moment of area",
+    "scale": 1.0000000000000002e-12,
+    "offset": 0
+  },
+  "in⁴": {
+    "category": "Second moment of area",
+    "scale": 4.162314255999999e-07,
+    "offset": 0
+  },
+  "ft⁴": {
+    "category": "Second moment of area",
+    "scale": 0.008630974841241602,
+    "offset": 0
+  },
+  "N": {
+    "category": "Force",
+    "scale": 1,
+    "offset": 0
+  },
+  "kN": {
+    "category": "Force",
+    "scale": 1000,
+    "offset": 0
+  },
+  "MN": {
+    "category": "Force",
+    "scale": 1000000.0,
+    "offset": 0
+  },
+  "lbf": {
+    "category": "Force",
+    "scale": 4.4482216152605,
+    "offset": 0
+  },
+  "kip": {
+    "category": "Force",
+    "scale": 4448.2216152605,
+    "offset": 0
+  },
+  "N·m": {
+    "category": "Moment",
+    "scale": 1,
+    "offset": 0
+  },
+  "N·mm": {
+    "category": "Moment",
+    "scale": 0.001,
+    "offset": 0
+  },
+  "kN·m": {
+    "category": "Moment",
+    "scale": 1000,
+    "offset": 0
+  },
+  "lbf·in": {
+    "category": "Moment",
+    "scale": 0.11298482902761668,
+    "offset": 0
+  },
+  "lbf·ft": {
+    "category": "Moment",
+    "scale": 1.3558179483314003,
+    "offset": 0
+  },
+  "kip·ft": {
+    "category": "Moment",
+    "scale": 1355.8179483314004,
+    "offset": 0
+  },
+  "kip·in": {
+    "category": "Moment",
+    "scale": 112.98482902761668,
+    "offset": 0
+  },
+  "Pa": {
+    "category": "Stress / Pressure",
+    "scale": 1,
+    "offset": 0
+  },
+  "kPa": {
+    "category": "Stress / Pressure",
+    "scale": 1000.0,
+    "offset": 0
+  },
+  "MPa": {
+    "category": "Stress / Pressure",
+    "scale": 1000000.0,
+    "offset": 0
+  },
+  "GPa": {
+    "category": "Stress / Pressure",
+    "scale": 1000000000.0,
+    "offset": 0
+  },
+  "psi": {
+    "category": "Stress / Pressure",
+    "scale": 6894.757293168361,
+    "offset": 0
+  },
+  "ksi": {
+    "category": "Stress / Pressure",
+    "scale": 6894757.293168361,
+    "offset": 0
+  },
+  "psf": {
+    "category": "Stress / Pressure",
+    "scale": 47.88025898033584,
+    "offset": 0
+  },
+  "N/m": {
+    "category": "Distributed load",
+    "scale": 1,
+    "offset": 0
+  },
+  "kN/m": {
+    "category": "Distributed load",
+    "scale": 1000.0,
+    "offset": 0
+  },
+  "N/mm": {
+    "category": "Distributed load",
+    "scale": 1000.0,
+    "offset": 0
+  },
+  "lbf/ft": {
+    "category": "Distributed load",
+    "scale": 14.593902937206362,
+    "offset": 0
+  },
+  "lbf/in": {
+    "category": "Distributed load",
+    "scale": 175.12683524647636,
+    "offset": 0
+  },
+  "kip/ft": {
+    "category": "Distributed load",
+    "scale": 14593.902937206363,
+    "offset": 0
+  },
+  "kg": {
+    "category": "Mass",
+    "scale": 1,
+    "offset": 0
+  },
+  "g": {
+    "category": "Mass",
+    "scale": 0.001,
+    "offset": 0
+  },
+  "t": {
+    "category": "Mass",
+    "scale": 1000,
+    "offset": 0
+  },
+  "lbm": {
+    "category": "Mass",
+    "scale": 0.45359237,
+    "offset": 0
+  },
+  "kg/m³": {
+    "category": "Mass density",
+    "scale": 1,
+    "offset": 0
+  },
+  "g/cm³": {
+    "category": "Mass density",
+    "scale": 1000,
+    "offset": 0
+  },
+  "lbm/ft³": {
+    "category": "Mass density",
+    "scale": 16.018463373960138,
+    "offset": 0
+  },
+  "lbm/in³": {
+    "category": "Mass density",
+    "scale": 27679.904710203125,
+    "offset": 0
+  },
+  "kg/m": {
+    "category": "Mass per length",
+    "scale": 1,
+    "offset": 0
+  },
+  "lbm/ft": {
+    "category": "Mass per length",
+    "scale": 1.4881639435695537,
+    "offset": 0
+  },
+  "lbm/in": {
+    "category": "Mass per length",
+    "scale": 17.857967322834646,
+    "offset": 0
+  },
+  "rad": {
+    "category": "Angle",
+    "scale": 1,
+    "offset": 0
+  },
+  "deg": {
+    "category": "Angle",
+    "scale": 0.017453292519943295,
+    "offset": 0
+  },
+  "K": {
+    "category": "Temperature",
+    "scale": 1,
+    "offset": 0
+  },
+  "°C": {
+    "category": "Temperature",
+    "scale": 1,
+    "offset": 273.15
+  },
+  "°F": {
+    "category": "Temperature",
+    "scale": 0.5555555555555556,
+    "offset": 255.3722222222222
+  },
+  "°R": {
+    "category": "Temperature",
+    "scale": 0.5555555555555556,
+    "offset": 0
+  },
+  "ΔK": {
+    "category": "Temperature change",
+    "scale": 1,
+    "offset": 0
+  },
+  "Δ°C": {
+    "category": "Temperature change",
+    "scale": 1,
+    "offset": 0
+  },
+  "Δ°F": {
+    "category": "Temperature change",
+    "scale": 0.5555555555555556,
+    "offset": 0
+  },
+  "Δ°R": {
+    "category": "Temperature change",
+    "scale": 0.5555555555555556,
+    "offset": 0
+  },
+  "Hz": {
+    "category": "Frequency",
+    "scale": 1,
+    "offset": 0
+  },
+  "rpm": {
+    "category": "Frequency",
+    "scale": 0.016666666666666666,
+    "offset": 0
+  },
+  "rad/s": {
+    "category": "Frequency",
+    "scale": 0.15915494309189535,
+    "offset": 0
+  },
+  "J": {
+    "category": "Energy",
+    "scale": 1,
+    "offset": 0
+  },
+  "kJ": {
+    "category": "Energy",
+    "scale": 1000.0,
+    "offset": 0
+  },
+  "ft·lbf": {
+    "category": "Energy",
+    "scale": 1.3558179483314003,
+    "offset": 0
+  },
+  "in·lbf": {
+    "category": "Energy",
+    "scale": 0.11298482902761668,
+    "offset": 0
+  }
+}

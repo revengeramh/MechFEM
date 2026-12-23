@@ -1,0 +1,5 @@
+# MechFEM Android privacy
+
+The Android application performs finite element analysis locally on your device. It does not require a sign-in or network connection and has no Android Internet permission. Models, locally imported fonts, and recovery/preferences data stay in the app's local storage unless the user explicitly exports a file using the Android document picker. Images selected by the user are processed on the device using the bundled Latin OCR library; online recognition is not enabled. Android printing/export occurs only on request. Project support links open the external browser, email or messaging app selected by the user; those services have their own privacy policies.
+
+The app does not operate an analytics or advertising service. Third-party runtime libraries include Chaquopy, NumPy, AndroidX and bundled Google ML Kit. No network transmission by this app is permitted by its manifest. A user may delete local app data through device settings; exported files remain in their chosen storage locations. For questions or security reports, use the official [MechFEM issue tracker](https://github.com/revengeramh/MechFEM/issues).

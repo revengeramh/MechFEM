@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+android {
+    namespace 'org.mechfem.android'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'org.mechfem.android'
+        minSdk 24
+        targetSdk 35
+        versionCode 10105
+        versionName '1.0.1'
+        ndk { if (project.hasProperty('mechfemLegacy')) abiFilters 'armeabi-v7a', 'x86'; else if (project.hasProperty('mechfemArm64')) abiFilters 'arm64-v8a'; else abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+chaquopy {
+    defaultConfig {
+        version = project.hasProperty('mechfemLegacy') ? '3.11' : '3.13'
+        if (project.hasProperty('mechfemPython')) buildPython project.property('mechfemPython')
+        pip {
+            install (project.hasProperty('mechfemLegacy') ? 'numpy==1.26.2' : 'numpy==2.3.2')
+        }
+    }
+}
+dependencies {
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

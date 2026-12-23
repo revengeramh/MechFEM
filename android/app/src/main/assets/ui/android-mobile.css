@@ -1,0 +1,162 @@
+/* Android layout only. Engineering fields retain the desktop meaning and units. */
+:root{color-scheme:light dark}
+body.android-app{--text:"Nazanin UI","Times New Roman","Noto Naskh Arabic","Noto Serif",serif}
+#androidBuild{flex:1 0 100%;font-size:12px;opacity:.8;text-align:start}
+#androidNav{display:none}
+@media screen{
+ html,body.android-app{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+ body.android-app{padding-bottom:68px;height:auto!important;min-height:100dvh;display:block!important;overflow-y:auto!important}
+ body.android-app>header{gap:6px;padding:10px;display:flex;align-items:center;flex-wrap:wrap}
+ body.android-app>header .logo{flex:1 1 45%;font-size:24px}
+ body.android-app>header button,body.android-app input,body.android-app select,body.android-app button{min-height:44px;font-size:16px}
+ body.android-app #topSupportGroup{flex:0 0 auto;max-width:45%}
+ body.android-app #topSupportGroup .topSupportIcon{height:36px;width:36px}
+ body.android-app #workspace{padding:8px!important;display:block!important;overflow:visible!important}
+ body.android-app #workspace .bar{display:flex;flex-wrap:wrap;gap:6px}
+ body.android-app #workspaceRibbon{margin:8px 0}
+ body.android-app #cadTabs{display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+ body.android-app #cadTabs button{flex:0 0 auto;white-space:nowrap}
+ body.android-app .ribbonCommands{flex-wrap:wrap}
+ body.android-app #workspace .layout,body.android-app #workspace .layout[data-results]>.cadMain{display:flex!important;flex-direction:column!important;min-width:0!important;height:auto!important;overflow:visible!important}
+ body.android-app #workspace .layout>.cadMain{width:100%;min-width:0;flex:1}
+ body.android-app #workspace .layout[data-results=expanded] .cadMain>.card:first-child{display:none}
+ body.android-app #modelPanel{max-width:100%;height:auto;max-height:none;overflow:visible}
+ body.android-app .cadMain>.card:first-child{min-height:0;flex:auto;height:auto}
+ body.android-app #stage{height:clamp(240px,37dvh,450px);min-height:230px;max-height:60dvh;resize:none;touch-action:none}
+ body.android-app #cadResultToolbar{display:flex;flex-wrap:wrap;scroll-margin-top:8px}
+ body.android-app #cadResultToolbar #views{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:5px}
+ body.android-app #cadResultToolbar button{flex:0 1 auto}
+ body.android-app #cadResults:not([hidden]){height:auto;min-height:0;max-height:none;overflow:visible;flex:auto}
+ body.android-app #cadResultBody{overflow:visible;max-height:none;height:auto}
+ body.android-app #cadResultBody .msResult{display:block}
+ body.android-app #cadResultBody .msSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.android-app #cadResultBody .msControls .msFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.android-app .scrollTable{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ body.android-app dialog{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:90dvh!important;padding:12px;overflow:auto;box-sizing:border-box}
+ body.android-app dialog .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.android-app dialog .fields>*{min-width:0}
+ body.android-app dialog img,body.android-app dialog svg,body.android-app dialog canvas{max-width:100%;height:auto}
+ body.android-app #guide.helpCenter{padding:0;height:86dvh}
+ body.android-app #guideContent .helpLayout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,2fr)}
+ body.android-app #guideContent{padding:10px}
+ body.android-app #helpTopics,body.android-app #helpArticle{overflow-y:auto}
+ body.android-app #androidNav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));bottom:0;left:0;right:0;z-index:20;gap:3px;padding:5px 8px;background:#102d41;color:white;box-shadow:0 -3px 12px #0003}
+ #androidNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;color:white;border:1px solid #ffffff33;padding:3px;min-width:0;min-height:52px;font-size:20px}
+ #androidNav small{font-size:13px;white-space:nowrap}
+ #mobileSolve{background:#00766e!important}
+ body.android-app #stage,body.android-app #modelPanel,body.android-app #cadResultToolbar{scroll-margin-top:8px}
+}
+@media print{#androidNav,#androidBuild{display:none!important}}
+@media screen{
+ #androidNav button small,#androidNav button span{color:#fff!important}
+ #androidNav button:focus-visible{outline:2px solid #fbe3ad}
+ body.android-app .panelSplitter{display:none!important}
+ body.android-app #workspace .layout[data-results=expanded] .cadMain>.card:first-child{display:none!important}
+ body.android-app #workspace .layout[data-results=expanded] #cadResults{flex:1}
+}
+
+/* Beta 2: mobile navigation has a measured in-flow clearance. The credit
+   card is readable at the bottom, even with enlarged text and landscape. */
+@media screen{
+  html:has(body.android-app){scroll-padding-bottom:calc(var(--mobile-nav-height,72px) + 12px)}
+  body.android-app{padding-bottom:0!important}
+  body.android-app>footer.androidCredit{
+    display:flex!important;flex-direction:column;align-items:center;gap:4px;
+    position:static!important;margin:16px 12px 10px!important;padding:20px 12px!important;
+    border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff);
+    color:var(--ink,#173e43);font-size:17px!important;line-height:1.5;
+    overflow-wrap:anywhere;text-align:center
+  }
+  .androidCredit .mobileCreditTitle{font-size:14px;color:var(--caption,#52656b)}
+  .androidCredit b{font-size:19px;font-weight:700}
+  .androidCredit b[dir=ltr]{font-size:16px}
+  #androidNavSpacer{display:block;min-height:calc(var(--mobile-nav-height,72px) + 16px);width:100%;pointer-events:none}
+  body.android-app #androidNav{padding:7px 8px max(7px,env(safe-area-inset-bottom));align-items:stretch;gap:5px;
+    background:linear-gradient(125deg,#132738,#123e47);border-top:1px solid #7ddac44d}
+  #androidNav button{position:relative;overflow:hidden;min-height:56px;border-radius:12px;border-color:transparent}
+  #androidNav button[aria-current=true]{background:#3b9c913b;border-color:#85d6bd;box-shadow:inset 0 -3px #75dfc9}
+  #androidNav button span{font-size:24px;line-height:1.2}
+  #androidNav small{line-height:1.3;font-weight:600}
+  #mobileSolve{background:linear-gradient(145deg,#08786e,#065b58)!important;border-color:#50c8b8!important}
+  /* Full-screen help: list OR article, never two squeezed scroll areas. */
+  body.android-app #guide.helpCenter[open]{
+    position:fixed;inset:0;margin:0!important;width:100vw!important;max-width:100vw!important;
+    height:var(--guide-vh,100dvh)!important;max-height:var(--guide-vh,100dvh)!important;
+    display:flex!important;flex-direction:column;overflow:hidden!important;border-radius:0;padding:0!important;box-shadow:none;
+    background:var(--surface,#fff)
+  }
+  #mobileGuideHeader{display:flex;flex:0 0 auto;align-items:center;gap:8px;padding:10px 12px;
+    background:linear-gradient(110deg,#102d41,#17615f);color:#fff;border-bottom:2px solid #dcbc83}
+  #mobileGuideHeader h2{flex:1;min-width:0;margin:0;font-size:20px!important;line-height:1.25;color:white;overflow-wrap:anywhere}
+  #mobileGuideHeader button{position:static!important;float:none!important;flex-shrink:0;
+    background:#ffffff12;border:1px solid #ffffff50;color:white;min-height:44px!important;padding:4px 10px}
+  #mobileGuideHeader #close{font-size:24px!important;width:44px}
+  #guide[data-page=topics] #mobileGuideBack{display:none!important}
+  body.android-app #guideContent{flex:1 1 0;display:flex!important;flex-direction:column;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;padding:12px}
+  #guideContent>h2,#guideContent>.sub{display:none!important}
+  body.android-app #guideContent .helpSearchRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px;align-items:end;flex-shrink:0}
+  .helpSearchRow input{width:100%;font-size:18px!important;border-radius:10px!important}
+  #helpCount{grid-column:1/-1;font-size:14px;color:var(--caption,#52656b)}
+  body.android-app #guideContent>.helpLayout{display:flex!important;flex:1 1 0;min-height:0;min-width:0;overflow:hidden!important;gap:0}
+  body.android-app #guideContent :is(#helpTopics,#helpArticle){flex:1 1 0;width:100%;min-height:0!important;height:100%!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding:6px}
+  body.android-app #helpTopics{display:flex;align-items:stretch;justify-content:flex-start;gap:8px}
+  body.android-app #helpTopics>button{flex:0 0 auto;min-height:54px!important;padding:12px!important;line-height:1.5;font-size:18px!important;
+    border-radius:10px;text-align:start;white-space:normal;overflow-wrap:anywhere;background:var(--raised,#eef4f4)}
+  #helpTopics>button::after{content:"›";float:inline-end;color:var(--accent,#168575);font-size:22px;line-height:1.1}
+  html[dir=rtl] #helpTopics>button::after{content:"‹"}
+  #guide[data-page=topics] #helpArticle,#guide[data-page=article] #helpTopics,#guide[data-page=article] .helpSearchRow{display:none!important}
+  body.android-app #helpArticle{font-size:18px;line-height:1.75;border:0;padding:8px 13px 24px}
+  #helpArticle h3{line-height:1.4;font-size:23px;margin:8px 0 16px;color:var(--accent,#17615f)}
+  #helpArticle :is(p,li,td,th,pre){overflow-wrap:anywhere}
+  #guide[open] ~ #androidNav{visibility:hidden}
+  @media(max-height:420px){#mobileGuideHeader{padding:4px 8px}body.android-app #guideContent{padding:6px}#helpCount{font-size:12px}}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  [data-motion=on] body.android-app #androidNav button[aria-current=true] span{animation:mobileIconLift .52s cubic-bezier(.17,.8,.29,1.2)}
+  [data-motion=on] .mobileNavPress{animation:mobileNavTap .36s ease-out}
+  [data-motion=on] .mobileTouch{animation:mobileTouchGlow .36s ease-out}
+  [data-motion=on] .mobileSectionEnter{animation:mobileSectionGlow .65s ease-out}
+  [data-motion=on] .mobileArticleEnter{animation:mobileArticleReveal .38s cubic-bezier(.16,.8,.2,1)}
+  [data-motion=on] .mobileSolved{animation:mobileSolveGlow .85s ease-out!important}
+  [data-motion=on] #guide[data-page=topics] #helpTopics>button{animation:mobileTopicReveal .35s ease-out both}
+  [data-motion=on] #guide[data-page=topics] #helpTopics>button:nth-child(2){animation-delay:.04s}
+  [data-motion=on] #guide[data-page=topics] #helpTopics>button:nth-child(3){animation-delay:.08s}
+  [data-motion=on] #guide[data-page=topics] #helpTopics>button:nth-child(4){animation-delay:.12s}
+  [data-motion=on] #guide[data-page=topics] #helpTopics>button:nth-child(5){animation-delay:.16s}
+  [data-motion=on] body.android-app #mobileSolve::after{
+    content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#b5ffdf55 48%,transparent 72%);
+    transform:translateX(-120%);animation:mobileSolveSweep 4.5s ease-in-out infinite
+  }
+}
+@keyframes mobileIconLift{0%{transform:scale(.85)}45%{transform:translateY(-5px) scale(1.16)}100%{transform:none}}
+@keyframes mobileNavTap{0%{transform:scale(.9)}60%{transform:scale(1.025)}100%{transform:none}}
+@keyframes mobileTouchGlow{0%{box-shadow:inset 0 0 0 2px #69d4b9,0 0 0 3px #69d4b960}100%{box-shadow:none}}
+@keyframes mobileSectionGlow{0%{box-shadow:0 0 0 3px #66d5bb88}100%{box-shadow:none}}
+@keyframes mobileArticleReveal{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes mobileTopicReveal{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mobileSolveGlow{0%{box-shadow:0 0 0 4px #60d5aa80}50%{text-shadow:0 0 12px #5eeeb3}100%{box-shadow:none;text-shadow:none}}
+@keyframes mobileSolveSweep{0%,72%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+@media print{#androidNavSpacer,#mobileGuideHeader{display:none!important}}
+
+/* When the soft keyboard consumes most of a landscape screen, allow the
+   entire guide to scroll instead of clipping the topic list. */
+@media screen{
+  #guide[data-keyboard-compact=true] #guideContent{overflow-y:auto!important}
+  #guide[data-keyboard-compact=true] #guideContent>.helpLayout{flex:0 0 auto;min-height:170px!important}
+}
+@media screen and (max-width:600px){
+  body.android-app #workspace .layout[data-results] #cadResults #metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px}
+  body.android-app #cadResults #metrics>div{border:1px solid var(--line);border-radius:8px;padding:8px 6px!important;min-width:0}
+  body.android-app #cadResults #metrics small{font-size:14px!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  body.android-app #cadResults #metrics b{font-size:19px!important;overflow-wrap:anywhere}
+  body.android-app #cadResults #metrics i{white-space:normal;overflow-wrap:anywhere}
+}
+
+@media screen{
+  body.android-app #mobileAbout{max-width:440px!important;text-align:center;padding:24px!important;border-radius:16px}
+  #mobileAbout h2{font-size:30px;margin:8px 0;color:var(--accent,#17615f)}
+  #mobileAbout h3{margin:6px 0;font-size:23px}
+  #mobileAbout .mobileAboutVersion{font-weight:700;letter-spacing:.03em}
+  #mobileAbout p{margin:10px 0;line-height:1.6}
+  #mobileAboutClose{float:inline-end;min-width:44px}
+}

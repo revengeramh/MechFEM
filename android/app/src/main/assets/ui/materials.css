@@ -1,0 +1,153 @@
+#strengthLab {
+  width: min(1080px, 96vw);
+  max-width: 96vw;
+}
+#strength {
+  color: var(--accent, #12665b);
+  border-color: var(--accent, #499b90);
+  font-weight: bold;
+}
+#sTabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 9px 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+#sTabs button {
+  padding: 6px 11px;
+}
+#sTabs [aria-pressed="true"] {
+  background: #146960;
+  color: white;
+  border-color: #146960;
+}
+#sLayout {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 28px;
+  margin-top: 18px;
+}
+#sLayout > div {
+  min-width: 0;
+}
+#sFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#sFields label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px;
+  align-items: center;
+}
+#sFields small {
+  text-align: end;
+  opacity: 0.8;
+}
+#sFields input {
+  grid-column: 1/-1;
+  width: 100%;
+  padding: 7px;
+}
+#sHint {
+  line-height: 1.55;
+  margin: 0 0 15px;
+}
+#sShape {
+  width: 100%;
+  margin-bottom: 12px;
+}
+#sStation {
+  width: 68px;
+}
+#sSetup .row,
+.bar {
+  flex-wrap: wrap;
+}
+#sCards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  direction: ltr;
+  text-align: center;
+}
+#sCards div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 2px;
+  font-size: 15px;
+}
+#sCards b {
+  display: block;
+  font-size: 20px;
+  color: var(--accent, #12665b);
+  overflow-wrap: anywhere;
+}
+#sPlot {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+}
+#sRange:not([hidden]) {
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  gap: 10px;
+}
+#sSlider {
+  flex: 1;
+  accent-color: var(--accent, #137569);
+}
+#sMethod details {
+  padding: 8px;
+  margin-top: 10px;
+}
+#sMethod p {
+  margin: 6px;
+}
+#sRot {
+  margin: 8px auto;
+  font: 17px "Times New Roman";
+  text-align: center;
+  color: var(--accent, #12665b);
+}
+#sStatus {
+  direction: ltr;
+  font-weight: bold;
+}
+#sError {
+  color: var(--amber, #a33a23);
+}
+#sTable {
+  max-height: 220px;
+  overflow: auto;
+}
+#sTable td {
+  padding: 6px;
+}
+#sTable td:last-child {
+  text-align: right;
+}
+#strengthLab [hidden] {
+  display: none;
+}
+@media (max-width: 800px) {
+  #sLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.memberStress{margin-top:12px;border-top:1px solid var(--line)}
+.memberStress summary{font-weight:650;cursor:pointer}
+#msOpen{margin:8px 14px}
+.msFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.msFields label{display:flex;flex-direction:column;gap:4px;justify-content:center}
+#msRectLabel{flex-direction:row;align-items:center}
+.msResult{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+#msCircle{width:100%;min-height:180px;color:inherit}
+#msCircle text{fill:currentColor;font:12px system-ui}
+@media(max-width:820px){.msResult{grid-template-columns:1fr}}
+
+#msDistribution{width:100%;margin-top:8px;max-height:250px}
+#msDistribution text{font:12px system-ui;fill:currentColor}

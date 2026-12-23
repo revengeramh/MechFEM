@@ -1,12 +1,12 @@
 <h1><img src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/mechfem-mark.gif" alt="Animated MechFEM truss emblem" width="64" height="64" align="middle"> MechFEM</h1>
 
-**Open-source computational mechanics & finite element analysis** · Windows + Python · English & فارسی
+**Open-source computational mechanics & finite element analysis** · Windows · Android · Python · English & فارسی
 
 Sketch a structure, solve it, visualize the results, and check the engineering behind the numbers. MechFEM is a transparent educational and research platform for structural analysis and FEM, designed by **AmirMasouD Hadi**.
 
 [![Version](https://img.shields.io/badge/version-1.0.1-1b7b76)](https://github.com/revengeramh/MechFEM/releases) [![Tests](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/revengeramh/MechFEM/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/mechfem)](https://pypi.org/project/mechfem/) [![License](https://img.shields.io/badge/license-MIT-17665e)](LICENSE)
 
-**[Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [Python package](https://pypi.org/project/mechfem/) · [User guide (English)](docs/windows.md) · [راهنمای فارسی PDF](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf) · [راهنمای متنی](GUIDE-FA.md) · [Validation](VALIDATION.md)
+**[Windows downloads](https://github.com/revengeramh/MechFEM/releases/tag/windows-v1.0.1)** · **[Android downloads](https://github.com/revengeramh/MechFEM/releases/tag/android-v1.0.1)** · [Python package](https://pypi.org/project/mechfem/) · [User guide (English)](docs/windows.md) · [راهنمای فارسی PDF](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf) · [راهنمای متنی](GUIDE-FA.md) · [Validation](VALIDATION.md)
 
 ## See MechFEM in action
 
@@ -48,6 +48,17 @@ The 1.0.1 Windows installer is unsigned. A SHA-256 checksum verifies integrity, 
 
 **Quick workflow:** choose a sample or draw a new sketch → define supports, loads and section → Solve → inspect diagrams and equilibrium → select a member for Mohr circle or export a report. On incompatible rectangular geometry, the app retains a labeled outer-fiber stress preview; valid width/depth and explicit re-solve are required for an interior shear result.
 
+## Android application
+
+**MechFEM for Android 1.0.1** brings the same engineering solver to phones and tablets, with a Persian/English touch interface, mobile sketch and model tools, large result cards, direct member Mohr circle, full-screen searchable help, offline English OCR and native file import/export.
+
+| Package | Supported devices |
+|---|---|
+| [Universal 64-bit APK](https://github.com/revengeramh/MechFEM/releases/download/android-v1.0.1/MechFEM-Android-1.0.1-universal64.apk) | ARM64 / x86-64 |
+| [Legacy 32-bit APK](https://github.com/revengeramh/MechFEM/releases/download/android-v1.0.1/MechFEM-Android-1.0.1-legacy32.apk) | ARMv7 / x86 |
+
+Android 7.0+; a maintained System WebView is recommended. The apps are release-signed, work without Internet permission and are distributed via GitHub, not Google Play. Choose the compatible package and verify its SHA-256 before installation. [Android build & user guide](android/README.md) · [Privacy](android/PRIVACY.md).
+
 ## Python installation
 
 ```sh
@@ -86,7 +97,7 @@ Selected commercial-solver references were actually run in Abaqus/Standard 2023:
 
 ## Documentation and support
 
-- [Windows guide](docs/windows.md) · [Persian user guide (PDF)](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf) · [Persian text](GUIDE-FA.md) · [Python API](docs/python.md)
+- [Android guide](android/README.md) · [Android release notes](releases/android-v1.0.1.md) · [Windows guide](docs/windows.md) · [Persian user guide (PDF)](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-User-Manual-FA-1.0.1.pdf) · [Persian text](GUIDE-FA.md) · [Python API](docs/python.md)
 - [Theoretical foundation](docs/theory.md) · [Numerical verification](VALIDATION.md) · [Release notes](releases/windows-v1.0.1.md) · [Changelog](CHANGELOG.md)
 - [Report reproducible issues](https://github.com/revengeramh/MechFEM/issues) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
