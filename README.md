@@ -10,24 +10,26 @@
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
-**Prior verified rc4 development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611713062) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51212005823/artifacts/17610759854) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611149322). The binaries were built from engineering source commit `28268965989a`; no stable publication or publisher signature is claimed.
+**Verified development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17614341149) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51216165707/artifacts/17614241185) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17612668967). The binaries were built from engineering source commit `f17edb339811`; no stable publication or publisher signature is claimed.
 
-![Actual Windows Edge rc4: moment diagram and result workspace](docs/images/rc4-results.png)
+![Actual Windows Edge rc5: split moment result workspace](docs/images/rc5-results.png)
+
+![Full-width moment result detail](docs/images/rc5-large.png)
 
 <table>
-<tr><td><img alt="Persian sketch" src="docs/images/rc4-sketch-fa.png"></td><td><img alt="Member Mohr circle and stress" src="docs/images/rc4-mohr.png"></td></tr>
+<tr><td><img alt="Persian sketch" src="docs/images/rc5-sketch-fa.png"></td><td><img alt="Member Mohr circle and stress" src="docs/images/rc5-mohr.png"></td></tr>
 <tr><td align="center">Persian drawing workspace</td><td align="center">Member stress and Mohr circle</td></tr>
-<tr><td><img alt="Modal analysis" src="docs/images/rc4-modal.png"></td><td><img alt="Model guide" src="docs/images/rc4-model-guide.png"></td></tr>
+<tr><td><img alt="Modal analysis" src="docs/images/rc5-modal.png"></td><td><img alt="Model guide" src="docs/images/rc5-model-guide.png"></td></tr>
 <tr><td align="center">Modal analysis</td><td align="center">Contextual model guide</td></tr>
 </table>
 
-[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51212005755): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 29 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51212005823) passed separately. The rc5 refinement uses B Nazanin for Persian glyphs and Times New Roman for Latin script, clearly distinguishes full-width and split results, keeps Support visible in the header, and adds optional decorative motion; exact rc5 CI is pending.
+[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51216165710): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 30 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51216165707) passed separately. The rc5 refinement uses B Nazanin for Persian glyphs and Times New Roman for Latin script, clearly distinguishes full-width and split results, keeps Support visible in the header, and adds optional decorative motion; all exact rc5 CI jobs passed.
 
 [Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
 
 ## Canvas-first CAD workspace
 
-Use the Sketch, Model, Analysis and Advanced command tabs, searchable command field and structure tree. The persistent Results toolbar above the canvas opens reactions, axial force, shear, bending moment, deformation, stress and equilibrium in a dedicated side-by-side workspace. Select Back to sketch to return to the property tree, or Large details for a larger Mohr/stress view. Model guide is a compact independent dialog. The searchable bilingual Help Center wraps long text and tables. Planar normal modes include mode navigation, visual amplitude, playback speed and undeformed reference visibility.
+Use the Sketch, Model, Analysis and Advanced command tabs, searchable command field and structure tree. The persistent Results toolbar above the canvas opens reactions, axial force, shear, bending moment, deformation, stress and equilibrium in a dedicated side-by-side workspace. Select Back to sketch to return to the property tree, or Large details for a full-width result workspace. Split view restores the drawing alongside the results. Model guide is a compact independent dialog. The searchable bilingual Help Center wraps long text and tables. Planar normal modes include mode navigation, visual amplitude, playback speed and undeformed reference visibility.
 
 ## Learn & test · 0.7.0
 
