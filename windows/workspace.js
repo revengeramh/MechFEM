@@ -217,6 +217,7 @@
       ($("views").querySelector(".active")?.textContent||T("نتایج تحلیل","Analysis results"));
   }
   function setResultSize(mode){
+    const changed=resultsCard.dataset.size!==mode;
     resultsCard.dataset.size=mode;layoutRoot.dataset.results=mode;
     resultsCard.hidden=mode==="collapsed";body.hidden=mode==="collapsed";
     expand.setAttribute("aria-pressed",String(mode==="expanded"));
@@ -224,6 +225,7 @@
     collapse.setAttribute("aria-expanded",String(mode!=="collapsed"));
     collapse.textContent=mode==="collapsed"?T("نمای نتایج","Result details"):T("بازگشت به اسکچ","Back to sketch");
     $("modelPanelToggle").hidden=mode!=="collapsed";
+    if(changed)requestAnimationFrame(()=>{if(resultsCard.dataset.size===mode&&svg.clientWidth>150&&svg.clientHeight>120){fit();draw();}});
     resultCaption();
   }
   function closeStress(){$("memberStress").open=false;body.dataset.stress="false";resultCaption();}

@@ -429,7 +429,7 @@
   body:has(.cadMain){display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
   #workspace:has(.cadMain){flex:1;min-height:0;overflow:hidden}
   #workspace .layout{flex:1;overflow:hidden}
-  #workspace .layout.resizableLayout:not([data-collapsed=true]){grid-template-columns:minmax(0,min(var(--panel-width,304px),45%)) 7px minmax(0,1fr)}
+  #workspace .layout.resizableLayout:not([data-collapsed=true])[data-results=collapsed]{grid-template-columns:minmax(0,min(var(--panel-width,304px),45%)) 7px minmax(0,1fr)}
   #workspace .layout .panelSplitter{width:7px;border-radius:3px}
 }
 @media screen and (max-width:999px),screen and (max-height:749px){
@@ -538,7 +538,8 @@
   #cadResultToolbar button{white-space:normal;line-height:1.35;padding:5px 8px}
   #cadResultToolbar #cadCollapseResults{font-weight:650}
   #cadResultToolbar #cadModelGuide{margin-inline-start:auto}
-  #workspace .layout[data-results=normal],#workspace .layout[data-results=expanded]{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+  #workspace .layout.resizableLayout[data-results=normal],#workspace .layout.resizableLayout[data-results=expanded]{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+  #workspace .layout.resizableLayout:not([data-results=collapsed])>.cadMain{grid-column:1/-1;min-width:0}
   #workspace .layout[data-results]:not([data-results=collapsed])>#modelPanel,
   #workspace .layout[data-results]:not([data-results=collapsed])>.panelSplitter{display:none!important}
   #workspace .layout[data-results]:not([data-results=collapsed])>.cadMain{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px}

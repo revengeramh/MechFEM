@@ -689,8 +689,8 @@ test("CAD command tabs, feature tree and result dock keep solved data unchanged"
     await page.click("#msOpen");
     assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"expanded");
     assert.equal(await page.locator("#memberStress").evaluate(el=>el.open),true);
-    const canvas=await page.locator("#board").boundingBox();assert.ok(canvas.width>500&&canvas.height>=170);
-    const resultBox=await page.locator("#cadResults").boundingBox();assert.ok(resultBox.width>600&&resultBox.y<canvas.y+100);
+    const canvas=await page.locator("#board").boundingBox();assert.ok(canvas.width>500&&canvas.height>=170,JSON.stringify(canvas));
+    const resultBox=await page.locator("#cadResults").boundingBox();assert.ok(resultBox.width>600&&resultBox.y<canvas.y+100,JSON.stringify(resultBox));
     await page.click("#cadExpandResults");assert.equal(await page.locator("#cadResults").getAttribute("data-size"),"normal");
     await page.fill("#cadCommandSearch","Vibration");
     assert.equal(await page.locator("#cadCommandMatches button").count(),1);
@@ -796,7 +796,7 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
           return {top:r.top,bottom:r.bottom,dataTop:data.top,dataBottom:data.bottom,bTop:b.top,scroll:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight};
         });
         assert.ok(bounds.top>=0&&bounds.bottom<bounds.bTop&&bounds.dataTop<bounds.height/2&&bounds.dataBottom<=bounds.height+1&&bounds.scroll<=bounds.width+1,JSON.stringify(bounds));
-        assert.ok(await page.locator("#output table").count()>0);
+        assert.ok(await page.locator(["V","M"].includes(key)?"#output #plot":"#output table").count()>0,key);
       }
       await page.click("#msOpen");
       assert.equal(await page.locator("#msCircle").isVisible(),true);
