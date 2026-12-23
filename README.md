@@ -2,7 +2,7 @@
 
 **Open-source computational mechanics and finite element analysis · Windows + Python**
 
-> **Release status:** The 1.0.0 public distribution was withdrawn. The validated 1.0.1rc4 candidate is available as a development artifact, not a public stable release. The default branch remains a historical source snapshot; current engineering development is on [the development branch](https://github.com/revengeramh/MechFEM/tree/doobi/engineering-0.8). Check package/release metadata before installing.
+> **Release status:** The 1.0.0 public distribution was withdrawn. The validated 1.0.1rc5 candidate is available as a development artifact, not a public stable release. The default branch remains a historical source snapshot; current engineering development is on [the development branch](https://github.com/revengeramh/MechFEM/tree/doobi/engineering-0.8). Check package/release metadata before installing.
 
 **Sketch a structure, solve it and check the numbers.** MechFEM pairs a bilingual Windows app with a Python finite element library. Explore 2D and 3D trusses and frames, beam diagrams, buckling, vibration, stress analysis, plates and shells.
 
@@ -12,26 +12,28 @@
 
 **[Published Windows downloads](https://github.com/revengeramh/MechFEM/releases)** · [PyPI package](https://pypi.org/project/mechfem/) · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [Candidate Persian guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/GUIDE-FA.md)
 
-## Development candidate — 1.0.1rc4
+## Development candidate — 1.0.1rc5
 
-**A dedicated results workspace.** Reactions, axial force, shear, bending moment, deformation, stress and equilibrium are just above the canvas. Open a result to see it alongside the same model. **Large details** enlarges the member-point Mohr/stress workspace; **Back to sketch** restores the property panel. Model Guide opens independently, and the searchable offline Help Center wraps text and tables without horizontal scrolling.
+**A dedicated results workspace.** Reactions, axial force, shear, bending moment, deformation, stress and equilibrium are just above the canvas. Open a result to see it alongside the same model. **Large details** gives the full workspace to results; **Split view** restores the drawing beside the results, and **Back to sketch** restores the property panel. Support remains visible in the header. Installed B Nazanin handles Persian glyphs and Times New Roman handles English text and digits in both interfaces. Optional subtle motion effects are available. Model Guide opens independently, and the searchable offline Help Center wraps text and tables without horizontal scrolling.
 
-![Actual Windows Edge capture: moment diagram and result workspace](docs/images/rc4-results.png)
+![Actual Windows Edge capture: drawing and moment results side by side](docs/images/rc5-results.png)
+
+![Actual full-width moment details](docs/images/rc5-large.png)
 
 <table>
-<tr><td><img alt="Persian CAD sketch and result commands" src="docs/images/rc4-sketch-fa.png"></td><td><img alt="Member-point Mohr circle and stress distribution" src="docs/images/rc4-mohr.png"></td></tr>
+<tr><td><img alt="Persian CAD sketch and result commands" src="docs/images/rc5-sketch-fa.png"></td><td><img alt="Member-point Mohr circle and stress distribution" src="docs/images/rc5-mohr.png"></td></tr>
 <tr><td align="center">Persian drawing workspace</td><td align="center">Contextual Mohr and stress</td></tr>
-<tr><td><img alt="Normal modes and playback controls" src="docs/images/rc4-modal.png"></td><td><img alt="Compact contextual model guide" src="docs/images/rc4-model-guide.png"></td></tr>
+<tr><td><img alt="Normal modes and playback controls" src="docs/images/rc5-modal.png"></td><td><img alt="Compact contextual model guide" src="docs/images/rc5-model-guide.png"></td></tr>
 <tr><td align="center">Modal analysis</td><td align="center">Model guide</td></tr>
 </table>
 
-The images are actual Windows Edge acceptance-test captures of the candidate, not design mockups. The candidate passed the 12-job test workflow (439 Python tests, 43 JavaScript numerical tests and 29 real Windows UI integration tests, including bilingual 1280 × 720 layout checks), clean wheel/sdist installation and native Windows installer and portable acceptance. It is an **unsigned review build**, not a stable public release. The engineering algorithms and sign conventions were not changed during this UI refinement.
+The images are actual Windows Edge candidate captures, including the Persian and English interfaces on Windows with the requested fonts installed. They are not design mockups. The candidate passed the 12-job test workflow (439 Python tests, 43 JavaScript numerical tests and 30 real Windows UI integration tests, including bilingual 1280 × 720 layout checks), clean wheel/sdist installation and native Windows installer and portable acceptance. It is an **unsigned review build**, not a stable public release. The engineering algorithms and sign conventions were not changed during this UI refinement.
 
 | Explore the candidate | Evidence |
 |---|---|
-| [Windows build and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611713062) | [Windows and numerical tests](https://github.com/revengeramh/MechFEM/actions/runs/51212005755) |
-| [Python wheel and source candidate](https://github.com/revengeramh/MechFEM/actions/runs/51212005823/artifacts/17610759854) | [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51212005823) |
-| [Candidate release notes](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/releases/windows-v1.0.1rc4.md) | [All actual Windows UI screenshots](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611149322) |
+| [Windows build and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17614341149) | [Windows and numerical tests](https://github.com/revengeramh/MechFEM/actions/runs/51216165710) |
+| [Python wheel and source candidate](https://github.com/revengeramh/MechFEM/actions/runs/51216165707/artifacts/17614241185) | [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51216165707) |
+| [Candidate release notes](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/releases/windows-v1.0.1rc5.md) | [All actual Windows UI screenshots](https://github.com/revengeramh/MechFEM/actions/runs/51216165710/artifacts/17612668967) |
 | [Windows guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/windows.md) | [Persian user guide](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/GUIDE-FA.md) |
 | [Full roadmap and limitations](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/roadmap-audit.md) | [Five additional actual Abaqus-export comparisons](https://github.com/revengeramh/MechFEM/blob/doobi/engineering-0.8/docs/abaqus/exported/README.md) |
 
