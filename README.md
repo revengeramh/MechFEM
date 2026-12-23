@@ -10,14 +10,18 @@
 
 **[Download for Windows](https://github.com/revengeramh/MechFEM/releases)** · [Try the Python example](#run-the-same-case-in-python) · [Verification](VALIDATION.md) · [راهنمای فارسی](GUIDE-FA.md)
 
-<a href="docs/bridge-depth.md">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/bridge-dark.png">
-    <img alt="Bridge truss in MechFEM. The top chord carries 11.25 kN in compression under a 15 kN midspan load." src="docs/images/bridge.png">
-  </picture>
-</a>
+**Verified development candidate:** [Windows installer and portable ZIP](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611713062) · [Python wheel/sdist](https://github.com/revengeramh/MechFEM/actions/runs/51212005823/artifacts/17610759854) · [Actual UI captures](https://github.com/revengeramh/MechFEM/actions/runs/51212005755/artifacts/17611149322). The binaries were built from engineering source commit `28268965989a`; no stable publication or publisher signature is claimed.
 
-[Light view](docs/images/bridge.png) · [Dark view](docs/images/bridge-dark.png) · [Theme and motion controls](docs/windows.md#appearance)
+![Actual Windows Edge candidate: moment diagram and result workspace](docs/images/rc4-results.png)
+
+<table>
+<tr><td><img alt="Persian sketch" src="docs/images/rc4-sketch-fa.png"></td><td><img alt="Member Mohr circle and stress" src="docs/images/rc4-mohr.png"></td></tr>
+<tr><td align="center">Persian drawing workspace</td><td align="center">Member stress and Mohr circle</td></tr>
+<tr><td><img alt="Modal analysis" src="docs/images/rc4-modal.png"></td><td><img alt="Model guide" src="docs/images/rc4-model-guide.png"></td></tr>
+<tr><td align="center">Modal analysis</td><td align="center">Contextual model guide</td></tr>
+</table>
+
+[Windows acceptance](https://github.com/revengeramh/MechFEM/actions/runs/51212005755): all 12 jobs passed, including 439 Python, 43 JavaScript numerical and 29 Windows Edge interaction tests. [Package validation](https://github.com/revengeramh/MechFEM/actions/runs/51212005823) passed separately. The candidate solver algorithms are unchanged from rc3.
 
 [Four earlier Abaqus/Standard 2023 comparisons](docs/abaqus/) cover 28 values; [five additional exported models](docs/abaqus/exported/README.md) were actually solved in Abaqus/Standard 2023 and compared against 20 nonzero analytical results (largest relative difference below 0.00001%). Decks, numerical references and reproduction checks are included. The comparison does not imply validation of every solver or arbitrary Abaqus model.
 
