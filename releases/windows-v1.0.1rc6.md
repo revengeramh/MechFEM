@@ -7,3 +7,13 @@
 - Stress diagrams, tables and reports identify absolute normal/axial stress and distinguish them from shear and equivalent stress.
 
 Engineering algorithms and verification assumptions are preserved. Verify the candidate before public release.
+
+## Verified candidate evidence
+
+All 12 test jobs passed on engineering source commit `d46e95101f7da6a17876a1376291c03bcf93855e`: 439 Python, 43 JavaScript numerical and 30 composed Windows UI tests, plus native installer/portable acceptance on a fresh runner. Package wheel/sdist validation passed separately.
+
+- [Windows candidate](https://github.com/revengeramh/MechFEM/actions/runs/51219930032/artifacts/17615222059)
+- [Python candidate](https://github.com/revengeramh/MechFEM/actions/runs/51219929970/artifacts/17615204189)
+- [Verified UI screenshots](https://github.com/revengeramh/MechFEM/actions/runs/51219930032/artifacts/17615940748)
+
+This candidate remains unsigned and is not a public stable release.
