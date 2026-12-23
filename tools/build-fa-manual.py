@@ -22,7 +22,7 @@ def fmt(s):
         else:out.append('<bdi class="latin" dir="ltr" lang="en">'+esc(val)+'</bdi>')
         pos=m.end()
     out.append(esc(s[pos:]));return ''.join(out)
-lines=src.read_text().splitlines();sections=[];cur=None
+lines=src.read_text(encoding="utf-8").splitlines();sections=[];cur=None
 for line in lines:
     if line.startswith('## '):
         cur=[line[3:].strip(),[]];sections.append(cur)
