@@ -529,3 +529,5 @@ and Mohr circle actions where applicable. These are views of the same solved
 model, never independent copies of loads.
 
 The searchable Help Center has independently scrollable topic and article panes. All topics remain reachable with the mouse wheel, scrollbar or keyboard; search, Clear and Close are unchanged.
+
+The animated schematic in the Sketch ribbon and staggered results-card reveals are decorative, not engineering time histories. They respect the Motion effects switch and system reduced-motion preference.

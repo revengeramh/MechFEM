@@ -188,15 +188,19 @@ test("Optional CAD micro-interactions respect motion settings and keep numerical
     await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
     const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
     const motion=()=>page.locator("#cadPane-analysis").evaluate(e=>getComputedStyle(e).animationName);
+    const trace=()=>page.locator("#cadMotionMark .motionTrace").evaluate(e=>getComputedStyle(e).animationName);
+    assert.match(await trace(),/mfemWireSweep/);
     await page.click('[data-cad-tab="analysis"]');
     assert.match(await motion(),/mfemRibbonReveal/);
     await page.click('[data-view="M"]');
     assert.match(await page.locator("#cadResults").evaluate(e=>getComputedStyle(e).animationName),/mfemResultReveal/);
     await page.click("#effects");
     assert.equal(await motion(),"none");
+    assert.equal(await trace(),"none");
     assert.equal(await page.locator("#cadResults").evaluate(e=>getComputedStyle(e).animationName),"none");
     await page.click("#effects");await page.emulateMedia({reducedMotion:"reduce"});
     assert.equal(await motion(),"none");
+    assert.equal(await trace(),"none");
     assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}

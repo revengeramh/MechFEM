@@ -6,7 +6,8 @@ All notable changes to MechFEM are documented in this file.
 
 - Keep a clearly labelled valid extreme-fiber stress diagram when the requested rectangular-section geometry is inconsistent. Do not calculate invalid interior shear; allow explicit actual section dimensions and re-solve.
 - Independent vertical scrollports for all Help Center topics and article text.
-- Move Support to the visual right of appearance settings and expose Telegram, Email and GitHub shortcuts.
+- Move prominent two-row Support to the visual right of appearance settings with Telegram, Email and GitHub shortcuts.
+- Add optional animated schematic, result-card reveal and visible interaction feedback; no result interpolation.
 
 ## 1.0.1rc5 · unpublished usability refinement
 

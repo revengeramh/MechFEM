@@ -714,3 +714,40 @@
   #topSupportGroup .topSupportIcon{width:34px;height:31px;padding:4px;}
   #topSupportGroup .topSupportIcon svg{width:21px;height:21px}
 }
+
+
+/* Animated engineering illustration and clear optional panel feedback.
+   The truss strip is purely decorative, not a simulation or solved response. */
+@media screen {
+  #cadSketchIntro{justify-content:space-between;gap:12px}
+  #cadMotionMark{display:inline-flex;flex:0 0 136px;height:32px;margin-inline-start:auto;opacity:.88;align-items:center;justify-content:center;pointer-events:none}
+  #cadMotionMark svg{width:136px;height:36px;overflow:visible}
+  #cadMotionMark .motionWire{stroke:var(--caption,#759298);stroke-width:1.5;stroke-linejoin:round}
+  #cadMotionMark .motionTrace{stroke:var(--accent,#2baf9d);stroke-width:2.6;stroke-linecap:round;opacity:.8}
+  #cadMotionMark .motionNodes{fill:var(--accent,#2baf9d)}
+  #cadMotionMark .motionNodes circle{transform-box:fill-box;transform-origin:center}
+  #cadSolveState{padding-inline:5px;border-radius:4px}
+  #cadSolveState[data-solved=true]::before{content:"✓";margin-inline-end:4px;font-weight:bold}
+  #cadResultTitle{position:relative;isolation:isolate;overflow:hidden}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  [data-motion=on] #cadMotionMark .motionTrace{stroke-dasharray:17 83;animation:mfemWireSweep 2.6s linear infinite}
+  [data-motion=on] #cadMotionMark .motionNodes circle{animation:mfemNodeBeat 2.6s ease-in-out infinite}
+  [data-motion=on] #cadMotionMark .motionNodes circle:nth-child(2){animation-delay:.22s}
+  [data-motion=on] #cadMotionMark .motionNodes circle:nth-child(3){animation-delay:.44s}
+  [data-motion=on] #cadMotionMark .motionNodes circle:nth-child(4){animation-delay:.66s}
+  [data-motion=on] #cadMotionMark .motionNodes circle:nth-child(5){animation-delay:.88s}
+  [data-motion=on] #cadResults:not([hidden]) #cadResultTitle::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 0%,#40ccb323 45%,transparent 65%);animation:mfemTitleShine .75s ease-out both}
+  [data-motion=on] #topSupportGroup .topSupportIcon{transition:transform .2s,background .2s,border-color .2s}
+  [data-motion=on] #topSupportGroup .topSupportIcon:hover{transform:translateY(-3px);border-color:#6cdbcb}
+  [data-motion=on] #helpTopics button[aria-current=true]{animation:mfemHelpSelect .32s ease-out}
+  [data-motion=on] #cadSolveState[data-solved=true]{animation:mfemSolvedFeedback .70s ease-out}
+  [data-motion=on] #workspaceRibbon .cadCommandPane:not([hidden]){animation:mfemRibbonReveal .38s ease-out}
+  [data-motion=on] #cadResults[data-size=normal]:not([hidden]),
+  [data-motion=on] #cadResults[data-size=expanded]:not([hidden]){animation:mfemResultReveal .40s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes mfemWireSweep{0%{stroke-dashoffset:100;opacity:.2}20%{opacity:1}80%{opacity:1}100%{stroke-dashoffset:0;opacity:.2}}
+@keyframes mfemNodeBeat{0%,60%,100%{opacity:.7;transform:scale(1)}25%{opacity:1;transform:scale(1.6)}}
+@keyframes mfemTitleShine{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@keyframes mfemHelpSelect{from{box-shadow:inset 0 0 0 5px #35c5aa60}to{box-shadow:none}}
+@media print{#cadMotionMark,#cadSolveState::before{display:none!important}}

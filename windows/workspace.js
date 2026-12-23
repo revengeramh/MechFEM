@@ -39,6 +39,9 @@
   sketch.id="cadSketchIntro";sketch.className="cadCommandPane";
   sketch.textContent=T("۱. رسم اعضا   ·   ۲. انتخاب گره برای بار و تکیه‌گاه   ·   ۳. حل و نمایش نتایج",
     "1. Draw members   ·   2. Select joints for loads and supports   ·   3. Solve and inspect results");
+  const motionMark=document.createElement("span");motionMark.id="cadMotionMark";motionMark.setAttribute("aria-hidden","true");
+  motionMark.innerHTML='<svg viewBox="0 0 136 36" aria-hidden="true"><g class="motionWire" fill="none"><path d="M4 31H132 M12 27L40 8L68 27L96 8L124 27 M12 27H124 M40 8H96 M40 8V27 M96 8V27"/><path class="motionTrace" d="M12 27L40 8L68 27L96 8L124 27" pathLength="100"/></g><g class="motionNodes"><circle cx="12" cy="27" r="3"/><circle cx="40" cy="8" r="3"/><circle cx="68" cy="27" r="3"/><circle cx="96" cy="8" r="3"/><circle cx="124" cy="27" r="3"/></g></svg>';
+  sketch.append(motionMark);
   const panes=new Map([["sketch",sketch]]);
   ribbon.append(tabs,sketch);
   for(const [key,title,ids] of groups){
@@ -248,6 +251,20 @@
     caption.textContent=$("memberStress").open?T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle"):
       ($("views").querySelector(".active")?.textContent||T("نتایج تحلیل","Analysis results"));
   }
+  // Decorative reveal only: actual solved numbers and geometry are never interpolated.
+  function resultFeedback(){
+    if(document.documentElement.dataset.motion!=="on"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    requestAnimationFrame(()=>{
+      if(resultsCard.hidden)return;
+      const items=[body,...metric.querySelectorAll("div")];
+      items.forEach((el,i)=>{
+        el.getAnimations().filter(a=>a.id==="feedback").forEach(a=>a.cancel());
+        const frames=i===0?[{opacity:.1,transform:"translateY(10px)"},{opacity:1,transform:"none"}]:[{opacity:.15,transform:"translateY(7px)"},{opacity:1,transform:"none"}];
+        const a=el.animate(frames,{duration:i===0?430:360,delay:i===0?0:(i-1)*48,easing:"cubic-bezier(.18,.8,.24,1)"});
+        a.id="feedback";
+      });
+    });
+  }
   function setResultSize(mode){
     const changed=resultsCard.dataset.size!==mode;
     resultsCard.dataset.size=mode;layoutRoot.dataset.results=mode;
@@ -260,19 +277,20 @@
     $("modelPanelToggle").hidden=mode!=="collapsed";
     if(changed)requestAnimationFrame(()=>{if(resultsCard.dataset.size===mode&&svg.clientWidth>150&&svg.clientHeight>120){fit();draw();}});
     resultCaption();
+    if(changed&&mode!=="collapsed")resultFeedback();
   }
   function closeStress(){$("memberStress").open=false;body.dataset.stress="false";resultCaption();}
   function openSketch(){closeStress();setResultSize("collapsed");}
   expand.onclick=()=>setResultSize(resultsCard.dataset.size==="expanded"?"normal":"expanded");
   collapse.onclick=()=>resultsCard.dataset.size==="collapsed"?setResultSize("normal"):openSketch();
-  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;caption.textContent=T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle");},true);
+  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;caption.textContent=T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle");resultFeedback();},true);
   $("memberStress").addEventListener("toggle",()=>{body.dataset.stress=String($("memberStress").open);body.scrollTop=0;resultCaption();});
   $("blank").addEventListener("click",openSketch,true);
   $("preset").addEventListener("change",openSketch,true);
-  $("run").addEventListener("click",()=>{closeStress();setResultSize("normal");},true);
+  $("run").addEventListener("click",()=>{closeStress();setResultSize("normal");resultFeedback();},true);
   $("views").addEventListener("click",e=>{
     if(!e.target.closest("[data-view]"))return;
-    closeStress();setResultSize(resultsCard.dataset.size==="expanded"?"expanded":"normal");body.scrollTop=0;resultCaption();
+    closeStress();setResultSize(resultsCard.dataset.size==="expanded"?"expanded":"normal");body.scrollTop=0;resultCaption();resultFeedback();
   });
   tabs.addEventListener("click",e=>{if(e.target.closest('[data-cad-tab="sketch"]'))openSketch();});
   tools.addEventListener("click",e=>{if(e.target.closest('[data-tool="line"],[data-tool="split"]'))openSketch();});
