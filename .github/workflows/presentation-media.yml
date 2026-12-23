@@ -51,12 +51,26 @@ jobs:
           npm install --no-save --package-lock=false playwright-core@1.66.1
           node --test --test-concurrency=1 --test-name-pattern='Capture verified engineering workspace previews for review|Planar modal result player uses actual eigenmodes' tests/appearance.cjs tests/draft.cjs
           if ($LASTEXITCODE) {throw 'Screenshot verification failed'}
+          python -m pip install fonttools
+          # Fetch only from the original foundry. Do not retain or redistribute raw fonts.
+          try {
+            $fontDir = Join-Path $env:RUNNER_TEMP 'BornaNazanin'
+            New-Item -ItemType Directory -Force $fontDir | Out-Null
+            $fontArchive = Join-Path $fontDir 'BNAZANIN.rar'
+            Invoke-WebRequest -Uri 'https://bornaray.com/Content/downloads/fonts/BNAZANIN.rar' -OutFile $fontArchive -TimeoutSec 35
+            7z x $fontArchive "-o$fontDir" -y | Out-Null
+            if ($LASTEXITCODE -eq 0) { $env:MECHFEM_NAZANIN_DIR=$fontDir }
+          } catch { Write-Warning 'Original B Nazanin unavailable; use installed fallback.' }
           python tools/build-fa-manual.py demo-output/screenshots
           if ($LASTEXITCODE) {throw 'Guide rendering failed'}
           node tools/print-fa-manual.cjs
           if ($LASTEXITCODE) {throw 'PDF rendering failed'}
+          Remove-Item -LiteralPath demo-output/MechFEM-User-Manual-FA-1.0.1.html -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: final-persian-manual
-          path: demo-output/
+          path: |
+            demo-output/MechFEM-User-Manual-FA-1.0.1.pdf
+            demo-output/manual-font-evidence.json
+            demo-output/screenshots/

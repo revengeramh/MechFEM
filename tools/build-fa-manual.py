@@ -1,5 +1,6 @@
 from pathlib import Path
-import sys, re, html, base64
+import sys, re, html, base64, os
+from fontTools.ttLib import TTFont
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT/'GUIDE-FA.md'
 out=ROOT/'demo-output'/'MechFEM-User-Manual-FA-1.0.1.html'; out.parent.mkdir(parents=True,exist_ok=True)
@@ -85,6 +86,23 @@ figure{margin:9pt 0 0;break-inside:avoid}figure img{display:block;width:100%;max
 figcaption{margin-top:7pt;color:#465b60;font-size:12pt;text-align:justify}
 .screenshot{break-before:page}
 """
+# Use Borna Rayaneh's original font files only when available and embedding is allowed.
+# The raw font files and font-bearing HTML are not included in the public deliverable.
+fontdir=os.getenv("MECHFEM_NAZANIN_DIR")
+if fontdir:
+    faces={}
+    for f in Path(fontdir).rglob("*"):
+        if f.suffix.lower() not in {".ttf", ".otf"}: continue
+        try:
+            ft=TTFont(f); family=ft["name"].getDebugName(1) or ""; style_name=ft["name"].getDebugName(2) or ""; fs=ft["OS/2"].fsType
+            if "nazanin" not in family.lower() or fs & 0x0002 or fs & 0x0200: continue
+            weight=700 if "bold" in (family+style_name).lower() or ft["OS/2"].usWeightClass>=600 else 400
+            faces[weight]=base64.b64encode(f.read_bytes()).decode()
+        except Exception as e: print("Font skipped", f.name, str(e))
+    if faces:
+        rules="".join('@font-face{font-family:"B Nazanin";font-style:normal;font-weight:'+str(w)+';src:url(data:font/ttf;base64,'+v+') format("truetype");}' for w,v in faces.items())
+        style=rules+style
+        print("B Nazanin embedding weights:",sorted(faces))
 ss=[]
 if images:
     for label,name,cap in [
