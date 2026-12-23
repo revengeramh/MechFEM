@@ -12,6 +12,9 @@ def fa(n):return str(n).translate(str.maketrans('0123456789',FA))
 # its own direction. No enlarged, bold or substituted numeric glyphs.
 run=re.compile(r'(?P<num>[+−-]?[۰-۹٠-٩]+(?:[٫٬.,:/−–-][۰-۹٠-٩]+)*(?:[%٪])?)|(?P<latin>[A-Za-z0-9Α-ω][A-Za-z0-9Α-ω ._+×÷−–=,;:/()%°·²³⁴₀-₉≤≥√^\\-]*[A-Za-z0-9Α-ω)%°²³⁴₀-₉]|[A-Za-z0-9Α-ω])')
 def fmt(s):
+    # Publication typography requested by the author: separated Persian yeh
+    # for ezafe after final heh, not an above-heh hamza.
+    s=s.replace("هٔ", "ه ی").replace("ۀ", "ه ی").replace("ه‌ی", "ه ی")
     s=re.sub(r'([۰-۹]+(?:[٫٬][۰-۹]+)?)([−+])(?=\s|$|[،؛.)])',r'\2\1',s)
     s=re.sub(r'!??\[([^\]]+)\]\([^)]+\)',r'\1',s).replace('**','').replace('__','').replace('`','').replace('\u200e','').replace('\u200f','')
     out=[]; pos=0
