@@ -785,7 +785,7 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
       await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
       const model=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
       const font=await page.locator("#cadResultToolbar button").first().evaluate(e=>getComputedStyle(e).fontFamily);
-      if(file==="studio.html")assert.match(font,/Nazanin UI/);else assert.doesNotMatch(font,/Nazanin UI/);
+      assert.match(font,/Nazanin UI/);assert.match(font,/Times New Roman/);
       await page.click("#cadModelGuide");
       assert.equal(await page.locator("#cadModelGuideDialog").isVisible(),true);
       const modelHelp=await page.locator("#cadModelGuideDialog").boundingBox();assert.ok(modelHelp.height<460&&modelHelp.y>0,JSON.stringify(modelHelp));
@@ -794,7 +794,7 @@ test("Result commands and model help remain reachable at 1280x720 in both langua
       await page.fill("#helpSearch",file==="studio.html"?"پوسته":"shell");
       const help=await page.locator("#helpArticle").evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth}));
       assert.ok(help.scroll<=help.client+1,JSON.stringify(help));
-      if(file==="studio.html")assert.match(await page.locator("#helpArticle").evaluate(e=>getComputedStyle(e).fontFamily),/Nazanin UI/);
+      assert.match(await page.locator("#helpArticle").evaluate(e=>getComputedStyle(e).fontFamily),/Nazanin UI.*Times New Roman/);
       await page.click("#close");
       for(const key of ["R","N","V","M","D","stress","eq"]){
         await page.locator('[data-view="'+key+'"]').click();

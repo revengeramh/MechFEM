@@ -157,3 +157,27 @@ test("Capture verified engineering workspace previews for review",{
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+
+
+test("Optional CAD micro-interactions respect motion settings and keep numerical state",async()=>{
+  const browser=await launchBrowser();
+  try{
+    const page=await browser.newPage({reducedMotion:"no-preference",viewport:{width:1440,height:900}});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../dist/Windows/ui/english.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+    await page.click("#begin");await page.evaluate(()=>replace(examples[1][1]));
+    const before=await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R]));
+    const motion=()=>page.locator("#cadPane-analysis").evaluate(e=>getComputedStyle(e).animationName);
+    await page.click('[data-cad-tab="analysis"]');
+    assert.match(await motion(),/mfemRibbonReveal/);
+    await page.click('[data-view="M"]');
+    assert.match(await page.locator("#cadResults").evaluate(e=>getComputedStyle(e).animationName),/mfemResultReveal/);
+    await page.click("#effects");
+    assert.equal(await motion(),"none");
+    assert.equal(await page.locator("#cadResults").evaluate(e=>getComputedStyle(e).animationName),"none");
+    await page.click("#effects");await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await motion(),"none");
+    assert.equal(await page.evaluate(()=>JSON.stringify([m,ans.u,ans.R])),before);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

@@ -466,9 +466,9 @@
   #cadResultBody .msCharts svg{width:100%;height:auto;max-height:230px;border:1px solid var(--line);border-radius:5px}
   #cadResultBody .msDetails{padding:5px;border-top:1px solid var(--line);margin:7px 0}
 }
-/* A consistent native-style sans UI, distinct from printable report fonts. */
+/* Consistent desktop typography. Local Persian glyph face is range-limited. */
 @media screen{
-  body{--text:"Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif;font:14px/1.5 var(--text)}
+  body{--text:"Nazanin UI","Times New Roman",Tahoma,serif;font:15px/1.5 var(--text)}
   html[lang=fa] body{font-size:15px;line-height:1.55}
   body>header .logo,.brand{font-family:var(--text);letter-spacing:-.3px;font-weight:650}
   body>header .logo svg{width:28px;height:28px}
@@ -636,14 +636,14 @@
 }
 
 
-/* Use installed B Nazanin for every Persian/Arabic glyph and native Persian
-   digit. The base @font-face is range-limited, so Latin engineering notation
-   and the English page retain the original desktop font. No font files are
-   redistributed; systems without B Nazanin use the readable system fallback. */
+/* Use B Nazanin for Arabic/Persian script and digits, Times New Roman for
+   Latin text and digits in both languages. Locally installed names only;
+   if B Nazanin is missing, a readable system fallback is used. */
 @media screen{
-  html[lang=fa] body{--text:"Nazanin UI","Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif;font-family:var(--text);font-size:18px;line-height:1.55}
+  body,body *{font-family:var(--text)!important}
+  html[lang=fa] body{font-size:18px;line-height:1.55}
   html[lang=fa] body :is(button,input,select,textarea,output,summary,label,small,p,th,td,span,a,b,strong,i,em,h1,h2,h3,h4,li,nav,header,footer,article,text){font-family:var(--text)}
-  html[lang=fa] body :is(.eq,#reading,#position,#motion,#plot) {font-family:"Nazanin UI","Times New Roman",Tahoma,serif}
+  html[lang=fa] body :is(.eq,#reading,#position,#motion,#plot) {font-family:var(--text)}
   html[lang=fa] body svg text{font-family:var(--text)!important}
   html[lang=fa] body #cadResultTitle{font-size:19px}
   html[lang=fa] body :is(#cadResultToolbar button,#workspace .bar button,#workspace .bar select,#cadTabs button,.ribbonCommands button,#workspace #tools button,#workspace #precision button,#modelPanel button,#modelPanel input,#modelPanel select){font-size:16px;line-height:1.35}
@@ -661,3 +661,21 @@
 }
 
 @media screen{body>header #support.topSupport{border:1px solid currentColor;border-radius:5px;font-weight:650;padding-inline:9px;white-space:nowrap}body>header #newReleaseBadge{border-radius:5px;white-space:nowrap}}
+
+
+/* Short optional micro-interactions. These never animate engineering values
+   or alter the geometry/canvas coordinates; decorative feedback only. */
+@media screen and (prefers-reduced-motion:no-preference){
+  [data-motion=on] #workspaceRibbon .cadCommandPane:not([hidden]){animation:mfemRibbonReveal .2s ease-out}
+  [data-motion=on] #cadResults[data-size=normal]:not([hidden]),
+  [data-motion=on] #cadResults[data-size=expanded]:not([hidden]){animation:mfemResultReveal .24s cubic-bezier(.2,.8,.2,1)}
+  [data-motion=on] #cadModelGuideDialog[open]{animation:mfemResultReveal .23s ease-out}
+  [data-motion=on] #cadTabs button[aria-selected=true]{animation:mfemTabAccent .28s ease-out}
+  [data-motion=on] #cadSolveState[data-solved=true]{animation:mfemSolvedFeedback .42s ease-out}
+  [data-motion=on] #cadResultToolbar button,#workspaceRibbon .ribbonCommands button{transition:background-color .16s,border-color .16s,box-shadow .16s}
+  [data-motion=on] #cadResultToolbar button:enabled:hover{box-shadow:0 0 0 2px var(--selection,#d7e9f4)}
+}
+@keyframes mfemRibbonReveal{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes mfemResultReveal{from{opacity:.35}to{opacity:1}}
+@keyframes mfemTabAccent{from{box-shadow:inset 0 -3px var(--accent,#13665c),0 0 0 3px #279d8d44}to{box-shadow:inset 0 -3px var(--accent,#13665c)}}
+@keyframes mfemSolvedFeedback{from{text-shadow:0 0 10px #43d8bf80}to{text-shadow:none}}

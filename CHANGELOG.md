@@ -4,10 +4,11 @@ All notable changes to MechFEM are documented in this file.
 
 ## 1.0.1rc5 · unpublished usability refinement
 
-- Restore installed B Nazanin for Persian interface text and native digits while leaving the English UI unchanged.
+- Use installed B Nazanin for Persian text and native digits, Times New Roman for Latin script and digits throughout both interfaces.
 - Make Large details use the full results workspace; Split view visibly restores the drawing alongside results.
 - Use periods instead of Persian decimal separators in historical version numbers in the Persian guide.
 - Move Support and the update badge into the always-visible application header.
+- Add optional subtle ribbon, result, model-guide and solved-status transitions without changing engineering state.
 
 ## 1.0.1rc4 · unpublished results-workspace candidate
 
