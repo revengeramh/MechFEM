@@ -1,0 +1,22 @@
+name: Attach verified Persian guide to 1.0.1 release
+on:
+  push:
+    branches: [doobi/media-1.0.1]
+    paths: ['.github/workflows/attach-verified-manual.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attach the exact reviewed guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51231479462 --repo "$GITHUB_REPOSITORY" --name final-persian-manual --dir verified
+          cd verified
+          echo 'dd037a68c593f87d7cafb4710ae879efa97da23079608ca6a4897efde31f2232  MechFEM-User-Manual-FA-1.0.1.pdf' | sha256sum -c -
+          gh release view windows-v1.0.1 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease --jq '.tagName + " " + (.isDraft|tostring) + " " + (.isPrerelease|tostring)' | grep '^windows-v1.0.1 false false$'
+          gh release upload windows-v1.0.1 MechFEM-User-Manual-FA-1.0.1.pdf --repo "$GITHUB_REPOSITORY"
+          gh release view windows-v1.0.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name == "MechFEM-User-Manual-FA-1.0.1.pdf") | .name'

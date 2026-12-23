@@ -2,12 +2,15 @@ name: MechFEM 1.0.1 presentation media
 on:
   push:
     branches: [doobi/media-1.0.1]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/presentation-media.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   recording:
-    if: ${{ !contains(github.event.head_commit.message, '[manual-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[manual-only]') && !contains(github.event.head_commit.message, '[publish-only]') }}
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
@@ -32,6 +35,7 @@ jobs:
           name: demo-recording
           path: demo-output/
   manual:
+    if: ${{ !contains(github.event.head_commit.message, '[publish-only]') }}
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
