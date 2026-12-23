@@ -1,5 +1,7 @@
 <h1><img src="https://raw.githubusercontent.com/revengeramh/MechFEM/main/docs/images/mechfem-mark.gif" alt="Animated MechFEM truss emblem" width="64" height="64" align="middle"> MechFEM</h1>
 
+![MechFEM — Computational Mechanics & Finite Element Analysis for Windows and Android](mechfem-platform-banner.png)
+
 **Open-source computational mechanics & finite element analysis** · Windows · Android · Python · English & فارسی
 
 Sketch a structure, solve it, visualize the results, and check the engineering behind the numbers. MechFEM is a transparent educational and research platform for structural analysis and FEM, designed by **AmirMasouD Hadi**.
