@@ -122,6 +122,7 @@ if images:
         if not f.exists():raise FileNotFoundError(f)
         ss.append((label,base64.b64encode(f.read_bytes()).decode(),cap))
 cover='''<section class="cover"><div class="brand">MechFEM</div><div class="rule"></div><h1>راهنمای جامع کاربری نرم‌افزار</h1><h2>Windows • 1.0.1</h2><p class="desc">رسم، تحلیل سازه، مقاومت مصالح، اعتبارسنجی عددی و آموزش مرحله‌ای</p><p class="credit">طراحی و توسعهٔ نرم‌افزار: امیرمسعود هادی<br><bdi class="latin" dir="ltr">AmirMasouD Hadi · Computational Mechanics &amp; FEA</bdi></p><p class="url">github.com/revengeramh/MechFEM</p></section>'''
+cover=cover.replace("هٔ", "ه ی").replace("ۀ", "ه ی").replace("ه‌ی", "ه ی")
 toc='<section class="contents"><h1>فهرست مطالب</h1>'+''.join(f'<a href="#ch{i}"><span>{fa(i)}</span><span>{fmt(t)}</span></a>' for i,(t,_) in enumerate(sections+[(t,[]) for t,_,_ in ss],1))+'</section>'
 chapters=''.join(f'<section id="ch{i}"><h2><span class="number">{fa(i)}.</span> {fmt(t)}</h2>{body(ls)}</section>' for i,(t,ls) in enumerate(sections,1))
 figs=''.join(f'<section class="screenshot" id="ch{i}"><h2>{fa(i)}. {fmt(t)}</h2><figure><img alt="{esc(t)}" src="data:image/png;base64,{img}"><figcaption>{fmt(cap)}</figcaption></figure></section>' for i,(t,img,cap) in enumerate(ss,len(sections)+1))
