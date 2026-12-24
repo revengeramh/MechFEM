@@ -160,6 +160,8 @@
   // viewport is measurable, then preserve the user's pan/zoom on resizes.
   let initialFit=true;
   function resize(){
+    // A mobile viewport can resize while the initial model is being restored.
+    if(!m)return;
     const width=svg.clientWidth,height=svg.clientHeight;
     if(width<1||height<1)return;
     if(initialFit&&width>150&&height>120){initialFit=false;fit();draw();return;}
@@ -226,8 +228,32 @@
   guideButton.textContent=T("راهنمای مدل","Model guide");
   toolbar.append(expand,collapse,guideButton);
   ribbon.after(toolbar);
+  const measureToolbar=()=>document.documentElement.style.setProperty("--result-toolbar-height",Math.ceil(toolbar.getBoundingClientRect().height)+"px");
+  new ResizeObserver(measureToolbar).observe(toolbar);measureToolbar();
   const caption=document.createElement("h2");caption.id="cadResultTitle";
-  resultsCard.replaceChildren(caption,metric,body);
+  // Keep numerical summary inside the single scroll surface, below the active result.
+  const resultDiagram=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  resultDiagram.id="cadResultDiagram";resultDiagram.setAttribute("role","img");
+  resultDiagram.setAttribute("aria-label",T("نمای سازه و نتایج","Structure and result diagram"));
+  resultDiagram.style.display="none";
+  body.prepend(resultDiagram);body.append(metric);
+  resultsCard.replaceChildren(caption,body);
+  // Large details retains a readable copy of the actual solved schematic
+  // for views that otherwise only have a numeric table. The live sketch
+  // remains in the side-by-side mode; it is never modified by this preview.
+  function renderResultDiagram(){
+    const visible=Boolean(m)&&resultsCard.dataset.size==="expanded"&&ans?.members.length&&["R","N","stress","eq"].includes(view)&&!$("memberStress").open;
+    resultDiagram.style.display=visible?"block":"none";
+    if(!visible){resultDiagram.replaceChildren();return;}
+    const width=Math.max(320,Math.min(1050,body.clientWidth-30)),height=260;
+    const xs=m.nodes.map(n=>n[0]),ys=m.nodes.map(n=>n[1]);
+    const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+    const scale=Math.min((width-145)/Math.max(xmax-xmin,.01),(height-145)/Math.max(ymax-ymin,.01),300);
+    const px=width/2-(xmin+xmax)*scale/2,py=(height+36)/2+(ymin+ymax)*scale/2;
+    resultDiagram.setAttribute("viewBox","0 0 "+width+" "+height);
+    resultDiagram.innerHTML=sketchMarkup(m,ans,view,width,height,scale,px,py,sel,null,true,null,"result-stress");
+  }
+  new ResizeObserver(()=>renderResultDiagram()).observe(body);
   const guideCard=$("lesson").closest("details"),modelGuide=document.createElement("dialog");
   modelGuide.id="cadModelGuideDialog";modelGuide.setAttribute("aria-labelledby","cadModelGuideTitle");
   const guideHeader=document.createElement("header");guideHeader.className="cadDialogHeader";
@@ -250,6 +276,7 @@
   function resultCaption(){
     caption.textContent=$("memberStress").open?T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle"):
       ($("views").querySelector(".active")?.textContent||T("نتایج تحلیل","Analysis results"));
+    renderResultDiagram();
   }
   // Decorative reveal only: actual solved numbers and geometry are never interpolated.
   function resultFeedback(){
@@ -267,7 +294,7 @@
   }
   function setResultSize(mode){
     const changed=resultsCard.dataset.size!==mode;
-    resultsCard.dataset.size=mode;layoutRoot.dataset.results=mode;
+    resultsCard.dataset.size=mode;layoutRoot.dataset.results=mode;document.body.dataset.resultMode=mode;
     resultsCard.hidden=mode==="collapsed";body.hidden=mode==="collapsed";
     expand.setAttribute("aria-pressed",String(mode==="expanded"));
     expand.textContent=mode==="expanded"?T("نمای دوپنجره","Split view"):T("جزئیات بزرگ","Large details");
@@ -275,22 +302,32 @@
     collapse.setAttribute("aria-expanded",String(mode!=="collapsed"));
     collapse.textContent=mode==="collapsed"?T("نمای نتایج","Result details"):T("بازگشت به اسکچ","Back to sketch");
     $("modelPanelToggle").hidden=mode!=="collapsed";
-    if(changed)requestAnimationFrame(()=>{if(resultsCard.dataset.size===mode&&svg.clientWidth>150&&svg.clientHeight>120){fit();draw();}});
+    if(changed)requestAnimationFrame(()=>{if(m&&resultsCard.dataset.size===mode&&svg.clientWidth>150&&svg.clientHeight>120){fit();draw();}});
     resultCaption();
     if(changed&&mode!=="collapsed")resultFeedback();
   }
+  // Narrow screens use page scrolling, not an inaccessible nested viewport.
+  // Position the active result immediately below the toolbar on opening.
+  function focusResults(){
+    if(!matchMedia("(max-width:899px), (max-height:539px)").matches&&!document.body.classList.contains("android-app"))return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(resultsCard.hidden)return;
+      const target=resultsCard.dataset.size==="normal"?stage.closest(".card"):resultsCard;
+      (target||resultsCard).scrollIntoView({block:"start",behavior:"auto"});
+    }));
+  }
   function closeStress(){$("memberStress").open=false;body.dataset.stress="false";resultCaption();}
   function openSketch(){closeStress();setResultSize("collapsed");}
-  expand.onclick=()=>setResultSize(resultsCard.dataset.size==="expanded"?"normal":"expanded");
-  collapse.onclick=()=>resultsCard.dataset.size==="collapsed"?setResultSize("normal"):openSketch();
-  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;caption.textContent=T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle");resultFeedback();},true);
+  expand.onclick=()=>{setResultSize(resultsCard.dataset.size==="expanded"?"normal":"expanded");focusResults();};
+  collapse.onclick=()=>{if(resultsCard.dataset.size==="collapsed"){setResultSize("normal");focusResults();}else openSketch();};
+  $("msOpen").addEventListener("click",()=>{setResultSize("expanded");body.dataset.stress="true";body.scrollTop=0;caption.textContent=T("تنش نقطه‌ای و دایره مور","Point stress & Mohr circle");resultFeedback();focusResults();},true);
   $("memberStress").addEventListener("toggle",()=>{body.dataset.stress=String($("memberStress").open);body.scrollTop=0;resultCaption();});
   $("blank").addEventListener("click",openSketch,true);
   $("preset").addEventListener("change",openSketch,true);
   $("run").addEventListener("click",()=>{closeStress();setResultSize("normal");resultFeedback();},true);
   $("views").addEventListener("click",e=>{
     if(!e.target.closest("[data-view]"))return;
-    closeStress();setResultSize(resultsCard.dataset.size==="expanded"?"expanded":"normal");body.scrollTop=0;resultCaption();resultFeedback();
+    closeStress();setResultSize(resultsCard.dataset.size==="expanded"?"expanded":"normal");body.scrollTop=0;resultCaption();resultFeedback();focusResults();
   });
   tabs.addEventListener("click",e=>{if(e.target.closest('[data-cad-tab="sketch"]'))openSketch();});
   tools.addEventListener("click",e=>{if(e.target.closest('[data-tool="line"],[data-tool="split"]'))openSketch();});

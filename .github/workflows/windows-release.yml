@@ -69,7 +69,7 @@ jobs:
           if ($LASTEXITCODE) {throw 'UI composition failed'}
           npm install --no-save --package-lock=false playwright-core@1.66.1
           if ($LASTEXITCODE) {throw 'Playwright installation failed'}
-          node --test --test-concurrency=1 tests/appearance.cjs tests/draft.cjs tests/learning.cjs
+          node --test --test-concurrency=1 tests/appearance.cjs tests/draft.cjs tests/learning.cjs tests/stress-contour.cjs tests/result-viewport.cjs
           if ($LASTEXITCODE) {throw 'UI checks failed'}
       - name: Build Windows x64
         shell: pwsh

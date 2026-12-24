@@ -2,6 +2,13 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.0.2 — stress contours and accessible result workspace
+
+- Display sampled absolute extreme-fiber normal stress along planar beams and frames using one zero-to-global-peak MPa scale. Trusses retain uniform absolute axial stress. Red denotes the displayed maximum, not material failure.
+- Place the active diagrams before the numeric tables. Results and Mohr controls remain reachable at compact desktop, tablet, phone and landscape layouts; retain the split view and full-width view.
+- Retain the validated numerical solvers, signed internal forces, cross-section restrictions and explicit assumptions. Add analytical contour, responsive viewport and bilingual Android/desktop regression checks.
+- Restore Android's reproducible application manifest and use a single version source for the in-app Android badge and About panel.
+
 ## 1.0.1 — stable educational and research release
 
 - Unifies the validated 0.8/0.9 engineering roadmap, bilingual Windows application, contextual Mohr/stress workspace and Python library.
