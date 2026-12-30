@@ -8,7 +8,8 @@
 - The desktop workflow keeps the existing bilingual GUI and engineering views.
 
 Windows x64, .NET Framework 4.8 and Edge WebView2 Runtime are required. The
-private candidate is unsigned; verify the SHA-256 manifest and signature status
-of the published installer separately. The portable native self-test passed;
-installation over an existing user's application was not performed. Results
+release is unsigned; verify the SHA-256 manifest and signature status of the
+published installer separately. The portable native self-test passed. Public
+Windows workflow checks the installer and portable packages in an isolated
+runner before publication. Results
 remain educational/research numerical verification, not safety certification.

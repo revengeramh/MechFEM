@@ -8,14 +8,13 @@
   collision-aware normal-stress labels are preserved.
 
 Universal64: ARM64/x86_64. Legacy32: ARMv7/x86. Android 7.0+ with an updated
-System WebView recommended; no Internet permission. Candidate code 12000.
-Keep the existing 1.1.x production certificate for in-place upgrades; back up
-projects before updating. Users of 1.0.2 or earlier must follow the one-time
-signing migration. The unsigned candidate APKs are not installable updates.
-Production signing and certificate verification are required before publication.
+System WebView recommended; no Internet permission. Version code 12000.
+Both APKs have the same verified production signing certificate as 1.1.1,
+so supported 1.1.x installations can upgrade in place. Back up projects before
+updating. Users of 1.0.2 or earlier must follow the one-time signing migration.
 
 Verification: shared numerical/UI tests, emulated native core acceptance on
 64-bit 16 KB and 32-bit 4 KB builds, and physical Honor 200 confirmation of
 pinch zoom, load-case scrolling and normal-stress display in the private test
-build. The final candidate archives and ABI/16 KB alignment were checked; the
+build. Both signed release archives, ABI/16 KB alignment and certificate continuity were checked; the
 physical test was not performed on every supported device or ABI.
