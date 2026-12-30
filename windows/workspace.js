@@ -8,7 +8,7 @@
   const groups=[
     ["model",T("پروژه","Model"),["photo","ask","recovery","catalog","units","exchange"]],
     ["analysis",T("تحلیل","Analysis"),["space3","buckle","vibrate","loadCases","influence"]],
-    ["advanced",T("پیشرفته","Advanced"),["fatigue","nonlinear","plate","shell"]],
+    ["advanced",T("پیشرفته","Advanced"),["fatigue","nonlinear","plate","shell","analysisConsole"]],
     ["learn",T("آموزش و راهنما","Learn & Help"),["strength","learn","verification"]]
   ];
   const appearance=document.querySelector("body>header .appearance"),supportGroup=document.createElement("div");

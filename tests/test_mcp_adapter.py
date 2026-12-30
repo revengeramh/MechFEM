@@ -28,3 +28,29 @@ def test_local_stdio_protocol():
             result=await client.call_tool('mechfem_analyze',{'request':{'apiVersion':1,'action':'read_file','path':'/etc/passwd'}})
             assert result.is_error
     asyncio.run(exercise())
+
+
+def test_new_operation_discovered_over_mcp():
+    async def exercise():
+        env = {
+            "PYTHONPATH": os.environ.get("PYTHONPATH", str(ROOT / "src")),
+            "OPENBLAS_NUM_THREADS": "1",
+        }
+        params = mcp.StdioServerParameters(
+            command=sys.executable,
+            args=[str(ROOT / "tests/registry_probe_host.py"), "--mcp"],
+            cwd=str(ROOT),
+            env=env,
+        )
+        async with mcp.Client(params, read_timeout_seconds=20) as client:
+            caps = await client.call_tool("mechfem_capabilities")
+            assert not caps.is_error
+            assert "registry_probe" in caps.structured_content["actions"]
+            result = await client.call_tool("mechfem_analyze", {
+                "request": {"apiVersion": 1, "action": "registry_probe",
+                            "force": 120, "area": 0.02}
+            })
+            assert not result.is_error
+            assert result.structured_content["result"] == {"stress": 6000}
+
+    asyncio.run(exercise())

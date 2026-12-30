@@ -92,7 +92,7 @@ Android 7.0+; a maintained System WebView is recommended. The apps are release-s
 ```sh
 python -m pip install mechfem==1.1.1
 # Optional plots
-python -m pip install "mechfem[visualization]==1.1.0"
+python -m pip install "mechfem[visualization]==1.1.1"
 ```
 
 Python 3.9+; NumPy is required, Matplotlib is optional. [Python guide](docs/python.md) · [Examples](examples/) · [Theory](docs/theory.md).
@@ -138,3 +138,8 @@ Selected commercial-solver references were actually run in Abaqus/Standard 2023:
 - [GitHub Discussions](https://github.com/revengeramh/MechFEM/discussions) · [Report reproducible issues](https://github.com/revengeramh/MechFEM/issues) · [Contributing](CONTRIBUTING.md) · [Development roadmap](ROADMAP.md) · [Repository hygiene](docs/repository-hygiene.md) · [MIT License](LICENSE)
 
 **Software Designer & Director:** [AmirMasouD Hadi](https://github.com/revengeramh) · امیرمسعود هادی
+
+### Development architecture
+
+See the [registry-driven operation architecture](docs/operation-architecture.md)
+for the development candidate, compatibility boundaries and extension workflow.

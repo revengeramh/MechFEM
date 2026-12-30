@@ -69,3 +69,7 @@ testpaths = ["tests"]
 
 [tool.setuptools.package-data]
 mechfem = ["studio.html", "catalog.json", "units.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"

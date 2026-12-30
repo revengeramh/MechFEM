@@ -55,3 +55,8 @@ prove structural stability, solution accuracy or fitness for design. See
 
 This is a local interface, not a multi-user hosted API, certified structural
 analysis product, CAD kernel or general-purpose nonlinear continuum solver.
+
+## Development candidate
+
+See the [registry-driven operation architecture](operation-architecture.md)
+for the automatically discovered generic analysis console and field metadata.
