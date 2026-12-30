@@ -2,7 +2,7 @@
 
 All notable changes to MechFEM are documented in this file.
 
-## 1.2.0 - registry-driven architecture and touch navigation (candidate)
+## 1.2.0 - registry-driven architecture and touch navigation
 
 - Register operations in the shared core and expose their metadata and typed inputs through the CLI, API, and generated UI without duplicating per-operation wiring.
 - Organize solver, geometry, exchange, visualization, and core modules by responsibility; retain compatible public imports and existing project files.
