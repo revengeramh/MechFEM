@@ -13,3 +13,28 @@ Report bugs with the software version, OS, steps, expected and actual output, an
 Use the [development roadmap](ROADMAP.md) for planned work and the [downloadable `.mfem` examples](examples/projects/) for reproducible model reports. When a report involves an engineering result, attach the smallest model that reproduces it and identify an independent reference.
 
 Use `src/mechfem` as the sole Python package source and keep platform-specific adapters separate. Generate shared desktop and mobile UI with `python windows/compose.py` and `python android/compose.py`; do not commit generated Android assets. Run the existing browser tests against the composed UI for both platforms.
+
+## Code modularity and formatting
+
+Keep each function focused and prefer early returns to deep nesting.
+Split files by cohesive responsibilities (solver, validation, transport,
+rendering), not an arbitrary number of lines. Use descriptive names and
+keep explanations, docstrings and commit bodies near 72 columns where
+practical. About 20–50 lines per function is a readability cue, not a cap;
+larger cohesive numerical functions or declarative data are acceptable.
+
+Use the repository's formatter (100-character Python line limit):
+
+```sh
+python -m pip install ruff==0.17.8
+ruff format src/mechfem
+ruff format --check src/mechfem
+```
+
+Do not split equations, tables, fixtures or configuration just to meet a
+line-count target. Avoid duplicated solver implementations or action
+lists in adapters. Define new operations in the
+[registry-driven architecture](docs/operation-architecture.md), including
+explicit units, constraints, numerical tests and an independent
+reference. New custom-specific visualization may still require interface
+work; general operation discovery and execution must not.

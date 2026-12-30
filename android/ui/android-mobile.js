@@ -100,6 +100,72 @@
     const note=d.querySelector("small");
     if(note)note.textContent=label("تشخیص آفلاین متن انگلیسی و هندسه روی گوشی انجام می‌شود؛ پیش از حل تمام ابعاد و بارها را بررسی کنید. تشخیص آنلاین در این نسخه فعال نیست.","English text and geometry are scanned on-device. Verify every dimension and load before solving. Online vision is not enabled in this build.");
   };
+  // A two-finger gesture changes only the sketch viewport. Keep it separate
+  // from page scrolling and from the existing single-finger drawing tools.
+  const sketchStage=$id("stage"), sketchBoard=$id("board");
+  const contacts=new Map();
+  let multiTouch=false, previousPinch=null;
+  function pinchGeometry(){
+    const pair=[...contacts.values()].slice(0,2);
+    if(pair.length!==2)return null;
+    const r=sketchBoard.getBoundingClientRect();
+    return {
+      x:(pair[0].x+pair[1].x)/2-r.left,
+      y:(pair[0].y+pair[1].y)/2-r.top,
+      distance:Math.hypot(pair[0].x-pair[1].x,pair[0].y-pair[1].y)
+    };
+  }
+  function consumeTouch(e){e.preventDefault();e.stopImmediatePropagation();}
+  function cancelSketchGesture(){
+    window.sketchWorkspace?.cancelPan();
+    window.draft?.cancelGesture();
+    sketchBoard.onpointercancel?.();
+  }
+  function captureTouch(id){
+    try{sketchStage.setPointerCapture(id);}catch{
+      // A pointer may have already ended when the OS cancels a gesture.
+    }
+  }
+  document.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="touch"||!sketchBoard.contains(e.target))return;
+    contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(contacts.size<2&&!multiTouch)return;
+    consumeTouch(e);
+    if(!multiTouch){multiTouch=true;cancelSketchGesture();}
+    for(const id of contacts.keys())captureTouch(id);
+    previousPinch=pinchGeometry();
+  },{capture:true,passive:false});
+  document.addEventListener("pointermove",e=>{
+    if(!contacts.has(e.pointerId))return;
+    contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(!multiTouch)return;
+    consumeTouch(e);
+    const next=pinchGeometry(), old=previousPinch;
+    previousPinch=next;
+    if(!old||!next||old.distance<4||next.distance<4||!Number.isFinite(z)||z<=0)return;
+    const scale=Math.max(0.00001,Math.min(1e5,z*next.distance/old.distance));
+    const factor=scale/z;
+    // Keep the model-space point under the moving midpoint fixed.
+    ox=next.x+(ox-old.x)*factor;
+    oy=next.y+(oy-old.y)*factor;
+    z=scale;
+    draw();
+  },{capture:true,passive:false});
+  function finishTouch(e){
+    if(!contacts.has(e.pointerId))return;
+    contacts.delete(e.pointerId);
+    if(!multiTouch)return;
+    consumeTouch(e);
+    previousPinch=pinchGeometry();
+    // Never let the remaining finger create, split or move an entity.
+    if(!contacts.size){multiTouch=false;previousPinch=null;}
+  }
+  document.addEventListener("pointerup",finishTouch,{capture:true,passive:false});
+  document.addEventListener("pointercancel",finishTouch,{capture:true,passive:false});
+  window.addEventListener("blur",()=>{
+    if(contacts.size)cancelSketchGesture();
+    contacts.clear();multiTouch=false;previousPinch=null;
+  });
   // A thumb-friendly local navigation strip, without changing solver callbacks.
   // Keep the result controls in two independently pannable rows. The
   // active item stays in sight without moving the vertical page.

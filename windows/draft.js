@@ -577,6 +577,7 @@ window.draft = (() => {
   return {
     sync,
     reset,
+    cancelGesture: () => { box = null; menu.hidden = true; },
     changed,
     context,
     constrain,

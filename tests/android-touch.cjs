@@ -132,3 +132,44 @@ test("Android legacy WebView built-in compatibility keeps load table usable",asy
   assert.deepEqual(cloned,[3,1,true]);await p.click("#lcRun");assert.ok(await p.locator("#lcOutput").evaluate(e=>e.textContent.length>10));
  }finally{await b.close()}
 });
+
+/* Pinch is a viewport operation, including when a drawing tool is active. */
+for(const [width,height,file] of [[393,873,"english.html"],[360,640,"studio.html"],[844,390,"english.html"]])
+test("Android sketch pinch preserves geometry and undo history "+width+"x"+height,async()=>{
+ const b=await launchBrowser();
+ try{
+  const p=await b.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+  const errors=[];p.on("pageerror",e=>errors.push(e.message));await p.addInitScript(stub);
+  await p.goto(pathToFileURL(path.resolve(__dirname,"../dist/Android/assets/ui/"+file)).href);
+  await p.click("#begin");
+  await p.evaluate(()=>{replace(model("beam",[node(0,0,1),node(2,0,0,0,-10),node(4,0,2)],[bar(0,1),bar(1,2)]));document.querySelector("#mobileSketch").click()});
+  await p.locator("#board").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));await p.waitForTimeout(300);
+  const c=await p.context().newCDPSession(p),r=await p.locator("#board").boundingBox();
+  const x=r.x+r.width/2,y=Math.max(r.y+15,Math.min(r.y+r.height/2,height-100));
+  const touch=async(type,points)=>{await c.send("Input.dispatchTouchEvent",{type,touchPoints:points.map(([x,y,id])=>({x:Math.round(x),y:Math.round(y),id}))});await p.waitForTimeout(35)};
+  const state=()=>p.evaluate(()=>({z,ox,oy,m:JSON.stringify(m),history:historyStack.length,redo:redoStack.length,scroll:scrollY}));
+  for(const name of ["select","line","split"]){
+   await p.evaluate(name=>{setTool(name);fit();draw()},name);
+   const a=await state(),d=22;
+   await touch("touchStart",[[x-d,y,1]]);
+   await touch("touchStart",[[x-d,y,1],[x+d,y,2]]);
+   for(let i=1;i<=5;i++)await touch("touchMove",[[x-d-i*5,y,1],[x+d+i*5,y,2]]);
+   const out=await state();
+   assert.ok(out.z>a.z*1.8);assert.equal(out.m,a.m);assert.equal(out.history,a.history);assert.equal(out.redo,a.redo);assert.equal(out.scroll,a.scroll);
+   const rx=x-r.x,ry=y-r.y;
+   assert.ok(Math.abs((rx-a.ox)/a.z-(rx-out.ox)/out.z)<.04);
+   assert.ok(Math.abs((ry-a.oy)/a.z-(ry-out.oy)/out.z)<.04);
+   for(let i=1;i<=5;i++)await touch("touchMove",[[x-d-25+i*5,y,1],[x+d+25-i*5,y,2]]);
+   assert.ok((await state()).z<out.z*.62);
+   await touch("touchEnd",[[x-d,y,1]]);await touch("touchMove",[[x-d+12,y-10,1]]);await touch("touchEnd",[]);
+   const end=await state();assert.equal(end.m,a.m);assert.equal(end.history,a.history);
+  }
+  await p.evaluate(()=>{setTool("select");fit();draw()});
+  const old=await state();await p.evaluate(()=>document.querySelector("#plus").click());assert.ok((await state()).z>old.z);
+  await p.evaluate(()=>document.querySelector("#minus").click());assert.ok(Math.abs((await state()).z-old.z)<1e-8);
+  await p.evaluate(()=>{setTool("line");fit();draw()});const before=await state();
+  await touch("touchStart",[[r.x+r.width*.3,y-8,7]]);await touch("touchMove",[[r.x+r.width*.7,y-8,7]]);await touch("touchEnd",[]);
+  assert.notEqual((await state()).m,before.m,"Single finger drawing must still work");
+  assert.deepEqual(errors,[]);
+ }finally{await b.close()}
+});

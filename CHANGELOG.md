@@ -2,6 +2,14 @@
 
 All notable changes to MechFEM are documented in this file.
 
+## 1.2.0 - registry-driven architecture and touch navigation
+
+- Register operations in the shared core and expose their metadata and typed inputs through the CLI, API, and generated UI without duplicating per-operation wiring.
+- Organize solver, geometry, exchange, visualization, and core modules by responsibility; retain compatible public imports and existing project files.
+- Add a generated analysis console, operation catalogue, and cross-interface numerical equivalence checks.
+- Support two-finger pinch zoom and midpoint panning in Android Sketch without changing geometry, undo history, or existing zoom buttons. Preserve single-finger drawing and selection.
+- Confirm the existing load-table scrolling and normal-stress view on a physical Honor 200.
+
 ## 1.1.1 - mobile usability and responsive motion
 
 - Restore touch scrolling on results, dialogs and wide tables.

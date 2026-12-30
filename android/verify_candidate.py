@@ -7,6 +7,14 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def canonical_source_stems():
+    package = ROOT / "src/mechfem"
+    return ("mobile_engine", *(
+        "mechfem/" + p.relative_to(package).with_suffix("").as_posix()
+        for p in sorted(package.rglob("*.py"))
+    ))
+
+
 def verify(apk, variant, generated=None):
     expected_abis = {"universal64": {"arm64-v8a", "x86_64"}, "legacy32": {"armeabi-v7a", "x86"}}[variant]
     generated = Path(generated or ROOT / "dist/Android/assets")
@@ -32,7 +40,7 @@ def verify(apk, variant, generated=None):
             raise ValueError("Chaquopy application source archive not found")
         with zipfile.ZipFile(io.BytesIO(archive.read(source))) as nested:
             entries = set(nested.namelist())
-            for stem in ('mobile_engine','mechfem/__init__','mechfem/_bridge','mechfem/_linalg','mechfem/mesh','mechfem/analysis','mechfem/beam','mechfem/project','mechfem/verification','mechfem/verification_cases'):
+            for stem in canonical_source_stems():
                 if not any(stem+suffix in entries for suffix in ('.py','.pyc')):
                     raise ValueError(f"Canonical source missing from APK: {stem}")
     return len(assets), sorted(abis)

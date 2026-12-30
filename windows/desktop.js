@@ -476,12 +476,13 @@ bridge?.addEventListener("message", (e) => {
       "برای دقت کافی زمان کوتاه‌تری انتخاب کنید.",
       "Reduce duration to keep adequate time resolution.",
     ),
+    analysis: T("درخواست تحلیل معتبر نیست.", "Invalid analysis request."),
     invalid: T(
       "پایداری، قیود، جرم و میرایی را بررسی کنید. در تشدید از میرایی مثبت استفاده کنید.",
       "Check stability, restraints, mass and damping. Use positive damping at resonance.",
     ),
   };
-  if (e.data.error) request.reject(Object.assign(Error((errors[e.data.error] || errors.invalid)+(["dxf","abaqus"].includes(e.data.error)&&typeof e.data.detail==="string"?" "+e.data.detail:"")),{code:e.data.error}));
+  if (e.data.error) request.reject(Object.assign(Error((errors[e.data.error] || errors.invalid)+(["dxf","abaqus","analysis"].includes(e.data.error)&&typeof e.data.detail==="string"?" "+e.data.detail:"")),{code:e.data.error}));
   else request.resolve(e.data);
 });
 function modeShape(data) {
