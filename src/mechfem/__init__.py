@@ -58,8 +58,14 @@ from .damping import (
 )
 
 __all__ = [
-    "run_analysis", "describe_api", "validate_model",
-    "Mesh", "line_mesh", "rectangular_mesh", "cylindrical_surface_mesh", "folded_surface_mesh",
+    "run_analysis",
+    "describe_api",
+    "validate_model",
+    "Mesh",
+    "line_mesh",
+    "rectangular_mesh",
+    "cylindrical_surface_mesh",
+    "folded_surface_mesh",
     "solve_space",
     "solve_load_combinations",
     "beam_influence",
@@ -114,24 +120,27 @@ __all__ = [
     "calculate_rayleigh_coefficients_from_modes",
 ]
 
-try:
-    from .visualization import (
-        plot_beam_deformation,
-        plot_truss_axial_forces,
-        plot_truss_stresses,
-        plot_frame_deformation,
-        plot_truss_mode_shape,
-        plot_frame_mode_shape,
-    )
-except ModuleNotFoundError as exc:
-    if exc.name != "matplotlib":
-        raise
-else:
-    __all__.extend([
-        "plot_beam_deformation",
-        "plot_truss_axial_forces",
-        "plot_truss_stresses",
-        "plot_frame_deformation",
-        "plot_truss_mode_shape",
-        "plot_frame_mode_shape",
-    ])
+# Plotting is an optional UI concern. Do not initialize Matplotlib when
+# running the headless calculation API or a native numerical worker.
+from importlib.util import find_spec
+
+_PLOT_EXPORTS = (
+    "plot_beam_deformation",
+    "plot_truss_axial_forces",
+    "plot_truss_stresses",
+    "plot_frame_deformation",
+    "plot_truss_mode_shape",
+    "plot_frame_mode_shape",
+)
+if find_spec("matplotlib") is not None:
+    __all__.extend(_PLOT_EXPORTS)
+
+
+def __getattr__(name):
+    if name not in _PLOT_EXPORTS or find_spec("matplotlib") is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from . import visualization
+
+    value = getattr(visualization, name)
+    globals()[name] = value
+    return value

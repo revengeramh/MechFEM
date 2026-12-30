@@ -8,7 +8,7 @@
   const groups=[
     ["model",T("پروژه","Model"),["photo","ask","recovery","catalog","units","exchange"]],
     ["analysis",T("تحلیل","Analysis"),["space3","buckle","vibrate","loadCases","influence"]],
-    ["advanced",T("پیشرفته","Advanced"),["fatigue","nonlinear","plate","shell"]],
+    ["advanced",T("پیشرفته","Advanced"),["fatigue","nonlinear","plate","shell","analysisConsole"]],
     ["learn",T("آموزش و راهنما","Learn & Help"),["strength","learn","verification"]]
   ];
   const appearance=document.querySelector("body>header .appearance"),supportGroup=document.createElement("div");
@@ -176,7 +176,9 @@
     // Keep the model-space point at the center fixed, preserving user zoom.
     ox+=(width-W)/2;oy+=(height-H)/2;W=width;H=height;draw();
   }
-  window.sketchWorkspace={resize,onDraw:updateReadout};
+  window.sketchWorkspace={resize,onDraw:updateReadout,cancelPan:()=>{
+    dragPan=null;stage.classList.remove("panning");
+  }};
   new ResizeObserver(()=>resize()).observe(stage);
   window.onresize=resize;
   updateReadout();

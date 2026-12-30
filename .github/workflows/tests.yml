@@ -10,6 +10,16 @@ permissions:
   contents: read
 
 jobs:
+  source-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.8
+      - run: ruff format --check src/mechfem
+
   test:
     runs-on: ubuntu-22.04
 
@@ -64,7 +74,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs tests/project-format.test.cjs
+      - run: node --test tests/studio.test.cjs tests/photo.test.cjs tests/strength.test.cjs tests/academy.test.cjs tests/project-format.test.cjs tests/analysis-console.test.cjs
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -92,7 +102,7 @@ jobs:
       - run: python windows/compose.py
       - run: python android/compose.py
       - run: npm install --no-save --package-lock=false playwright-core@1.66.1
-      - run: node --test --test-concurrency=1 tests/appearance.cjs tests/draft.cjs tests/learning.cjs tests/stress-contour.cjs tests/result-viewport.cjs tests/android-touch.cjs tests/linux-browser.cjs tests/pwa-browser.cjs tests/verification-browser.cjs tests/studio-sketch.cjs
+      - run: node --test --test-concurrency=1 tests/appearance.cjs tests/draft.cjs tests/learning.cjs tests/stress-contour.cjs tests/result-viewport.cjs tests/android-touch.cjs tests/linux-browser.cjs tests/pwa-browser.cjs tests/verification-browser.cjs tests/studio-sketch.cjs tests/analysis-console-browser.cjs
         env:
           MECHFEM_SCREENSHOTS: dist/ui-review
           PYTHON: python

@@ -31,6 +31,18 @@ The four historical captures are archived at the published 1.0.2 tag; they illus
 
 The 1.1.0 desktop workspace uses rounded capsule controls, subtle translucent toolbars and responsive motion feedback without changing solved values or the clarity of engineering diagrams.
 
+## 1.2.0 development candidate
+
+The new architecture registers each analysis operation in one core catalogue,
+exposes the same typed metadata through CLI/API, and generates its interactive
+analysis controls from the catalogue. The solver, geometry, exchange and
+visualization modules are arranged by responsibility. Existing public imports
+and project files remain compatible. Android Sketch now supports two-finger
+pinch zoom without editing model geometry. See the [development history](CHANGELOG.md)
+and [API documentation](docs/api.md).
+
+The download links above still point to the last published release (1.1.1).
+
 ## What's new in 1.1.1
 
 The maintenance release improves Android touch scrolling from numeric fields and wide tables, compact rounded result controls, readable mobile stress labels, and older System WebView compatibility. Desktop menu motion is shorter (1.2× the initial timing); the numerical core and project format are unchanged. See [Android release notes](releases/android-v1.1.1.md) and [Windows release notes](releases/windows-v1.1.1.md).
@@ -92,7 +104,7 @@ Android 7.0+; a maintained System WebView is recommended. The apps are release-s
 ```sh
 python -m pip install mechfem==1.1.1
 # Optional plots
-python -m pip install "mechfem[visualization]==1.1.0"
+python -m pip install "mechfem[visualization]==1.1.1"
 ```
 
 Python 3.9+; NumPy is required, Matplotlib is optional. [Python guide](docs/python.md) · [Examples](examples/) · [Theory](docs/theory.md).
@@ -138,3 +150,8 @@ Selected commercial-solver references were actually run in Abaqus/Standard 2023:
 - [GitHub Discussions](https://github.com/revengeramh/MechFEM/discussions) · [Report reproducible issues](https://github.com/revengeramh/MechFEM/issues) · [Contributing](CONTRIBUTING.md) · [Development roadmap](ROADMAP.md) · [Repository hygiene](docs/repository-hygiene.md) · [MIT License](LICENSE)
 
 **Software Designer & Director:** [AmirMasouD Hadi](https://github.com/revengeramh) · امیرمسعود هادی
+
+### Development architecture
+
+See the [registry-driven operation architecture](docs/operation-architecture.md)
+for the development candidate, compatibility boundaries and extension workflow.

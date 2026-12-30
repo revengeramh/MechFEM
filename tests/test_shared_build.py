@@ -133,7 +133,8 @@ def test_apk_verifier_rejects_missing_shared_module(composed,tmp_path):
             for abi in ('arm64-v8a','x86_64'):archive.writestr('lib/'+abi+'/python.so',b'unit-test-only')
             inner=io.BytesIO()
             with zipfile.ZipFile(inner,'w') as nested:
-                for name in ('mobile_engine','mechfem/__init__','mechfem/beam','mechfem/_linalg','mechfem/mesh','mechfem/analysis','mechfem/project','mechfem/verification','mechfem/verification_cases')+ (('mechfem/_bridge',) if include_bridge else ()):
+                for name in verifier.canonical_source_stems():
+                    if not include_bridge and name == 'mechfem/core/registry': continue
                     nested.writestr(name+'.pyc',b'unit-test-only')
             archive.writestr('assets/chaquopy/app.imy',inner.getvalue())
     make(True)
