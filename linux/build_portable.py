@@ -61,6 +61,7 @@ def elf_requirements(directory):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True,help="New output directory (must not exist)")
+    parser.add_argument("--private", action="store_true", help="Mark a private development build; not a public release")
     args=parser.parse_args(argv)
     output=args.output.resolve()
     if platform.system()!="Linux" or platform.machine()!="x86_64":
@@ -104,11 +105,15 @@ def main(argv=None):
                              ". This is a necessary condition, not a distribution support guarantee. See ELF-REQUIREMENTS.json.\n")
         shutil.copyfile(ROOT/"linux/Start-MechFEM.sh",staged/"Start-MechFEM.sh")
         (staged/"Start-MechFEM.sh").chmod(0o755)
-        metadata={"snapshot":"1.1.0","platform":platform.platform(),"machine":platform.machine(),
+        version = re.search(r'^version\s*=\s*"([^"]+)"\s*$', (ROOT/"pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE).group(1)
+        metadata={"snapshot":version + ("-architecture-private" if args.private else ""),"platform":platform.platform(),"machine":platform.machine(),
                   "python":platform.python_version(),"numpy":md.version("numpy"),
                   "pyinstaller":md.version("pyinstaller"),"libc":platform.libc_ver(),
-                  "uiFiles":len(list(ui.iterdir())),"public":True}
+                  "uiFiles":len(list(ui.iterdir())),"public":not args.private}
         (staged/"BUILD-INFO.json").write_text(json.dumps(metadata,indent=2)+"\n")
+        if args.private:
+            with (staged/"README.md").open("a",encoding="utf-8") as stream:
+                stream.write("\n**PRIVATE TEST BUILD.** Not a public release or installer.\n")
         (staged/"SHA256SUMS").write_text("".join(
             digest(p)+"  "+str(p.relative_to(staged))+"\n"
             for p in sorted(staged.rglob("*")) if p.is_file() and p.name!="SHA256SUMS"))

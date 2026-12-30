@@ -6,9 +6,10 @@ const path=require("node:path");
 
 test("Local web/PWA discovers core operations and solves through generated fields", async()=>{
     const root=path.resolve(__dirname,"..");
-    const child=spawn(process.env.PYTHON||"python3",
-        [path.join(root,"tests/registry_probe_host.py"),"--port","0","--no-browser"],
-        {cwd:root,env:process.env});
+    const portable=process.env.MECHFEM_PORTABLE_EXECUTABLE;
+    const child=spawn(portable||process.env.PYTHON||"python3",
+        [...(portable?[]:[path.join(root,"tests/registry_probe_host.py")]),"--port","0","--no-browser"],
+        {cwd:portable?path.dirname(portable):root,env:portable?{HOME:"/tmp",PATH:"/usr/bin:/bin",LANG:"C.UTF-8"}:process.env});
     let browser;
     try {
         const origin=await new Promise((resolve,reject)=>{
@@ -29,7 +30,7 @@ test("Local web/PWA discovers core operations and solves through generated field
             await page.click('[data-cad-tab="advanced"]');
             await page.click("#analysisConsole");
             await page.waitForSelector("#analysisAction");
-            assert.equal(await page.locator("#analysisAction option").count(),24);
+            assert.equal(await page.locator("#analysisAction option").count(),portable?23:24);
             await page.selectOption("#analysisAction","mesh_line");
             await page.fill('[data-parameter="length"]',"3");
             await page.fill('[data-parameter="nx"]',"3");
@@ -46,13 +47,15 @@ test("Local web/PWA discovers core operations and solves through generated field
             await page.click("#analysisConsoleRun");
             await page.waitForFunction(()=>document.querySelector("#analysisConsoleResult").textContent.includes('"mesh_rectangle"'));
             assert.equal(JSON.parse(await page.locator("#analysisConsoleResult").textContent()).result.elements.length,6);
-            // Only the test host registered this operation. No JavaScript form was added.
-            await page.selectOption("#analysisAction","registry_probe");
-            await page.fill('[data-parameter="force"]',"120");
-            await page.fill('[data-parameter="area"]',"0.02");
-            await page.click("#analysisConsoleRun");
-            await page.waitForFunction(()=>document.querySelector("#analysisConsoleResult").textContent.includes('"registry_probe"'));
-            assert.equal(JSON.parse(await page.locator("#analysisConsoleResult").textContent()).result.stress,6000);
+            if(!portable){
+                // Only the test host registered this operation. No JavaScript form was added.
+                await page.selectOption("#analysisAction","registry_probe");
+                await page.fill('[data-parameter="force"]',"120");
+                await page.fill('[data-parameter="area"]',"0.02");
+                await page.click("#analysisConsoleRun");
+                await page.waitForFunction(()=>document.querySelector("#analysisConsoleResult").textContent.includes('"registry_probe"'));
+                assert.equal(JSON.parse(await page.locator("#analysisConsoleResult").textContent()).result.stress,6000);
+            }
             assert.deepEqual(errors,[]);
             await page.close();
         }
