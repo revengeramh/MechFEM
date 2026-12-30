@@ -1176,9 +1176,14 @@
           fail(err.message);
         }
       }
-      let stroke = null;
+      let stroke = null, touchSplit = null, touchSelection = null;
+      function mobileTouch(e) {
+        return e.pointerType === "touch" && document.body.classList.contains("android-app");
+      }
       function setTool(t) {
         stroke = null;
+        touchSplit = null;
+        touchSelection = null;
         tool = t;
         start = null;
         drag = null;
@@ -1301,11 +1306,22 @@
         if (tool === "line") {
           stroke = p;
           svg.setPointerCapture(e.pointerId);
-          place(p, e.shiftKey);
+          // A second finger can begin a pinch before the first finger lifts.
+          // Do not create geometry until a single mobile touch has completed.
+          if (!mobileTouch(e)) place(p, e.shiftKey);
           return;
         }
         if (tool === "split") {
-          if (edge) split(...edge);
+          if (mobileTouch(e)) {
+            touchSplit = edge ? {edge, p} : null;
+            svg.setPointerCapture(e.pointerId);
+          } else if (edge) split(...edge);
+          return;
+        }
+        if (mobileTouch(e)) {
+          touchSelection = i >= 0 ? ["n", i] : edge ? ["e", edge[0]] : null;
+          if (i >= 0) drag = [i, p];
+          if (touchSelection) svg.setPointerCapture(e.pointerId);
           return;
         }
         if (i >= 0) {
@@ -1336,22 +1352,38 @@
         }
       };
       svg.onpointerup = (e) => {
+        if (touchSplit && tool === "split") {
+          const pending = touchSplit;
+          touchSplit = null;
+          if (dist(pending.p, eventPos(e)) <= 10) split(...pending.edge);
+          return;
+        }
         if (stroke && tool === "line") {
           const origin = stroke;
           stroke = null;
           const p = eventPos(e);
+          if (mobileTouch(e)) place(origin, e.shiftKey);
           if (dist(origin, p) > 6 && start !== null && p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H)
             place(p, e.shiftKey);
           return;
         }
-        if (!drag) return;
+        const selectedByTouch = touchSelection;
+        touchSelection = null;
+        if (selectedByTouch) sel = selectedByTouch;
+        if (!drag) {
+          if (selectedByTouch) { inspector(); draw(); results(); }
+          return;
+        }
         const [i, p] = drag;
         drag = null;
         if (dist(p, eventPos(e)) > 5) update(() => m.nodes[i].splice(0, 2, ...world(eventPos(e))));
+        else if (selectedByTouch) { inspector(); draw(); results(); }
         else draw();
       };
       svg.onpointercancel = () => {
         stroke = null;
+        touchSplit = null;
+        touchSelection = null;
         drag = null;
         draw();
       };
