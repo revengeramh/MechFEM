@@ -176,7 +176,9 @@
     // Keep the model-space point at the center fixed, preserving user zoom.
     ox+=(width-W)/2;oy+=(height-H)/2;W=width;H=height;draw();
   }
-  window.sketchWorkspace={resize,onDraw:updateReadout};
+  window.sketchWorkspace={resize,onDraw:updateReadout,cancelPan:()=>{
+    dragPan=null;stage.classList.remove("panning");
+  }};
   new ResizeObserver(()=>resize()).observe(stage);
   window.onresize=resize;
   updateReadout();

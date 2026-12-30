@@ -1,4 +1,4 @@
-# MechFEM Linux x86_64 portable — 1.1.1
+# MechFEM Linux x86_64 portable — 1.2.0
 
 This is a portable local-browser/PWA host with Python and NumPy bundled.
 No system Python installation or internet connection is necessary to run the
