@@ -55,6 +55,39 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 @media(min-width:901px){#workspace-demo{grid-template-columns:32% 64%;gap:4%}#workspace-demo .wide-screen{width:100%;max-width:100%}#workspace-demo .screen video{width:100%;aspect-ratio:16/9;height:auto;max-height:none;object-fit:contain}}
 @media(max-width:900px){#workspace-demo{grid-template-columns:100%}#workspace-demo .screen video{aspect-ratio:16/9}}
 </style>
+<style id="native-mobile-scroll">
+/* Touch users keep the cinematic colors and live simulation, but the
+   document moves naturally instead of holding a full-screen sticky stage
+   across more than seven viewport heights. */
+@media(max-width:900px), (hover:none) and (pointer:coarse){
+ html{scroll-behavior:auto;scroll-padding-top:64px}
+ #journey{height:auto}
+ #journey .stop{top:0}
+ #journey .stage{position:relative;top:auto;min-height:0;height:auto;display:flex;flex-direction:column;gap:14px;padding:83px 5.5% 30px;isolation:isolate}
+ #journey .stage #copy,#journey .stage .track,#journey .stage .live-visual,#journey .stage .panel{position:relative;inset:auto;width:100%;max-width:none;transform:none}
+ #copy{order:0}
+ .stage .track a,.stage button,.stage a{touch-action:manipulation}
+ #copy p{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:14px;line-height:1.45}
+ #copy h1{font-size:clamp(36px,10.2vw,62px)}
+ .stage .track{order:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:stretch;letter-spacing:0;font-size:10px}
+ .stage .track a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;white-space:normal;padding:6px 2px;border:1px solid #ffffff20;border-radius:10px;background:#0d1420a8;line-height:1.25}
+ .stage .track a.current{border-color:#ffbf88a0;background:#ffbf8820}
+ .stage .track i{top:0;max-width:100%;height:2px;box-shadow:none}
+ .stage .live-visual{order:2;padding:12px;backdrop-filter:blur(6px)}
+ #live-model-svg{max-height:none;aspect-ratio:800/340;width:100%;height:auto}
+ .stage .panel{order:3;padding:14px;backdrop-filter:blur(6px)}
+ .panel #assumption{display:block}
+ .panel input[type=range],.detail-controls input[type=range]{touch-action:pan-y;min-height:32px;margin:4px 0}
+ .model-controls button{min-height:40px;min-width:40px}
+ .panel .model-controls small{display:block;flex:1}
+ .response-metrics small{font-size:10px}
+ .response-metrics b{font-size:11px}
+ .stage .grid,.stage canvas{pointer-events:none}
+ header{backdrop-filter:blur(4px)}
+ .screen:before{animation:mobile-glow 5s ease-in-out infinite alternate;box-shadow:0 0 80px 25px #795fb55c}
+ @keyframes mobile-glow{from{opacity:.6;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+}
+</style>
 <body>
 <div class="intro">MechFEM <span>1.1.1</span></div><div id="ring"></div><div id="dot"></div>
 <header><a class="brand" href="#bridge"><img src="assets/image-1.gif" alt="">MechFEM</a><nav><a href="#bridge">Live lab</a><a href="#film">Films</a><a href="#tools">Features</a><a href="#docs">Docs</a><a href="#contact">Contact</a></nav><a class="header-github" href="https://github.com/revengeramh/MechFEM" aria-label="View source on GitHub" title="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.28-1.68-1.68-1.68-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.28 5.69.42.36.78 1.06.78 2.14v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7"/></svg><span>GitHub</span></a><button id="motion" aria-label="Pause motion">Ⅱ</button><a class="cta" href="#get">Download ↓</a><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
@@ -110,7 +143,7 @@ const model=truss()
 function result(i,x){return [Math.abs(model.u[9])*1000*x,x*1000*8/(3*2e11*8e-6)*1000,(x*Math.PI/4)**2*Math.sqrt(2e11*8e-6/(7850*.01))/(2*Math.PI),x*1000*2*.05/8e-6/1e6][i]}
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],cv=$('#scene'),ctx=cv.getContext('2d'),gl=$('#wave').getContext('webgl'),pi=Math.PI
-let W,H,mobile,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,mx=0,my=0,rx=0,ry=0,active=-1,P=0,dirty=true,last=0,program
+let W,H,mobile,mobileIndex=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,mx=0,my=0,rx=0,ry=0,active=-1,P=0,dirty=true,last=0,program
 if(gl){
 function shader(kind,src){let s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);return s}
 program=gl.createProgram()
@@ -239,7 +272,7 @@ gl.linkProgram(program);gl.useProgram(program)
 let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
 let a=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
 }
-function resize(){W=cv.clientWidth;H=cv.clientHeight;mobile=W<=900;let d=Math.min(devicePixelRatio,1.8);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);if(gl){gl.canvas.width=W*.55;gl.canvas.height=H*.55;gl.viewport(0,0,gl.canvas.width,gl.canvas.height)}dirty=true}
+function resize(){let w=cv.clientWidth,h=cv.clientHeight,isMobile=matchMedia('(max-width:900px), (hover:none) and (pointer:coarse)').matches;if(!w||!h||w===W&&h===H&&isMobile===mobile)return;W=w;H=h;mobile=isMobile;let d=mobile?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,1.8);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);if(gl){let q=mobile?Math.min(.55,420/W,750/H):.55;gl.canvas.width=Math.max(1,Math.round(W*q));gl.canvas.height=Math.max(1,Math.round(H*q));gl.viewport(0,0,gl.canvas.width,gl.canvas.height)}dirty=true}
 resize();addEventListener('resize',resize)
 const sparks=Array.from({length:450},()=>[Math.random(),Math.random(),Math.random(),Math.random()*pi*2])
 function render(){
@@ -287,7 +320,7 @@ if(node){ctx.beginPath();ctx.arc(a[0],a[1],r,0,2*pi);ctx.fillStyle=c;ctx.fill();
 ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineWidth=r;ctx.strokeStyle=c;ctx.stroke()
 if(active===0&&r>.12*scale){ctx.strokeStyle='#fff9ce90';ctx.lineWidth=r*.32;ctx.stroke()}}
 }
-function loop(now){requestAnimationFrame(loop);if((paused&&!dirty)||scrollY>$('#journey').offsetHeight-H+2||now-last<28)return
+function loop(now){requestAnimationFrame(loop);if(document.hidden||(paused&&!dirty)||scrollY>$('#journey').offsetHeight-(mobile?0:H)+2||now-last<(mobile?36:28))return
 if(!paused)t+=Math.min(.06,(now-last)/1000);last=now;rx+=(mx-rx)*.1;ry+=(my-ry)*.1;dirty=false;render()}
 addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5})
 
@@ -299,14 +332,14 @@ const cases=[
 ['Vibration','Choose a bending mode of a simply supported beam. Count the stationary points between the supports.','Mode number',1,5,2,'','Natural frequency','Hz','L 4 m · EI 1.6 MN·m² · 78.5 kg/m · normalized mode playback'],
 ['Bending stress','Explore signed normal stress through the depth of a fixed beam. Tension and compression are shown separately.','Tip load',0,10,8,'kN','Peak stress magnitude','MPa','L 2 m · I = 8 × 10⁻⁶ m⁴ · c = 50 mm · analytical stress field']]
 const slider=$('#slider'),video=$('video')
-function play(){video.scrollIntoView({block:'center',behavior:paused?'instant':'smooth'});video.play().catch(()=>{})}
+function play(){video.scrollIntoView({block:'center',behavior:paused||mobile?'instant':'smooth'});video.play().catch(()=>{})}
 $('.play').onclick=play
 function change(){let c=cases[active],x=+slider.value;c[5]=x;$('#value').value=x+' '+c[6];window.drawEngineering?.();dirty=true}
 slider.oninput=change
 function update(){
-P=Math.min(1,Math.max(0,scrollY/($('#stress').getBoundingClientRect().top+scrollY)))
-let index=Math.round(P*4);dirty=true
-all('.track a').forEach((a,i)=>{a.classList.toggle('current',i===index);a.firstChild.style.width=(Math.max(0,Math.min(1,P*4-i+.5))*100)+'%'})
+P=mobile?mobileIndex/4:Math.min(1,Math.max(0,scrollY/($('#stress').getBoundingClientRect().top+scrollY)))
+let index=mobile?mobileIndex:Math.round(P*4);dirty=true
+all('.track a').forEach((a,i)=>{a.classList.toggle('current',i===index);if(i===index)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');a.firstChild.style.width=(Math.max(0,Math.min(1,P*4-i+.5))*100)+'%'})
 if(active===index)return;active=index;document.body.classList.toggle("stress-active",index===4)
 let c=cases[index]
 $('#copy').innerHTML='<label>0'+(index+1)+' / 05 &nbsp; · &nbsp; '+(index?'Live mechanics lab':'Open source &nbsp; · &nbsp; v1.1.1')+'</label><h1>'+c[0].split(' ').map((word,w)=>'<span class="title-word">'+[...word].map((a,i)=>'<span style="--n:'+(i+w*7)+'">'+a+'</span>').join('')+'</span>').join(' ')+'</h1><p>'+c[1]+'</p><div class="actions"><a class="cta" href="#get">Get MechFEM ↓</a><button class="ghost">▶ &nbsp; Watch film</button></div>'
@@ -314,12 +347,19 @@ $('.ghost').onclick=play
 slider.min=c[3];slider.max=c[4];slider.value=c[5]
 $('#quantity').textContent=c[2];$('#metric').textContent=c[7];$('#assumption').textContent=c[9];change()
 }
-function pause(){document.documentElement.style.scrollBehavior=paused?'auto':'smooth';document.body.classList.toggle('paused',paused);$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',paused?'Resume motion':'Pause motion');dirty=true}
+function pause(){document.documentElement.style.scrollBehavior=paused||mobile?'auto':'smooth';document.body.classList.toggle('paused',paused);$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',paused?'Resume motion':'Pause motion');dirty=true}
 $('#motion').onclick=()=>{paused=!paused;pause()}
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 $('header').addEventListener('click',e=>{if(e.target.closest('a')){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}})
 all('.copy').forEach(b=>b.onclick=async()=>{let el=b.closest('.item,.code').querySelector('code');try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1800)})
-pause();update();addEventListener('scroll',update,{passive:true});addEventListener('resize',update);requestAnimationFrame(loop)
+const modelHashes=['#bridge','#beam','#simple','#mode','#stress'];
+function selectHash(){const i=modelHashes.indexOf(location.hash);if(mobile&&i>=0){mobileIndex=i;update()}}
+if(mobile&&modelHashes.includes(location.hash))mobileIndex=modelHashes.indexOf(location.hash)
+all('a').forEach(a=>{const i=modelHashes.indexOf(a.getAttribute('href'));if(i<0)return;a.addEventListener('click',e=>{if(!mobile)return;mobileIndex=i;update();if(a.closest('.track'))e.preventDefault()})})
+addEventListener('hashchange',selectHash);
+pause();update();addEventListener('scroll',()=>{if(!mobile)update()},{passive:true});addEventListener('resize',()=>{pause();update()});
+if('ResizeObserver' in window)new ResizeObserver(resize).observe($('.stage'));
+requestAnimationFrame(loop)
 if(!paused&&'IntersectionObserver' in window){let observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.animate([{opacity:0,transform:'translateY(45px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'none'}],{duration:850,easing:'ease-out'});observer.unobserve(e.target)}}));all('article,details,.code,.screen,footer').forEach(e=>observer.observe(e))}
 
 
@@ -336,7 +376,7 @@ $('#social').innerHTML=links.map(([name,url,d])=>'<a href="'+url+'"><svg viewBox
 function move(d){sl.value=Math.max(+sl.min,Math.min(+sl.max,+sl.value+d));sl.dispatchEvent(new Event('input',{bubbles:true}))}
 document.querySelector('#minus-load').addEventListener('click',()=>move(-1));document.querySelector('#plus-load').addEventListener('click',()=>move(1));
 document.querySelector('#reset-load').addEventListener('click',()=>{sl.value=base[active];sl.dispatchEvent(new Event('input',{bubbles:true}))});
-document.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>{let v=document.getElementById(b.dataset.film+'-film');document.querySelectorAll('video').forEach(x=>{if(x!==v)x.pause()});v.scrollIntoView({block:'center',behavior:paused?'instant':'smooth'});v.play().catch(()=>{})});
+document.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>{let v=document.getElementById(b.dataset.film+'-film');document.querySelectorAll('video').forEach(x=>{if(x!==v)x.pause()});v.scrollIntoView({block:'center',behavior:paused||mobile?'instant':'smooth'});v.play().catch(()=>{})});
 document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('video').forEach(x=>{if(x!==v)x.pause()})));
 })();
 </script>
@@ -365,6 +405,7 @@ function stress(P){let svg=bg(),x0=70,x1=730,y0=120,y1=215,N=56,M=10;for(let i=0
 window.drawEngineering=()=>{if(active<0)return;const x=+el('slider').value,E=+mod.value,i=active;if(last!==i){position.min=1;position.max=i===0?7:8;position.value=i===1?8:4;position.parentElement.hidden=i>2;mod.parentElement.hidden=i===4;last=i}
 let r=i===0?truss(x,+position.value,E,5):i===1?beam(x,+position.value,E,5,'cantilever'):i===2?beam(x,+position.value,E,5,'beam'):i===3?vibrate(x,E):stress(x);
 el('live-model-svg').innerHTML=r.svg;el('current-model').textContent=['BRIDGE TRUSS','CANTILEVER','SIMPLY SUPPORTED','MODE SHAPE','SIGNED NORMAL STRESS'][i];el('position-out').textContent=(i===0?+position.value*2:+position.value*.5)+' m';el('modulus-out').textContent=E+' GPa';
+el('assumption').textContent=i===0?'16 m planar truss · E '+E+' GPa · A = 0.003 m² · direct-stiffness calculation':i===3?'L 4 m · EI '+fmt(E*0.008,2)+' MN·m² · 78.5 kg/m · normalized mode playback':cases[i][9];
 el('result').textContent=fmt(r.max)+' '+(i===3?'Hz':i===4?'MPa':'mm');
 el('metric2-name').textContent=['Max axial force','Peak bending stress','Peak bending stress','Internal nodes','Fixed-end moment'][i];
 el('metric2').textContent=i===0?fmt(r.force)+' kN':i<3?fmt(r.force)+' MPa':i===3?r.force+'':fmt(r.force)+' kN·m';
@@ -374,7 +415,7 @@ el('live-legend').lastElementChild.textContent=i===4?'Tension':i===3?'Normalized
 window.mechEnhancedResult={stage:i,primary:r.max,force:r.force,r1:r.r1,r2:r.r2};
 };
 position.oninput=mod.oninput=window.drawEngineering;drawEngineering();
-setInterval(()=>{if(active===3&&!paused&&scrollY<document.querySelector('#journey').offsetHeight-innerHeight+10){phase+=.24;drawEngineering()}},85);
+setInterval(()=>{if(active===3&&!paused&&!document.hidden&&scrollY<document.querySelector('#journey').offsetHeight-(mobile?0:innerHeight)+10){phase+=.24;drawEngineering()}},85);
 })();
 </script>
 </body></html>
