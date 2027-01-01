@@ -468,12 +468,46 @@ input[type=range]::-webkit-slider-runnable-track{background:#665540}input[type=r
 
 #cinema-fallback{visibility:visible;position:absolute;inset:0;width:100%;height:100%;z-index:-3;pointer-events:auto;touch-action:pan-y;cursor:grab}#odyssey-world[hidden],#cinema-fallback[hidden]{display:none!important}.world-caption h1{font-kerning:normal}.world-caption .swap-in{animation:none!important}.world-caption h1{overflow-wrap:normal}.stage{isolation:isolate}section,footer{content-visibility:auto;contain-intrinsic-size:auto 500px}#studio,#journey{content-visibility:visible;contain-intrinsic-size:none}.world-object-tag{font-size:10px}@media(max-width:430px){.world-caption h1{font-size:45px}.world-object-tag{top:42%}}
 </style>
+<style id="hd-render">/* Cinematic high fidelity render layer. All expensive lighting is baked offline. */
+#hd-view{position:absolute;top:0;right:0;width:64%;height:100%;z-index:-3;display:grid;place-items:center;pointer-events:auto;touch-action:pan-y;cursor:grab;--px:0px;--py:0px;--scroll-scale:1}
+#hd-view:active{cursor:grabbing}#hd-view[hidden]{display:none!important}
+.hd-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translate3d(var(--px),var(--py),0) scale(var(--scroll-scale));transition:opacity .28s ease,transform .16s ease-out;pointer-events:none;will-change:opacity,transform;filter:drop-shadow(0 28px 35px rgba(0,0,0,.32))}
+.hd-image.visible{opacity:1}
+#hd-view:not(.dragging) .hd-image.visible{animation:hd-drift 12s ease-in-out infinite alternate}
+@keyframes hd-drift{from{transform:translate3d(calc(var(--px) - 3px),calc(var(--py) - 2px),0) scale(var(--scroll-scale))}to{transform:translate3d(calc(var(--px) + 4px),calc(var(--py) + 3px),0) scale(calc(var(--scroll-scale) * 1.018))}}
+#world-view{font:10px ui-monospace,monospace;letter-spacing:.07em;color:#efdbc0;border:1px solid #8e7354;padding:10px;border-radius:3px;background:#171416;white-space:nowrap}
+#world-view:hover{color:#17110b;background:#e7c79b}
+#world-quality[hidden]{display:none!important}
+#odyssey.render-view .world-grid{opacity:.1}
+#odyssey.render-view .world-vignette{background:linear-gradient(90deg,#08090be8 0%,#08090b55 31%,transparent 65%),linear-gradient(0deg,#07080bc2,transparent 18%,transparent 87%,#0a0a0b55)}
+#odyssey.render-view .world-object-tag{bottom:17%;right:4%}
+#odyssey.render-view .world-top span:last-child{visibility:hidden}
+#odyssey.render-view .world-top span:first-child::after{content:' / STUDIO RENDER';color:#a79580}
+#odyssey .world-caption{z-index:2}
+.paused #hd-view .hd-image{animation-play-state:paused!important}
+@media(max-width:900px),(hover:none) and (pointer:coarse){
+ #hd-view{width:100%;height:52%;right:0;top:0}
+ #odyssey.render-view .world-vignette{background:linear-gradient(0deg,#08090bf6 0%,#08090be0 24%,#08090b20 61%,transparent 88%)}
+ #odyssey.render-view .world-object-tag{top:40%;bottom:auto;right:4%}
+ #world-view,#world-quality{font-size:9px;padding:6px}
+ .world-indicator{min-width:40%}
+ #hd-view .hd-image{filter:none}
+}
+@media(prefers-reduced-motion:reduce){#hd-view .hd-image{animation:none!important;transition:none}}
+#odyssey.render-view .world-top span:first-child::after{content:none}
+@media(min-width:901px) and (hover:hover) and (pointer:fine){
+ #hd-view{width:59%;right:1%}
+ .world-caption{width:40%}
+ .world-caption h1{font-size:clamp(56px,7vw,104px)}
+}
+#odyssey-loader{display:none!important}
+</style>
 <body>
 <div class="intro">MechFEM <span>1.2.0</span></div><div id="ring"></div><div id="dot"></div>
 <header><a class="brand" href="#odyssey"><img src="assets/image-1.gif" alt="">MechFEM</a><nav><a href="#bridge">Live lab</a><a href="#studio">Studio</a><a href="#materials">Reference</a><a href="#learn">Learn</a><a href="#film">Films</a><a href="#tools">Features</a><a href="#docs">Docs</a><a href="#contact">Contact</a></nav><a class="header-github" href="https://github.com/revengeramh/MechFEM" aria-label="View source on GitHub" title="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.28-1.68-1.68-1.68-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.28 5.69.42.36.78 1.06.78 2.14v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7"/></svg><span>GitHub</span></a><button id="motion" aria-label="Pause motion">Ⅱ</button><a class="cta" href="#get">Download ↓</a><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
 <main><div id="odyssey" aria-label="MechFEM structural odyssey">
  <div class="odyssey-sticky">
-  <canvas id="odyssey-world" aria-hidden="true"></canvas><canvas id="cinema-fallback" aria-hidden="true" hidden></canvas><div id="odyssey-loader" role="status">INITIALIZING 3D VIEW</div>
+  <div id="hd-view" role="img" aria-label="High-resolution engineering model"><img class="hd-image visible" src="assets/scene/geometry.webp" alt="Machined rotor, high-resolution studio render" fetchpriority="high" decoding="async"><img class="hd-image" alt="Steel truss bridge studio render" decoding="async"><img class="hd-image" alt="Deformed finite element shell illustration" decoding="async"><img class="hd-image" alt="Layered solver architecture illustration" decoding="async"></div><canvas id="odyssey-world" aria-hidden="true" hidden></canvas><canvas id="cinema-fallback" aria-hidden="true" hidden></canvas><div id="odyssey-loader" role="status">INITIALIZING 3D VIEW</div>
   <div class="world-vignette"></div>
   <div class="world-grid" aria-hidden="true"></div>
   <div class="world-top"><span><i></i> MECHANICAL WORLD / REAL-TIME VIEW</span><span id="world-coordinates">X 00.00 &nbsp; Y 00.00 &nbsp; Z 00.00</span></div>
@@ -484,7 +518,7 @@ input[type=range]::-webkit-slider-runnable-track{background:#665540}input[type=r
    <div class="world-actions"><a class="cta" id="world-next" href="#chapter-1">Continue journey</a><a class="ghost" href="#bridge">Skip to live lab</a></div>
   </div>
   <div class="world-object-tag"><span id="world-object">M-01 / PRECISION LATTICE</span><span id="world-spec">3D / PROCEDURAL GEOMETRY</span></div>
-  <div class="world-bottom"><div class="chapter-control" role="group" aria-label="Choose a scene"><a class="active" href="#chapter-0" data-chapter="0">01 <span>Geometry</span></a><a href="#chapter-1" data-chapter="1">02 <span>Structure</span></a><a href="#chapter-2" data-chapter="2">03 <span>Response</span></a><a href="#chapter-3" data-chapter="3">04 <span>Solver</span></a></div><div class="world-indicator"><span>SCROLL TO EXPLORE</span><div class="world-progress"><i></i></div></div><button id="world-quality" title="Toggle visual detail">DETAIL: AUTO</button></div>
+  <div class="world-bottom"><div class="chapter-control" role="group" aria-label="Choose a scene"><a class="active" href="#chapter-0" data-chapter="0">01 <span>Geometry</span></a><a href="#chapter-1" data-chapter="1">02 <span>Structure</span></a><a href="#chapter-2" data-chapter="2">03 <span>Response</span></a><a href="#chapter-3" data-chapter="3">04 <span>Solver</span></a></div><div class="world-indicator"><span>SCROLL TO EXPLORE</span><div class="world-progress"><i></i></div></div><button id="world-view" title="Switch between realistic studio render and interactive 3D">VIEW: HD RENDER</button><button id="world-quality" title="Toggle visual detail" hidden>DETAIL: AUTO</button></div>
   <div class="world-instruction">DRAG TO ORBIT · SCROLL TO ADVANCE</div>
  </div>
  <div class="chapter-spacer" id="chapter-0"></div><div class="chapter-spacer" id="chapter-1"></div><div class="chapter-spacer" id="chapter-2"></div><div class="chapter-spacer" id="chapter-3"></div>
@@ -728,7 +762,7 @@ function ring(m,R,r,segments,sides,z,metal){const pt=(a,b)=>[(R+r*Math.cos(b))*M
 function box(m,x,y,z,w,h,d,col){const p=[[x-w/2,y-h/2,z-d/2],[x+w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z-d/2],[x-w/2,y+h/2,z-d/2],[x-w/2,y-h/2,z+d/2],[x+w/2,y-h/2,z+d/2],[x+w/2,y+h/2,z+d/2],[x-w/2,y+h/2,z+d/2]];for(const q of [[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]])face(m,q.map(i=>p[i]),col);for(const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])edge(m,p[a],p[b],'rgba(190,230,235,.35)',.9)}
 function cylinderBetween(m,a,b,r,c,k=6){let u=b.map((v,i)=>v-a[i]),L=Math.hypot(...u);if(!L)return;u=u.map(v=>v/L);let v=Math.abs(u[1])<.9?[-u[2],0,u[0]]:[1,0,0],l=Math.hypot(...v);v=v.map(x=>x/l);let w=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];let p=(o,j)=>o.map((x,i)=>x+r*(v[i]*Math.cos(j*tau/k)+w[i]*Math.sin(j*tau/k)));for(let j=0;j<k;j++)face(m,[p(a,j),p(a,j+1),p(b,j+1),p(b,j)],c)}
 // Original precision rotor, with chilly brushed-metal facets and radial structural ribs.
-let m=model();ring(m,2.78,.27,48,10,0,[159,199,207]);ring(m,2.31,.125,42,8,.08,[194,227,229]);ring(m,.82,.24,36,10,0,[155,188,198]);ring(m,.43,.12,28,8,.02,[214,236,235]);
+let m=model();ring(m,2.78,.27,96,22,0,[159,199,207]);ring(m,2.31,.125,80,16,.08,[194,227,229]);ring(m,.82,.24,72,20,0,[155,188,198]);ring(m,.43,.12,60,14,.02,[214,236,235]);
 for(let i=0;i<20;i++){const a=i*tau/20,point=(r,d,z)=>[r*Math.cos(a+d),r*Math.sin(a+d),z];let p=[point(.86,-.16,-.16),point(2.47,.08,-.20),point(2.52,.23,.16),point(1.0,.19,.35)];face(m,p,[161,205,212]);edge(m,p[0],p[2],'rgba(221,250,253,.34)',1);edge(m,p[1],p[2],'rgba(229,252,250,.6)',1.1);dot(m,point(2.8,0,.27),'rgba(219,255,251,.95)',1.6)}
 for(let i=0;i<8;i++){let a=i*tau/8;edge(m,[.45*Math.cos(a),.45*Math.sin(a),-.12],[.45*Math.cos(a+pi/2),.45*Math.sin(a+pi/2),.12],'#c1eee8',1.2)}
 models.push(m);
@@ -747,8 +781,8 @@ m=model();for(let k=0;k<5;k++){let y=(k-2)*.98;for(let i=0;i<5;i++)for(let j=0;j
  if(k===2){face(m,[[-1.8,y,-1.8],[1.8,y,-1.8],[1.8,y,1.8],[-1.8,y,1.8]],[68,117,139])}}
 models.push(m);
 const fallback=document.querySelector('#cinema-fallback'),fallbackCtx=fallback.getContext('2d');
-let gl=null;try{gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch{}
-const stats={mode:gl?'WebGL':'Canvas still',frames:0,avgMs:0,drawCalls:0,quality:'auto'};window.mechRenderStats=stats;
+let gl=null
+const stats={mode:'Photoreal render',frames:0,avgMs:0,drawCalls:0,quality:'auto'};window.mechRenderStats=stats;
 let gpu=[],cloud=null,program=null,loc={},wh=[0,0],dirty=true,scheduled=false,previous=0,lastDraw=0,adapt=1,frameTime=0,slowFrames=0,fastFrames=0,lowMotion=reduce.matches,pausedByUser=false,gpuFailed=false,ecoForced=!quality;
 // Color palette mapped from the original procedural models to gold, steel and crystal.
 const palette=(c,idx)=>{if(idx===0)return c[0]>180?[.91,.77,.55]:[.62,.49,.34];if(idx===1)return [.65,.73,.76];if(idx===2)return [.33+(c[0]-74)/120*.43,.50+(c[0]-74)/120*.18,.58+(c[0]-74)/120*.07];return c[0]>150?[.93,.78,.57]:[.42,.55,.60]};
@@ -775,7 +809,7 @@ try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,v
 for(const s of ['aPos','aNorm','aColor'])loc[s]=gl.getAttribLocation(program,s);for(const s of ['uAngle','uCenter','uScale','uAlpha','uPoint','uBias','uLit','uDots'])loc[s]=gl.getUniformLocation(program,s);
 const buf=(values,mode)=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(values),gl.STATIC_DRAW);return {b,count:values.length/10,mode}};
 const vert=(arr,p,n,c,a)=>arr.push(...p,...n,...c,a);
-gpu=models.map((m,idx)=>{let tris=[],lines=[],dots=[];for(const f of m.faces){let c=palette(f.c,idx);for(let i=1;i<f.p.length-1;i++){let q=[f.p[0],f.p[i],f.p[i+1]],n=normal(...q);q.forEach(p=>vert(tris,p,n,c,1))}}
+gpu=models.map((m,idx)=>{let tris=[],lines=[],dots=[];let normals=new Map();const vkey=(p,c)=>p.map(x=>Math.round(x*10000)).join(',')+':'+c.join(',');if(idx===0){for(const f of m.faces){const n=normal(f.p[0],f.p[1],f.p[2]);for(const p of f.p){const k=vkey(p,f.c),o=normals.get(k)||[0,0,0];normals.set(k,o.map((x,i)=>x+n[i]))}}}for(const f of m.faces){let c=palette(f.c,idx);for(let i=1;i<f.p.length-1;i++){let q=[f.p[0],f.p[i],f.p[i+1]],n=normal(...q);q.forEach(p=>{let v=normals.get(vkey(p,f.c));if(v){const l=Math.hypot(...v)||1;v=v.map(x=>x/l)}vert(tris,p,v||n,c,1)})}}
 for(const e of m.lines){let c=idx===0?[.96,.82,.56]:[.78,.94,.96];vert(lines,e.a,[0,0,1],c,.38);vert(lines,e.b,[0,0,1],c,.38)}
 for(const d of m.dots)vert(dots,d.p,[0,0,1],[.97,.88,.71],.86);
 return [buf(tris,gl.TRIANGLES),buf(lines,gl.LINES),buf(dots,gl.POINTS)]});
@@ -783,10 +817,20 @@ let p=[],seed=91273;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return see
 for(let i=0;i<480;i++)vert(p,[(rnd()-.5)*45,(rnd()-.5)*26,(rnd()-.5)*12],[0,0,1],[.73,.66,.52],.10+rnd()*.38);cloud=buf(p,gl.POINTS);
 gl.clearColor(0,0,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);return true;
 }catch(e){console.warn('3D fallback',e.message);return false}}
-let gpuOK=setupGL();
-function mode(){stats.mode=gpuOK?'WebGL':'Canvas still';section.classList.toggle('canvas-fallback',!gpuOK);canvas.hidden=!gpuOK;fallback.hidden=gpuOK;$('#odyssey-loader').classList.add('done');$('#odyssey-loader').setAttribute('aria-hidden','true')}
+let gpuOK=false, initialized=false, liveMode=false;
+function mode(){stats.mode=!liveMode?'Photoreal render':gpuOK?'WebGL':'Canvas still';section.classList.toggle('render-view',!liveMode);section.classList.toggle('canvas-fallback',liveMode&&!gpuOK);canvas.hidden=!liveMode||!gpuOK;fallback.hidden=!liveMode||gpuOK;$('#hd-view').hidden=liveMode;$('#world-view').textContent='VIEW: '+(liveMode?'LIVE 3D':'HD RENDER');$('.world-top span:first-child').lastChild.textContent=liveMode?' MECHANICAL WORLD / REAL-TIME VIEW':' MECHANICAL WORLD / STUDIO RENDER';$('#world-quality').hidden=!liveMode;$('.world-instruction').textContent=liveMode?'DRAG TO ORBIT · SCROLL TO ADVANCE':'DRAG FOR PARALLAX · SCROLL TO ADVANCE';$('#odyssey-loader').classList.add('done');$('#odyssey-loader').setAttribute('aria-hidden','true')}
+
+const hd=$('#hd-view'),imageSlots=all('.hd-image'),imageNames=['geometry','structure','response','solver'];
+let hdDrag=null,px=0,py=0;
+function loadHD(i){if(i<0||i>3)return;const img=imageSlots[i];if(!img.getAttribute('src'))img.src='assets/scene/'+imageNames[i]+'.webp'}
+function showHD(i){loadHD(i);imageSlots.forEach((img,k)=>img.classList.toggle('visible',k===i));hd.dataset.chapter=i;let load=()=>loadHD(i+1);if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:1600});else setTimeout(load,350)}
+hd.addEventListener('pointerdown',e=>{hdDrag={x:e.clientX,y:e.clientY,px,py};hd.classList.add('dragging');hd.setPointerCapture(e.pointerId)});
+hd.addEventListener('pointermove',e=>{if(!hdDrag)return;px=clamp(hdDrag.px+(e.clientX-hdDrag.x)*.12,-22,22);py=clamp(hdDrag.py+(e.clientY-hdDrag.y)*.12,-14,14);hd.style.setProperty('--px',px+'px');hd.style.setProperty('--py',py+'px')});
+const release=()=>{hdDrag=null;hd.classList.remove('dragging');px=py=0;hd.style.setProperty('--px','0px');hd.style.setProperty('--py','0px')};hd.addEventListener('pointerup',release);hd.addEventListener('pointercancel',release);
+$('#world-view').addEventListener('click',()=>{liveMode=!liveMode;if(liveMode&&!initialized){initialized=true;try{gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch{}gpuOK=setupGL()}mode();if(liveMode){wh=[0,0];previous=0;resize();schedule(true)}});
+
 mode();
-function resize(){W=section.querySelector('.odyssey-sticky').clientWidth;H=section.querySelector('.odyssey-sticky').clientHeight;if(W<1||H<1)return;dpr=Math.min(devicePixelRatio||1,ecoForced?1:1.5)*adapt;let w=Math.max(1,Math.round(W*dpr)),h=Math.max(1,Math.round(H*dpr));if(w!==wh[0]||h!==wh[1]){wh=[w,h];canvas.width=w;canvas.height=h;fallback.width=Math.round(W);fallback.height=Math.round(H);if(gpuOK)gl.viewport(0,0,w,h)}schedule(true)}
+function resize(){W=section.querySelector('.odyssey-sticky').clientWidth;H=section.querySelector('.odyssey-sticky').clientHeight;if(W<1||H<1)return;if(!liveMode){return}dpr=Math.min(devicePixelRatio||1,ecoForced?1:1.5)*adapt;let w=Math.max(1,Math.round(W*dpr)),h=Math.max(1,Math.round(H*dpr));if(w!==wh[0]||h!==wh[1]){wh=[w,h];canvas.width=w;canvas.height=h;fallback.width=Math.round(W);fallback.height=Math.round(H);if(gpuOK)gl.viewport(0,0,w,h)}schedule(true)}
 function camera(idx,local){let mobile=W<900,cx=W*(mobile?.5:.70),cy=H*(mobile?.28:.47),scales=[1,.69,.83,1],base=Math.min(W*(mobile?.126:.079),H*(mobile?.074:.121))*scales[idx]*(1+.07*Math.sin(local*pi));let yaw=[.50,.62,.58,.78][idx]+Math.sin(rot*.43)*.24+dx+local*.38,pitch=[.15,.24,.40,.34][idx]+Math.sin(rot*.38)*.06+dy;return{cx,cy,s:base,yaw,pitch}}
 function attrib(obj){gl.bindBuffer(gl.ARRAY_BUFFER,obj.b);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,40,0);gl.enableVertexAttribArray(loc.aNorm);gl.vertexAttribPointer(loc.aNorm,3,gl.FLOAT,false,40,12);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,4,gl.FLOAT,false,40,24)}
 function uniforms(cam,alpha,kind){gl.uniform2f(loc.uAngle,cam.yaw,cam.pitch);gl.uniform2f(loc.uCenter,cam.cx/W*2-1,1-cam.cy/H*2);gl.uniform2f(loc.uScale,cam.s/W*2,cam.s/H*2);gl.uniform1f(loc.uAlpha,alpha);gl.uniform1f(loc.uPoint,(ecoForced?1.5:2.2)*dpr);gl.uniform1f(loc.uLit,kind===0?1:0);gl.uniform1f(loc.uDots,kind===2?1:0);gl.uniform1f(loc.uBias,kind===0?0:-.001)}
@@ -797,10 +841,10 @@ if(gpuOK){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.depthMask(false);
 else c=meshFallback(clamp(Math.round(progress),0,3),0);
 stats.frames++;section.dataset.renderer=stats.mode;section.dataset.frames=stats.frames;stats.avgMs=stats.frames===1?performance.now()-start:stats.avgMs*.95+(performance.now()-start)*.05;
 section.dataset.drawMs=stats.avgMs.toFixed(2);section.dataset.drawCalls=stats.drawCalls;$('.world-progress i').style.width=((progress+1)/4*100)+'%';$('#world-coordinates').textContent='X '+(c.yaw*180/pi).toFixed(1)+'°  Y '+(c.pitch*180/pi).toFixed(1)+'°  Z 14.0';}
-function scrollProgress(){let sticky=section.querySelector('.odyssey-sticky'),step=(section.querySelector('#chapter-1').offsetTop||innerHeight);progress=reduce.matches?Math.max(0,manual):clamp(sticky.offsetTop/step,0,3);let i=clamp(Math.round(progress),0,3);if(shown!==i)change(i);schedule(true)}
-function change(i){shown=i;const q=chapters[i];$('#world-index').textContent='0'+(i+1)+' / 04';$('#world-label').textContent=q.label;$('#world-title').innerHTML=q.title;$('#world-text').textContent=q.text;$('#world-object').textContent=q.object;$('#world-spec').textContent=q.spec;$('#world-next').href=i===3?'#studio':'#chapter-'+(i+1);$('#world-next').textContent=i===3?'Open mechanics studio':'Continue journey';all('[data-chapter]').forEach(x=>{let on=+x.dataset.chapter===i;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')})}
-function schedule(force=false){if(force)dirty=true;if(!scheduled&&view&&!document.hidden){scheduled=true;requestAnimationFrame(loop)}}
-function loop(ts){scheduled=false;if(!view||document.hidden)return;let moving=gpuOK&&!reduce.matches&&!document.body.classList.contains('paused'),delta=previous?Math.min(.05,(ts-previous)/1000):0;previous=ts;
+function scrollProgress(){let sticky=section.querySelector('.odyssey-sticky'),step=(section.querySelector('#chapter-1').offsetTop||innerHeight);progress=reduce.matches?Math.max(0,manual):clamp(sticky.offsetTop/step,0,3);let i=clamp(Math.round(progress),0,3);if(shown!==i)change(i);$('.world-progress i').style.width=((progress+1)/4*100)+'%';if(liveMode)schedule(true);else if(!document.body.classList.contains('paused')&&!reduce.matches){const v=progress-Math.floor(progress);$('#hd-view').style.setProperty('--scroll-scale',(1+Math.sin(v*pi)*.025).toFixed(4))}}
+function change(i){shown=i;showHD(i);const q=chapters[i];$('#world-index').textContent='0'+(i+1)+' / 04';$('#world-label').textContent=q.label;$('#world-title').innerHTML=q.title;$('#world-text').textContent=q.text;$('#world-object').textContent=q.object;$('#world-spec').textContent=q.spec;$('#world-next').href=i===3?'#studio':'#chapter-'+(i+1);$('#world-next').textContent=i===3?'Open mechanics studio':'Continue journey';all('[data-chapter]').forEach(x=>{let on=+x.dataset.chapter===i;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')})}
+function schedule(force=false){if(force)dirty=true;if(liveMode&&!scheduled&&view&&!document.hidden){scheduled=true;requestAnimationFrame(loop)}}
+function loop(ts){scheduled=false;if(!liveMode||!view||document.hidden)return;let moving=gpuOK&&!reduce.matches&&!document.body.classList.contains('paused'),delta=previous?Math.min(.05,(ts-previous)/1000):0;previous=ts;
 if(moving&&ts-lastDraw>=(ecoForced?30:15)){rot+=delta*.53;dirty=true}
 if(dirty){if(gpuOK&&moving&&lastDraw){let gap=ts-lastDraw;if(gap>35&&!ecoForced){slowFrames++;fastFrames=0}else if(gap<22){fastFrames++;slowFrames=Math.max(0,slowFrames-1)}if(slowFrames>=28&&adapt>.64){adapt=Math.max(.64,adapt*.83);slowFrames=0;resize()}if(fastFrames>=240&&adapt<1){adapt=Math.min(1,adapt*1.12);fastFrames=0;resize()}}draw();lastDraw=ts;dirty=false}
 if(moving)schedule();}
