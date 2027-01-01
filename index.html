@@ -867,12 +867,23 @@ header nav a:hover:after,.cta:hover:after,.ghost:hover:after,.copy:hover:after,.
 .paused .data-pulse{animation:none!important;opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.data-pulse{animation:none!important}}
 </style>
+
+<style id="model-drag-fix">
+#hd-view,#hd-view *,#odyssey-world,#cinema-fallback{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;
+}
+#hd-view,#odyssey-world,#cinema-fallback{touch-action:pan-y;cursor:grab}
+#hd-view.dragging,#odyssey-world.dragging,#cinema-fallback.dragging{cursor:grabbing!important}
+#hd-view .hd-image{pointer-events:none;-webkit-user-drag:none}
+#odyssey .world-instruction,#odyssey .world-object-tag{pointer-events:none;user-select:none;-webkit-user-select:none}
+</style>
+
 <body>
 <div class="intro">MechFEM <span>1.2.0</span></div><div id="ring"></div><div id="dot"></div>
 <header><a class="brand" href="#odyssey"><img src="assets/image-1.gif" alt="">MechFEM</a><nav><a href="#bridge">Live lab</a><a href="#studio">Studio</a><a href="#materials">Reference</a><a href="#learn">Learn</a><a href="#film">Films</a><a href="#tools">Features</a><a href="#docs">Docs</a><a href="#contact">Contact</a><a class="mobile-download" href="#get">Download</a></nav><button id="theme-toggle" aria-label="Switch to light theme" title="Toggle theme">☀</button><button id="open-search" aria-label="Search website (Ctrl+K)" title="Search sections (Ctrl+K)">⌕</button><a class="header-github" href="https://github.com/revengeramh/MechFEM" aria-label="View source on GitHub" title="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.28-1.68-1.68-1.68-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.28 5.69.42.36.78 1.06.78 2.14v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7"/></svg><span>GitHub</span></a><button id="motion" aria-label="Pause motion">Ⅱ</button><a class="cta" href="#get">Download ↓</a><button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="page-travel" aria-hidden="true"><i></i></div></header>
 <main><div id="odyssey" aria-label="MechFEM structural odyssey">
  <div class="odyssey-sticky"><div class="hero-lustre" aria-hidden="true"><div class="light-sheen"></div><i class="floating-spark" aria-hidden="true" style="--x:13%;--y:20%;--r:3px;--time:7s;--delay:-1s"></i><i class="floating-spark" aria-hidden="true" style="--x:29%;--y:12%;--r:4px;--time:9s;--delay:-3s"></i><i class="floating-spark" aria-hidden="true" style="--x:54%;--y:25%;--r:3px;--time:8s;--delay:-5s"></i><i class="floating-spark" aria-hidden="true" style="--x:81%;--y:15%;--r:4px;--time:10s;--delay:-7s"></i><i class="floating-spark" aria-hidden="true" style="--x:91%;--y:42%;--r:3px;--time:8s;--delay:-2s"></i><i class="floating-spark" aria-hidden="true" style="--x:70%;--y:75%;--r:4px;--time:10s;--delay:-6s"></i><i class="floating-spark" aria-hidden="true" style="--x:42%;--y:80%;--r:3px;--time:9s;--delay:-4s"></i><i class="floating-spark" aria-hidden="true" style="--x:16%;--y:73%;--r:3px;--time:11s;--delay:-2s"></i><i class="floating-spark" aria-hidden="true" style="--x:88%;--y:76%;--r:3px;--time:10s;--delay:-5s"></i><i class="floating-spark" aria-hidden="true" style="--x:58%;--y:19%;--r:2px;--time:7s;--delay:-3s"></i><i class="floating-spark" aria-hidden="true" style="--x:35%;--y:57%;--r:3px;--time:9s;--delay:-1s"></i></div><div class="edge-glint" aria-hidden="true"><i></i></div>
-  <div id="hd-view" role="img" aria-label="High-resolution metallic engineering model"><img class="hd-image visible" src="assets/scene/geometry.webp" alt="Machined rotor, high-resolution studio render" fetchpriority="high" decoding="async"><img class="hd-image" alt="Steel truss bridge studio render" decoding="async"><img class="hd-image" alt="Deformed finite element shell illustration" decoding="async"><img class="hd-image" alt="Layered solver architecture illustration" decoding="async"></div><canvas id="odyssey-world" aria-hidden="true" hidden></canvas><canvas id="cinema-fallback" aria-hidden="true" hidden></canvas><div id="odyssey-loader" role="status">INITIALIZING 3D VIEW</div>
+  <div id="hd-view" role="img" aria-label="High-resolution metallic engineering model"><img draggable="false" class="hd-image visible" src="assets/scene/geometry.webp" alt="Machined rotor, high-resolution studio render" fetchpriority="high" decoding="async"><img draggable="false" class="hd-image" alt="Steel truss bridge studio render" decoding="async"><img draggable="false" class="hd-image" alt="Deformed finite element shell illustration" decoding="async"><img draggable="false" class="hd-image" alt="Layered solver architecture illustration" decoding="async"></div><canvas id="odyssey-world" aria-hidden="true" hidden></canvas><canvas id="cinema-fallback" aria-hidden="true" hidden></canvas><div id="odyssey-loader" role="status">INITIALIZING 3D VIEW</div>
   <div class="world-vignette"></div>
   <div class="world-grid" aria-hidden="true"></div>
   <div class="world-top"><span><i></i> MECHANICAL WORLD / REAL-TIME VIEW</span><span id="world-coordinates">X 00.00 &nbsp; Y 00.00 &nbsp; Z 00.00</span></div>
@@ -883,7 +894,7 @@ header nav a:hover:after,.cta:hover:after,.ghost:hover:after,.copy:hover:after,.
    <div class="world-actions"><a class="cta" id="world-next" href="#chapter-1">Continue journey</a><a class="ghost" href="#bridge">Skip to live lab</a></div>
   </div>
   <div class="world-object-tag"><span id="world-object">M-01 / PRECISION LATTICE</span><span id="world-spec">3D / PROCEDURAL GEOMETRY</span></div>
-  <div class="world-bottom"><div class="chapter-control" role="group" aria-label="Choose a scene"><a class="active" href="#chapter-0" data-chapter="0">01 <span>Geometry</span></a><a href="#chapter-1" data-chapter="1">02 <span>Structure</span></a><a href="#chapter-2" data-chapter="2">03 <span>Response</span></a><a href="#chapter-3" data-chapter="3">04 <span>Solver</span></a></div><div class="world-indicator"><span>SCROLL TO EXPLORE</span><div class="world-progress"><i></i></div></div><button id="world-view" title="Switch between realistic studio render and interactive 3D">VIEW: HD RENDER</button><button id="world-quality" title="Toggle visual detail" hidden>DETAIL: AUTO</button></div>
+  <div class="world-bottom"><div class="chapter-control" role="group" aria-label="Choose a scene"><a class="active" href="#chapter-0" data-chapter="0">01 <span>Geometry</span></a><a href="#chapter-1" data-chapter="1">02 <span>Structure</span></a><a href="#chapter-2" data-chapter="2">03 <span>Response</span></a><a href="#chapter-3" data-chapter="3">04 <span>Solver</span></a></div><div class="world-indicator"><span>SCROLL TO EXPLORE</span><div class="world-progress"><i></i></div></div><button id="world-view" title="Switch to Live 3D for true model rotation, or back to HD render">VIEW: HD RENDER</button><button id="world-quality" title="Toggle visual detail" hidden>DETAIL: AUTO</button></div>
   <div class="world-instruction">DRAG TO ORBIT · SCROLL TO ADVANCE</div>
  </div>
  <div class="chapter-spacer" id="chapter-0"></div><div class="chapter-spacer" id="chapter-1"></div><div class="chapter-spacer" id="chapter-2"></div><div class="chapter-spacer" id="chapter-3"></div>
@@ -1189,15 +1200,29 @@ for(let i=0;i<480;i++)vert(p,[(rnd()-.5)*45,(rnd()-.5)*26,(rnd()-.5)*12],[0,0,1]
 gl.clearColor(0,0,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);return true;
 }catch(e){console.warn('3D fallback',e.message);return false}}
 let gpuOK=false, initialized=false, liveMode=false;
-function mode(){stats.mode=!liveMode?'Metal studio render':gpuOK?'WebGL':'Canvas still';section.classList.toggle('render-view',!liveMode);section.classList.toggle('canvas-fallback',liveMode&&!gpuOK);canvas.hidden=!liveMode||!gpuOK;fallback.hidden=!liveMode||gpuOK;$('#hd-view').hidden=liveMode;$('#world-view').textContent='VIEW: '+(liveMode?'LIVE 3D':'HD RENDER');$('.world-top span:first-child').lastChild.textContent=liveMode?' MECHANICAL WORLD / REAL-TIME VIEW':' MECHANICAL WORLD / STUDIO RENDER';$('#world-quality').hidden=!liveMode;$('.world-instruction').textContent=liveMode?'DRAG TO ORBIT · SCROLL TO ADVANCE':'DRAG FOR PARALLAX · SCROLL TO ADVANCE';$('#odyssey-loader').classList.add('done');$('#odyssey-loader').setAttribute('aria-hidden','true')}
+function mode(){stats.mode=!liveMode?'Metal studio render':gpuOK?'WebGL':'Canvas still';section.classList.toggle('render-view',!liveMode);section.classList.toggle('canvas-fallback',liveMode&&!gpuOK);canvas.hidden=!liveMode||!gpuOK;fallback.hidden=!liveMode||gpuOK;$('#hd-view').hidden=liveMode;$('#world-view').textContent='VIEW: '+(liveMode?'LIVE 3D':'HD RENDER');$('.world-top span:first-child').lastChild.textContent=liveMode?' MECHANICAL WORLD / REAL-TIME VIEW':' MECHANICAL WORLD / STUDIO RENDER';$('#world-quality').hidden=!liveMode;$('.world-instruction').textContent=liveMode?'DRAG TO ORBIT · SCROLL TO ADVANCE':'DRAG FOR PARALLAX · SWITCH TO LIVE 3D TO ORBIT';$('#odyssey-loader').classList.add('done');$('#odyssey-loader').setAttribute('aria-hidden','true')}
 
 const hd=$('#hd-view'),imageSlots=all('.hd-image'),imageNames=['geometry','structure','response','solver'];
 let hdDrag=null,px=0,py=0;
 function loadHD(i){if(i<0||i>3)return;const img=imageSlots[i],path='assets/scene/'+imageNames[i]+'.webp';if(img.getAttribute('src')!==path)img.src=path}
 function showHD(i){loadHD(i);imageSlots.forEach((img,k)=>img.classList.toggle('visible',k===i));hd.dataset.chapter=i;let load=()=>loadHD(i+1);if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:1600});else setTimeout(load,350)}
-hd.addEventListener('pointerdown',e=>{hdDrag={x:e.clientX,y:e.clientY,px,py};hd.classList.add('dragging');hd.setPointerCapture(e.pointerId)});
-hd.addEventListener('pointermove',e=>{if(!hdDrag)return;px=clamp(hdDrag.px+(e.clientX-hdDrag.x)*.12,-22,22);py=clamp(hdDrag.py+(e.clientY-hdDrag.y)*.12,-14,14);hd.style.setProperty('--px',px+'px');hd.style.setProperty('--py',py+'px')});
-const release=()=>{hdDrag=null;hd.classList.remove('dragging');px=py=0;hd.style.setProperty('--px','0px');hd.style.setProperty('--py','0px')};hd.addEventListener('pointerup',release);hd.addEventListener('pointercancel',release);
+function startModelDrag(e,target){
+ if(!e.isPrimary||e.button!==0)return false;
+ // Prevent native text/image selection and mouse dragging, while pan-y preserves phone scrolling.
+ if(e.cancelable)e.preventDefault();
+ target.setPointerCapture(e.pointerId);target.classList.add('dragging');
+ return true
+}
+function endModelDrag(e,target){target.classList.remove('dragging');if(target.hasPointerCapture(e.pointerId))target.releasePointerCapture(e.pointerId)}
+for(const target of [hd,canvas,fallback]){
+ target.addEventListener('dragstart',e=>e.preventDefault());
+ target.addEventListener('selectstart',e=>e.preventDefault());
+}
+hd.addEventListener('pointerdown',e=>{if(!startModelDrag(e,hd))return;hdDrag={id:e.pointerId,x:e.clientX,y:e.clientY,px,py}},{passive:false});
+hd.addEventListener('pointermove',e=>{if(!hdDrag||hdDrag.id!==e.pointerId)return;px=clamp(hdDrag.px+(e.clientX-hdDrag.x)*.12,-22,22);py=clamp(hdDrag.py+(e.clientY-hdDrag.y)*.12,-14,14);hd.style.setProperty('--px',px+'px');hd.style.setProperty('--py',py+'px')});
+const release=e=>{if(!hdDrag||hdDrag.id!==e.pointerId)return;hdDrag=null;endModelDrag(e,hd);px=py=0;hd.style.setProperty('--px','0px');hd.style.setProperty('--py','0px')};
+for(const type of ['pointerup','pointercancel','lostpointercapture'])hd.addEventListener(type,release);
+
 $('#world-view').addEventListener('click',()=>{liveMode=!liveMode;if(liveMode&&!initialized){initialized=true;try{gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false})}catch{}gpuOK=setupGL()}mode();if(liveMode){wh=[0,0];previous=0;resize();schedule(true)}});
 
 mode();
@@ -1223,7 +1248,12 @@ function go(i,e){if(e)e.preventDefault();if(reduce.matches){manual=i;progress=i;
 all('.chapter-control a[data-chapter]').forEach(a=>a.addEventListener('click',e=>go(+a.dataset.chapter,e)));$('#world-next').addEventListener('click',e=>{if(shown<3)go(shown+1,e)});
 function updateQuality(){stats.quality=ecoForced?'eco':'auto';section.classList.toggle('eco',ecoForced);$('#world-quality').textContent='DETAIL: '+(ecoForced?'ECO':'AUTO');adapt=1;slowFrames=fastFrames=0;resize()}
 $('#world-quality').onclick=()=>{ecoForced=!ecoForced;updateQuality()};
-for(const target of [canvas,fallback]){target.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,dx,dy};target.setPointerCapture(e.pointerId)});target.addEventListener('pointermove',e=>{if(drag){dx=drag.dx+(e.clientX-drag.x)*.006;dy=clamp(drag.dy+(e.clientY-drag.y)*.004,-.6,.6);schedule(true)}});target.addEventListener('pointerup',()=>drag=null);target.addEventListener('pointercancel',()=>drag=null)}
+for(const target of [canvas,fallback]){
+ target.addEventListener('pointerdown',e=>{if(startModelDrag(e,target))drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy}},{passive:false});
+ target.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){dx=drag.dx+(e.clientX-drag.x)*.006;dy=clamp(drag.dy+(e.clientY-drag.y)*.004,-.6,.6);schedule(true)}});
+ const finish=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;endModelDrag(e,target)};
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(type,finish)
+}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpuOK=false;mode();schedule(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){previous=0;schedule(true)}});
 $('#motion').addEventListener('click',()=>{previous=0;schedule(true)});
