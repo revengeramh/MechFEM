@@ -10,6 +10,13 @@ Sketch a structure, solve it, visualize the results, and check the engineering b
 
 **[Windows 1.2.0](https://github.com/revengeramh/MechFEM/releases/tag/windows-v1.2.0)** · **[Android 1.2.0](https://github.com/revengeramh/MechFEM/releases/tag/android-v1.2.0)** · **[Linux 1.2.0](https://github.com/revengeramh/MechFEM/releases/tag/linux-v1.2.0)** · [Python 1.2.0](https://pypi.org/project/mechfem/1.2.0/) · [User guide (English)](docs/windows.md) · [راهنمای فارسی PDF (1.0.2)](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.2/MechFEM-User-Manual-FA-1.0.2.pdf) · [راهنمای متنی](GUIDE-FA.md) · [Validation](VALIDATION.md)
 
+## Official website & interactive Live Lab
+
+[![Explore the official MechFEM website](https://img.shields.io/badge/Official_Website-Explore_MechFEM-7f3c83?style=for-the-badge)](https://revengeramh.github.io/MechFEM/)
+
+**[Launch the Live Lab in your browser](https://revengeramh.github.io/MechFEM/#bridge)** — explore structural mechanics with interactive bridge, beam, vibration and stress demonstrations. The redesigned website includes light and dark themes, metallic engineering visuals, the Mechanics Studio, section-property tools, material references, analytical verification examples, documentation, and downloads. No installation is required to use the web demonstrations.
+
+
 ## See MechFEM in action
 
 **[Watch the 58-second Full HD software introduction (1.0.1 demonstration, MP4)](https://github.com/revengeramh/MechFEM/releases/download/windows-v1.0.1/MechFEM-1.0.1-Overview.mp4)** — real model creation, analytical verification, result views, Mohr circle, modal playback and help.
